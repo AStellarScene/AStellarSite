@@ -10,7 +10,8 @@
   {
    "category": "UX Research and HMI Design",
    "items": [
-    "Moderated usability testing with end users",
+    "Research planning and user data collection strategies, including micro surveys",
+    "moderated usability testing with end users",
     "user research, requirements, personas, and journey maps",
     "workflow design for adoption",
     "HMI design for complex technical systems",
@@ -40,13 +41,14 @@
    "category": "Software Development",
    "items": [
     "Python, C#/.NET, C++, JavaScript, Node.js, and Rust",
-    "HTML/CSS, SvelteKit, and responsive web development",
+    "full-stack web development: frontend and backend architecture design, SvelteKit, FastAPI, WebSockets, and WebSerial",
+    "HTML/CSS and responsive web development",
     "WordPress (degree coursework)",
     "SQL and database design",
     "MQTT broker development",
-    "embedded firmware development, microcontrollers, and sensor integration",
-    "embedded networking research (Thread, Bluetooth channel sounding, UWB radar)",
-    "Git/GitHub, Docker, Linux, and WebSockets",
+    "embedded programming and firmware development, microcontrollers, and sensor integration",
+    "embedded networking research (BLE, Thread, Bluetooth channel sounding, UWB radar)",
+    "Git/GitHub, Docker and Docker Compose, and Linux",
     "parametric CAD modeling"
    ]
   },
@@ -75,6 +77,11 @@
     {
      "lead": "Interface design",
      "text": "Design user interfaces and human machine interfaces (HMI) for automated test equipment and test software used daily by lab technicians.",
+     "web_only": false
+    },
+    {
+     "lead": "Full-stack application development",
+     "text": "Designed and built a full-stack web application from scratch in two days: it consolidates medical device information into an easy-to-use caregiver interface. SvelteKit frontend, FastAPI backend, Docker Compose deployment, and WebSockets and WebSerial integration.",
      "web_only": false
     },
     {
