@@ -7,7 +7,10 @@ markdown that produces the resume PDFs (single source of truth)."""
 import re, os, zlib, json
 import html as _html
 
-SITE = os.path.expanduser("~/workspace/astellarsite")
+# The generator lives in the site root. A hard-coded home path
+# (~/workspace/astellarsite) wrote into a different tree than the
+# checkout, so a build could not reproduce the shipped files.
+SITE = os.path.dirname(os.path.abspath(__file__))
 
 def read_page(name):
     return open(os.path.join(SITE, name)).read()
@@ -52,7 +55,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=119">
+{schema}<link rel="stylesheet" href="styles.css?v={css_v}">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -356,17 +359,39 @@ AMBIENT_JS = """<script>
 </script>
 """
 
-def page(fname, title, desc, active, body, extra_js="", schema="", og_image="https://adamlaloge.com/art/hero-card.jpg"):
+# The homepage, the work index, and the resume ship a wider, dimmer
+# beam (stylesheet v121/v122). Every other generated page keeps the
+# earlier field. Derived from AMBIENT_JS so the two cannot drift
+# except in the tuned constants.
+AMBIENT_TUNED = (AMBIENT_JS
+    .replace("Math.min(90, Math.max(36, W * H / 26000))",
+             "Math.min(64, Math.max(28, W * H / 34000))")
+    .replace("Math.random() * 1.4 + 0.4", "Math.random() * 1.1 + 0.4")
+    .replace("bx - W * 0.34, 0, bx + W * 0.34", "bx - W * 0.44, 0, bx + W * 0.44")
+    .replace("var a = 0.045 + breath * 0.05;", "var a = 0.034 + breath * 0.034;")
+    .replace(
+        "    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');\n"
+        "    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');\n"
+        "    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');",
+        "    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');\n"
+        "    grad.addColorStop(0.3, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');\n"
+        "    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');\n"
+        "    grad.addColorStop(0.7, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');\n"
+        "    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');")
+    .replace("(tw * 0.5)", "(tw * 0.34)"))
+
+def page(fname, title, desc, active, body, extra_js="", schema="", og_image="https://adamlaloge.com/art/hero-card.jpg", css_v="119", ambient_tuned=False):
     url = "https://adamlaloge.com/" + ("" if fname == "index.html" else fname)
     # Atlas and Dreamscape run their own full-page canvases; every
     # other page gets the ambient beam-and-specks layer behind its
     # glass.
     ambient = fname not in ("latent-sitemap.html", "dreams.html")
-    html = (HEAD.format(title=title, desc=desc, url=url, schema=schema, og_image=og_image)
+    ambient_js = AMBIENT_TUNED if ambient_tuned else AMBIENT_JS
+    html = (HEAD.format(title=title, desc=desc, url=url, schema=schema, og_image=og_image, css_v=css_v)
             + ('<canvas id="ambient" aria-hidden="true"></canvas>\n' if ambient else "")
             + header(active)
             + '\n<main class="wrap">\n' + body + '\n</main>\n' + FOOTER
-            + extra_js + (AMBIENT_JS if ambient else "") + NAV_JS + THEME_JS + "\n</body>\n</html>\n")
+            + extra_js + (ambient_js if ambient else "") + NAV_JS + THEME_JS + "\n</body>\n</html>\n")
     open(os.path.join(SITE, fname), "w").write(html)
     print("wrote", fname, len(html))
 
@@ -377,7 +402,7 @@ PERSON_LD = """<script type="application/ld+json">
 </script>
 """
 
-WORK_DESC = "Projects by Adam Laloge: BenchLab, Pace, Rotation, Slip, Lucent Launcher, and Atlas. Software built in the open, with an honest status line on each."
+WORK_DESC = "Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, and Atlas. Work projects, with an honest status line on each."
 ABOUT_DESC = "About Adam Laloge: a design engineer in a medical-device test lab, finishing a UX degree at WGU. Builds test software and AI systems; reads dark fantasy."
 PROJ_DESCS = {
     "benchlab.html": "BenchLab, a testing simulator by Adam Laloge: a visual test builder, an in-browser simulated device, and traceability reports generated from the tests themselves.",
@@ -790,9 +815,9 @@ home_body = """  <section class="hero">
   <section id="degree">
     <div class="panel">
       <p class="label">WGU &middot; B.S. UX Design</p>
-      <p class="degree-line"><span class="degree-num" data-count="55">55</span> <span class="degree-of">of 88 CUs complete</span></p>
+      <p class="degree-line"><span class="degree-num" data-count="58">58</span> <span class="degree-of">of 88 CUs complete</span></p>
       <div class="segbar" aria-hidden="true"><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="current"></span><span></span><span></span><span></span><span></span><span></span></div>
-      <p class="degree-meta"><span>55 of 88 CUs</span><span>33 remaining &middot; Target Jan 31, 2027</span></p>
+      <p class="degree-meta"><span>58 of 88 CUs</span><span>30 remaining &middot; Target Jan 31, 2027</span></p>
     </div>
   </section>
 
@@ -811,34 +836,16 @@ home_body = """  <section class="hero">
     <p class="section-note">Each one is labeled with where it actually stands. Nothing here is called finished before it is.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">BenchLab</p>
-        <p class="status">Now: In planning</p>
-        <p>A testing simulator that runs in the browser. Build a test in a visual editor, run it against a simulated device, and get a traceability report.</p>
-        <p><a class="card-link" href="benchlab.html">View project &#8599;</a></p>
+        <p class="label card-label">UWB Radar Research</p>
+        <p class="status">Now: In research</p>
+        <p>Ultra-wideband radar sensing on an NXP RW612 with an SR250: presence detection, fall detection, and contactless vitals, designed and built from the raw channel data up.</p>
+        <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Pace</p>
-        <p class="status">Now: In development</p>
-        <p>A planner for self-paced degree programs, generalized from the system I run my own degree on. Courses and a finish date in; a week-by-week plan out.</p>
-        <p><a class="card-link" href="pace.html">View project &#8599;</a></p>
-      </article>
-      <article class="card">
-        <p class="label card-label">Rotation</p>
-        <p class="status">Now: In development</p>
-        <p>A five-day packed-lunch rotation, turned into a tool anyone can use. Pick the week's meals and get the grocery list, checked against what's already at home.</p>
-        <p><a class="card-link" href="rotation.html">View project &#8599;</a></p>
-      </article>
-      <article class="card">
-        <p class="label card-label">Slip</p>
-        <p class="status">Now: Planned, not started</p>
-        <p>A pause before small purchases. Enter a price and how often it recurs, and see it as days of delay on a savings target instead of dollars.</p>
-        <p><a class="card-link" href="slip.html">View project &#8599;</a></p>
-      </article>
-      <article class="card">
-        <p class="label card-label">Lucent Launcher</p>
-        <p class="status">Now: In development</p>
-        <p>A native Minecraft launcher in Rust and GTK4. Its vendored core installs Vanilla, Fabric, Quilt, Forge, and NeoForge, builds the launch command, and runs the game.</p>
-        <p><a class="card-link" href="lucent.html">View project &#8599;</a></p>
+        <p class="label card-label">Caregiver Demo</p>
+        <p class="status">Now: Complete</p>
+        <p>A progressive disclosure UI system that consolidates medical device information: what matters most at a glance, the rest one layer down, built to make it easier to care for patients.</p>
+        <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Atlas</p>
@@ -875,7 +882,8 @@ home_body = """  <section class="hero">
     </div>
   </section>"""
 page("index.html", "Adam Joseph Laloge", DESC, "index.html",
-     home_body, LIQUID_JS, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg")
+     home_body, LIQUID_JS, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg",
+     css_v="121", ambient_tuned=True)
 
 # ---------- Work index ----------
 work_body = """  <section id="work">
@@ -884,34 +892,16 @@ work_body = """  <section id="work">
     <p class="section-note">The status line is the part to trust. Descriptions say what each project is meant to do.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">BenchLab</p>
-        <p class="status">Now: In planning</p>
-        <p>A testing simulator that runs in the browser. Build a test in a visual editor, run it against a simulated device, and get a traceability report. An agent layer turns plain-English test protocols into executable steps.</p>
-        <p><a class="card-link" href="benchlab.html">View project &#8599;</a></p>
+        <p class="label card-label">UWB Radar Research</p>
+        <p class="status">Now: In research</p>
+        <p>Ultra-wideband radar sensing on an NXP RW612 with an SR250: presence detection, fall detection, and contactless vitals, designed and built from the raw channel data up.</p>
+        <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Pace</p>
-        <p class="status">Now: In development</p>
-        <p>A planner for self-paced degree programs, built from the system I run my own degree on. Courses and a target finish date in; a week-by-week plan out. It only counts work that is actually finished.</p>
-        <p><a class="card-link" href="pace.html">View project &#8599;</a></p>
-      </article>
-      <article class="card">
-        <p class="label card-label">Rotation</p>
-        <p class="status">Now: In development</p>
-        <p>A five-day packed-lunch rotation, turned into a tool anyone can use. Pick the week's meals and get the grocery list, checked against what you already have at home.</p>
-        <p><a class="card-link" href="rotation.html">View project &#8599;</a></p>
-      </article>
-      <article class="card">
-        <p class="label card-label">Slip</p>
-        <p class="status">Now: Planned, not started</p>
-        <p>A pause before small purchases. Enter a price and how often it recurs, and see the cost as days of delay on a savings target. There is a 48-hour hold list for undecided items. Local data only, no bank connection.</p>
-        <p><a class="card-link" href="slip.html">View project &#8599;</a></p>
-      </article>
-      <article class="card">
-        <p class="label card-label">Lucent Launcher</p>
-        <p class="status">Now: In development</p>
-        <p>A native Minecraft launcher in Rust and GTK4. Its vendored core installs Vanilla, Fabric, Quilt, Forge, and NeoForge, builds the launch command, and runs the game.</p>
-        <p><a class="card-link" href="lucent.html">View project &#8599;</a></p>
+        <p class="label card-label">Caregiver Demo</p>
+        <p class="status">Now: Complete</p>
+        <p>A progressive disclosure UI system that consolidates medical device information: what matters most at a glance, the rest one layer down, built to make it easier to care for patients.</p>
+        <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Atlas</p>
@@ -921,7 +911,8 @@ work_body = """  <section id="work">
       </article>
     </div>
   </section>"""
-page("work.html", "Projects — Adam Joseph Laloge", WORK_DESC, "work.html", work_body)
+page("work.html", "Projects — Adam Joseph Laloge", WORK_DESC, "work.html", work_body,
+     css_v="121", ambient_tuned=True)
 
 # ---------- Project pages ----------
 def project(fname, name, status, paras, bullets=None):
@@ -2657,14 +2648,18 @@ def resume_body():
 
 
 # ---------- Photography (verbatim section) ----------
+# The photography block is extracted from the page this writes. Adding
+# two spaces to every line on the way back in shifts the whole section
+# on every build, so only the opening line is indented.
 page("photography.html", "Photography — Adam Joseph Laloge",
      "Photographs by Adam Laloge: landscapes and sunsets.", "photography.html",
-     "  " + photo_section.replace("\n", "\n  ").rstrip(),
+     "  " + photo_section.rstrip(),
      "<script>" + gallery_js + "</script>\n")
 
 page("resume.html", "Resume — Adam Joseph Laloge",
      "Resume of Adam Laloge, design engineer building human-centered AI systems.", "resume.html",
-     "  " + resume_body().replace("\n", "\n  ").rstrip())
+     "  " + resume_body().replace("\n", "\n  ").rstrip(),
+     css_v="122", ambient_tuned=True)
 
 # ---------- Latent Sitemap ----------
 # The art visualizer, promoted to a real page: a map of the whole site
@@ -2915,8 +2910,13 @@ def latent_map_data():
                       "dx": round((frac - 0.5) * 0.19, 4), "dy": -0.04 if wi % 2 == 0 else 0.04,
                       "region": "worlds", "href": "dreams.html"})
     src_text = open(os.path.abspath(__file__)).read()
-    for m in re.finditer(r'project\("(\w+)\.html", "([^"]+)", "([^"]+)"', src_text):
-        slug, name, status = m.groups()
+    # radar.html is a hand-kept page, not a project() template, so the
+    # regex never sees it. It still belongs on the map, after the
+    # generated project pages, in the order the shipped Atlas uses.
+    project_points = [(m.group(1), m.group(2), m.group(3))
+                      for m in re.finditer(r'project\("(\w+)\.html", "([^"]+)", "([^"]+)"', src_text)]
+    project_points.append(("radar", "UWB Radar Research", "In research"))
+    for slug, name, status in project_points:
         h = zlib.crc32(name.encode())
         ang = math.radians(h % 360)
         items.append({"kind": "project", "title": name, "sub": status,
@@ -4292,6 +4292,6 @@ if CORE_LIVE: page("core.html", "Core \u2014 Adam Joseph Laloge",
 
 page("latent-sitemap.html", "Atlas — Adam Joseph Laloge",
      "A sitemap drawn as a latent space: every photo, book, artwork, and project on Adam Laloge's site as a point in one flowing map.",
-     "latent-sitemap.html", sitemap_body, LATENT_MAP_JS)
+     "latent-sitemap.html", sitemap_body, LATENT_MAP_JS, css_v="121")
 
 print("done")
