@@ -7,7 +7,7 @@ markdown that produces the resume PDFs (single source of truth)."""
 import re, os, zlib, json
 import html as _html
 
-SITE = os.path.expanduser("~/workspace/astellarsite")
+SITE = os.path.dirname(os.path.abspath(__file__))
 
 def read_page(name):
     return open(os.path.join(SITE, name)).read()
@@ -31,6 +31,16 @@ def section(html, sid):
 # Verbatim blocks live on their own pages since the multi-page split.
 gallery_js = script_with(read_page("photography.html"), "var PHOTOS")
 photo_section = section(read_page("photography.html"), "photography")
+photo_section = re.sub(
+    r'<p class="label">\s*Photography\s*</p>\s*<h2>\s*Off the clock\s*</h2>',
+    "<h1>Photography</h1>",
+    photo_section,
+    count=1,
+)
+photo_section = photo_section.replace(
+    '<p class="label" id="pd-group">',
+    '<p class="fc-status" id="pd-group">',
+)
 
 HEAD = """<!DOCTYPE html>
 <html lang="en">
@@ -51,8 +61,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=119">
+{schema}<link rel="stylesheet" href="styles.css?v=125">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -82,7 +91,6 @@ def header(active):
     return """<header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       %s
@@ -118,10 +126,15 @@ NAV_JS = """<script>
     dropItem.classList.remove('open');
     dropBtn.setAttribute('aria-expanded', 'false');
   }
-  btn.addEventListener('click', function () {
-    var open = nav.classList.toggle('open');
+  var scrim = document.getElementById('nav-scrim');
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (scrim) scrim.hidden = !open;
     if (!open) closeDrop();
+  }
+  btn.addEventListener('click', function () {
+    setMenu(!nav.classList.contains('open'));
   });
   if (dropBtn) {
     dropBtn.addEventListener('click', function (e) {
@@ -206,14 +219,14 @@ NAV_JS = """<script>
   /* Risers: cards, panels, and post cards rise in staggered as they
      enter, mirroring the section reveal. The stagger delay is cleared
      once the rise lands so hover transitions stay instant. */
-  var risers = document.querySelectorAll('.card, .panel, .post-card');
+  var risers = document.querySelectorAll('.card, .panel, .post-row');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
         var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
-          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-card'));
+          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-row'));
         });
         el.style.transitionDelay = Math.min(Math.max(sibs.indexOf(el), 0), 6) * 70 + 'ms';
         el.classList.add('in');
@@ -259,38 +272,6 @@ NAV_JS = """<script>
 </script>
 """
 
-THEME_JS = """<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
-})();
-</script>
-"""
-
 AMBIENT_JS = """<script>
 (function () {
   var canvas = document.getElementById('ambient');
@@ -320,15 +301,15 @@ AMBIENT_JS = """<script>
   }
   function frame(t) {
     ctx.clearRect(0, 0, W, H);
-    /* The beam: one diagonal band of pale blue-white light, breathing
+    /* The beam: one diagonal band of the accent, breathing
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
     var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
     var a = 0.045 + breath * 0.05;
-    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
-    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
-    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    grad.addColorStop(0, 'rgba(133, 147, 199, 0)');
+    grad.addColorStop(0.5, 'rgba(133, 147, 199, ' + a.toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(133, 147, 199, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     /* Specks: dust drifting down through the beam, twinkling. */
@@ -340,7 +321,7 @@ AMBIENT_JS = """<script>
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.5).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(210, 216, 230, ' + (tw * 0.5).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -364,9 +345,10 @@ def page(fname, title, desc, active, body, extra_js="", schema="", og_image="htt
     ambient = fname not in ("latent-sitemap.html", "dreams.html")
     html = (HEAD.format(title=title, desc=desc, url=url, schema=schema, og_image=og_image)
             + ('<canvas id="ambient" aria-hidden="true"></canvas>\n' if ambient else "")
+            + '<div id="nav-scrim" class="nav-scrim" hidden></div>\n'
             + header(active)
             + '\n<main class="wrap">\n' + body + '\n</main>\n' + FOOTER
-            + extra_js + (AMBIENT_JS if ambient else "") + NAV_JS + THEME_JS + "\n</body>\n</html>\n")
+            + extra_js + (AMBIENT_JS if ambient else "") + NAV_JS + "\n</body>\n</html>\n")
     open(os.path.join(SITE, fname), "w").write(html)
     print("wrote", fname, len(html))
 
@@ -387,401 +369,206 @@ PROJ_DESCS = {
     "lucent.html": "Lucent Launcher, by Adam Laloge: a native Minecraft launcher in Rust and GTK4, with a vendored core that installs Vanilla, Fabric, Quilt, Forge, and NeoForge.",
 }
 
-# ---------- Liquid hero (homepage) ----------
-# Original WebGL1 engine, written for this site: a dark volume of
-# luminous liquid light. Triple domain-warped fbm currents in deep
-# blue through cyan to violet; a two-sine tide swells flow and
-# brightness; invisible drifters divert the current smoothly (the
-# deflection is built from the raw offset vector, zero at the centre,
-# so there is no directional singularity anywhere, ripples included);
-# the pointer stirs, a lagged wake ghost trails it, a resting hand
-# gathers a pool through the warp, and taps drop ripples that drift
-# downstream. All smoothing is exponential; no linear spatial easing.
-LIQUID_JS = r"""<script>
+# ---------- Singularity hero (homepage) ----------
+# Lightweight port of MisterPrada/singularity BlackHole.js:
+# camera-above-disk lensed arch (their 1/r^2 steer, closed form),
+# 3-stop B-spline emission ramp retinted to #F2F2F2 / #8593C7 / #0A0A0A,
+# single-pass radial bloom (their bloom is a second pass; this is not),
+# Keplerian shear, hashed star specks stretched at the Einstein radius.
+# No 128-step march and no atan seam. DPR <= 1.5. Pauses offscreen.
+SINGULARITY_JS = r"""<script>
 (function () {
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* =====================================================
-     THE LIQUID FIELD: an original engine, built straight
-     ahead (motion-design skill: fluid / generative /
-     ambient work is never keyframed — it is simulated
-     continuously, so no loop ever visibly repeats).
-
-     A dark volume of luminous liquid light. Three layers,
-     staged: PRIMARY — one main current, a domain-warped
-     fbm flow (warp of a warp of a warp) streaming blue
-     into violet across the whole hero; SECONDARY — a
-     brightness shimmer riding the current at ~40%
-     amplitude, phase-offset, on its own slower rate;
-     AMBIENT — deeper, dimmer warp strata moving slower
-     still. Layer rates use irrational ratios (1 / 0.83 /
-     0.61 / 0.37) with 50-150ms-class phase offsets, so
-     the layers never sync and never repeat together.
-
-     There is no core, no center object, no radial front.
-     The old pulse survives only as a TIDE: two detuned
-     sines swell the flow speed and brightness globally,
-     like weather, never a shape. Currents split around
-     three invisible obstacles that drift on their own
-     detuned cycles. Brightness concentrates where the
-     warp converges; white appears only at the tightest
-     convergence crests.
-
-     Timing for weight (Premium archetype, 0%
-     exaggeration, no squash/stretch): everything is
-     heavy. Pointer position, velocity, wake, pool, and
-     scroll fade are all exponential smoothers — sine-
-     class ease-in-out, never linear. The hand STIRS:
-     moving drags a wake (follow-through: a lagged ghost
-     of the hand keeps displacing the liquid after the
-     hand has moved on, overshoots a breath, and is
-     absorbed over ~1.5s); holding still lets a pool of
-     light gather slowly through the current's own
-     pattern; a tap drops energy in — a ripple that
-     expands ease-out, distorts the flow, and is carried
-     downstream as it dies. Entrances ease out, exits
-     ease in. On scroll the whole volume dims and slows
-     as you leave it behind.
-  ===================================================== */
-  var canvas = document.getElementById("liquid");
-  var heroEl = document.querySelector(".hero");
+  var canvas = document.getElementById("singularity");
+  var hero = document.querySelector(".hero");
+  var stage = canvas ? canvas.parentNode : null;
+  if (!canvas || !hero || !stage) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var gl = null;
   try {
-    gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, stencil: false })
-      || canvas.getContext("experimental-webgl", { antialias: false, alpha: false, depth: false, stencil: false });
+    gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false, depth: false, stencil: false });
   } catch (e) { gl = null; }
+  if (!gl) { hero.classList.add("no-webgl"); return; }
 
-  if (!gl) {
-    heroEl.classList.add("no-webgl");
-  } else {
-    var VERT = [
-      "attribute vec2 a_pos;",
-      "void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }"
-    ].join("\n");
-
-    var FRAG = [
-      "precision highp float;",
-      "uniform vec2 uRes;",
-      "uniform float uFlow;",      // accumulated eased flow phase (never resets, never loops)",
-      "uniform float uTime;",      // simulation seconds, for ripples",
-      "uniform float uTide;",      // global brightness swell 0.8..1.2",
-      "uniform float uFade;",      // scroll recession 0..1",
-      "uniform vec2 uMouse;",      // hand, in flow coords",
-      "uniform vec2 uVel;",        // smoothed hand velocity, flow coords / sec",
-      "uniform float uOn;",        // hand presence, eased",
-      "uniform vec2 uWake;",       // lagged follow-through ghost of the hand",
-      "uniform float uWakeStr;",   // wake strength, absorbed slowly",
-      "uniform float uPool;",      // gathered pool, builds / drains slowly",
-      "uniform vec4 uRipples[6];", // xy: drop point (flow coords), z: birth time, w: live",
-      "",
-      "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
-      "float noise(vec2 p){",
-      "  vec2 i = floor(p); vec2 f = fract(p);",
-      "  vec2 u = f * f * (3.0 - 2.0 * f);", // smoothstep interpolation: sine-class ease, never linear",
-      "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),",
-      "             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);",
-      "}",
-      "float fbm(vec2 p){",
-      "  float v = 0.0; float a = 0.5;",
-      "  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);",
-      "  for (int i = 0; i < 5; i++){ v += a * noise(p); p = m * p; a *= 0.5; }",
-      "  return v;",
-      "}",
-      "mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }",
-      "",
-      "void main(){",
-      "  vec2 uv = gl_FragCoord.xy / uRes;",
-      "  float aspect = uRes.x / max(uRes.y, 1.0);",
-      "  vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 2.6;",
-      "  float t = uFlow;",
-      "",
-      "  // The whole domain slowly veers: current direction changes",
-      "  // gradually on two detuned sines, never snapping, never cycling in step.",
-      "  float veer = 0.38 * sin(t * 0.21) + 0.22 * sin(t * 0.083 + 2.0);",
-      "  vec2 sp = rot(veer) * p;",
-      "",
-      "  // Invisible obstacles: three slow drifters the current bends around.",
-      "  // The diversion is built from the raw offset vector, never a normalized",
-      "  // direction: displacement is offset * gaussian, so its magnitude is ZERO",
-      "  // at the center, swells to a soft maximum on a wide ring, and falls off",
-      "  // well outside it. No singularity, no focal point, no radiating folds.",
-      "  // A tangential component (each obstacle with its own handedness and",
-      "  // strength) curves the flow AROUND the drifter instead of pushing it",
-      "  // straight out, so nothing in the bend is radially symmetric.",
-      "  vec2 ob1 = vec2(-0.85 + 0.55 * sin(t * 0.11 + 0.7),  0.30 * sin(t * 0.073 + 1.9));",
-      "  vec2 ob2 = vec2( 0.95 + 0.45 * sin(t * 0.089 + 3.4), -0.35 + 0.30 * cos(t * 0.061));",
-      "  vec2 ob3 = vec2( 0.05 + 0.70 * cos(t * 0.052 + 5.1),  0.62 + 0.22 * sin(t * 0.131 + 0.3));",
-      "  vec2 d1 = sp - ob1; sp += (d1 * 1.15 + vec2(-d1.y, d1.x) * 0.85) * exp(-dot(d1, d1) / 0.55);",
-      "  vec2 d2 = sp - ob2; sp += (d2 * 1.05 + vec2(d2.y, -d2.x) * 0.70) * exp(-dot(d2, d2) / 0.46);",
-      "  vec2 d3 = sp - ob3; sp += (d3 * 0.95 + vec2(-d3.y, d3.x) * 1.05) * exp(-dot(d3, d3) / 0.40);",
-      "",
-      "  // The hand stirs. Drag: the sampling point is pulled against the",
-      "  // hand's velocity near the hand, so the pattern smears along the stroke.",
-      "  float rippleGlow = 0.0;",
-      "  if (uOn > 0.003) {",
-      "    vec2 dm = sp - uMouse;",
-      "    float fall = exp(-dot(dm, dm) / 0.16) * uOn;",
-      "    sp -= uVel * fall * 0.20;",
-      "    sp += vec2(-dm.y, dm.x) * fall * uWakeStr * 0.10;", // curl of the stroke",
-      "    // Follow-through ghost: trails the hand at ~40% amplitude, still",
-      "    // displacing liquid after the hand itself has moved on.",
-      "    vec2 dw = sp - uWake;",
-      "    float fallW = exp(-dot(dw, dw) / 0.22) * uWakeStr;",
-      "    sp -= uVel * fallW * 0.09;",
-      "    sp += vec2(-dw.y, dw.x) * fallW * 0.06;",
-      "    // Pool: the domain is drawn gently toward a still hand, so light",
-      "    // gathers THROUGH the current's own folds, not as a pasted glow.",
-      "    float fallP = exp(-dot(dm, dm) / 0.55) * uOn * uPool;",
-      "    sp -= dm * fallP * 0.16;",
-      "  }",
-      "",
-      "  // Tap ripples: expand ease-out (sine), displace the domain as they",
-      "  // pass, and drift downstream with the current while they die.",
-      "  for (int i = 0; i < 6; i++) {",
-      "    vec4 rp = uRipples[i];",
-      "    if (rp.w > 0.5) {",
-      "      float age = uTime - rp.z;",
-      "      if (age > 0.0 && age < 5.0) {",
-      "        vec2 c = rp.xy + vec2(age * 0.055, age * 0.021);", // carried away by the current",
-      "        vec2 dr = sp - c;",
-      "        float dist = length(dr);",
-      "        float rad = 0.95 * sin(min(age / 2.9, 1.0) * 1.5707963);", // ease-out expansion",
-      "        float q = (dist - rad) / 0.15;",
-      "        float ring = exp(-q * q);",
-      "        float fade = 1.0 - age / 5.0; fade = fade * fade * (3.0 - 2.0 * fade);",
-      "        sp += dr * ring * 0.11 * fade;", // raw offset, not normalized: displacement vanishes at the drop point, no radial pinch",
-      "        rippleGlow += ring * fade;",
-      "      }",
-      "    }",
-      "  }",
-      "",
-      "  // Domain warp, three deep: warp of a warp of a warp. Each level",
-      "  // advects at its own rate — overlapping action, layers never in step.",
-      "  vec2 qq = vec2(",
-      "    fbm(sp + vec2(0.0, 0.0) + vec2(t * 0.100, t * 0.061)),",
-      "    fbm(sp + vec2(5.2, 1.3) + vec2(-t * 0.083, t * 0.097)));",
-      "  vec2 rr = vec2(",
-      "    fbm(sp + 2.8 * qq + vec2(1.7, 9.2) + vec2(t * 0.061 + 0.11, -t * 0.047)),",
-      "    fbm(sp + 2.8 * qq + vec2(8.3, 2.8) + vec2(-t * 0.052, t * 0.068 + 0.14)));",
-      "  float f = fbm(sp + 3.2 * rr + vec2(t * 0.034, -t * 0.023));",
-      "",
-      "  // Secondary action: a faint shimmer riding the current at ~40%",
-      "  // amplitude, phase-offset (+3.1), on a different rate and easing path.",
-      "  float shimmer = fbm(sp * 2.3 - rr * 1.4 + vec2(-t * 0.13 + 3.1, t * 0.089 + 1.2));",
-      "",
-      "  // Convergence: where the warp folds tight, light piles up.",
-      "  float conv = pow(clamp(1.0 - abs(f - 0.50) * 1.7, 0.0, 1.0), 3.0);",
-      "  float crest = pow(clamp(1.0 - abs(f - 0.52) * 4.6, 0.0, 1.0), 8.0);",
-      "",
-      "  // Color ramp: deep blue -> cyan -> violet -> deep purple, by warp depth.",
-      "  vec3 ramp = mix(vec3(0.05, 0.16, 0.80), vec3(0.16, 0.68, 0.94), clamp(f * 1.6 - 0.25, 0.0, 1.0));",
-      "  ramp = mix(ramp, vec3(0.47, 0.36, 1.00), clamp(length(qq) * 0.85 - 0.25, 0.0, 1.0));",
-      "  ramp = mix(ramp, vec3(0.34, 0.13, 0.78), clamp(length(rr) * 0.55 - 0.30, 0.0, 1.0) * 0.7);",
-      "",
-      "  float body = smoothstep(0.16, 0.88, f) * 0.34;",
-      "  float stream = pow(clamp(1.0 - abs(f - 0.58) * 2.1, 0.0, 1.0), 2.0) * 0.85;",
-      "  float inten = body + stream * (0.45 + 0.75 * conv);",
-      "  inten += (shimmer - 0.5) * 0.38 * stream;", // secondary shimmer, subordinate",
-      "  inten += rippleGlow * 0.45 * (0.3 + stream);",
-      "",
-      "  // Pool light: amplifies the local current where the hand rests.",
-      "  float poolGlow = 0.0;",
-      "  if (uOn > 0.003) {",
-      "    vec2 dm2 = p - uMouse;",
-      "    poolGlow = exp(-dot(dm2, dm2) / 0.55) * uOn * uPool;",
-      "    inten *= 1.0 + poolGlow * 1.1;",
-      "  }",
-      "",
-      "  vec3 col = vec3(0.039, 0.039, 0.039);", // site black #0A0A0A",
-      "  col += ramp * inten * 1.25;",
-      "  col += vec3(0.55, 0.62, 1.00) * poolGlow * stream * 0.35;",
-      "  col += vec3(1.0) * crest * conv * 0.85;", // white only at the tightest crests",
-      "",
-      "  // Soft edge falloff so the volume breathes against the black.",
-      "  col *= 1.0 - 0.38 * smoothstep(0.85, 2.0, length(p * vec2(0.72, 1.0)));",
-      "  col = col / (1.0 + col * 0.30);", // gentle filmic roll-off, no blow-out strobing",
-      "  col *= uTide * uFade;",
-      "  col = mix(vec3(0.039, 0.039, 0.039), col, uFade * 0.92 + 0.08);",
-      "  gl_FragColor = vec4(col, 1.0);",
-      "}"
-    ].join("\n");
-
-    function compile(type, src) {
-      var sh = gl.createShader(type);
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        if (window.console) console.error("Liquid shader:", gl.getShaderInfoLog(sh));
-        gl.deleteShader(sh);
-        return null;
-      }
-      return sh;
+  function compile(type, src) {
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      if (window.console) console.error(gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
     }
-    var vs = compile(gl.VERTEX_SHADER, VERT);
-    var fs = compile(gl.FRAGMENT_SHADER, FRAG);
-    var prog = null;
-    if (vs && fs) {
-      prog = gl.createProgram();
-      gl.attachShader(prog, vs);
-      gl.attachShader(prog, fs);
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
-    }
-
-    if (!prog) {
-      heroEl.classList.add("no-webgl");
-    } else {
-      gl.useProgram(prog);
-      var buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      var posLoc = gl.getAttribLocation(prog, "a_pos");
-      gl.enableVertexAttribArray(posLoc);
-      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-      var U = {};
-      ["uRes", "uFlow", "uTime", "uTide", "uFade", "uMouse", "uVel", "uOn", "uWake", "uWakeStr", "uPool"]
-        .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
-      var rippleLocs = [];
-      for (var ri = 0; ri < 6; ri++) rippleLocs.push(gl.getUniformLocation(prog, "uRipples[" + ri + "]"));
-
-      var W = 0, H = 0;
-      var SCALE = 2.6;
-      function toFlowX(px) { return (px / (W || 1) - 0.5) * (W / Math.max(H, 1)) * SCALE; }
-      function toFlowY(py) { return (0.5 - py / (H || 1)) * SCALE; }
-
-      var simT = 0, flowT = 0, lastTs = -1;
-      var heroVisible = true;
-      var ptr = { tx: 0, ty: 0, x: 0, y: 0, seen: false, active: false };
-      var vel = { x: 0, y: 0 };
-      var wake = { x: 0, y: 0, str: 0 };
-      var presence = 0, pool = 0;
-      var scrollFade = 1;
-      var ripples = [];
-      for (var rj = 0; rj < 6; rj++) ripples.push({ x: 0, y: 0, t0: -100, live: 0 });
-      var rippleIdx = 0;
-
-      function resize() {
-        var r = heroEl.getBoundingClientRect();
-        W = Math.max(1, Math.floor(r.width)); H = Math.max(1, Math.floor(r.height));
-        var rs = Math.min(window.devicePixelRatio || 1, 1.25) * 0.72; // soft liquid upscales cleanly; keeps 60fps",
-        canvas.width = Math.max(2, Math.floor(W * rs));
-        canvas.height = Math.max(2, Math.floor(H * rs));
-        gl.viewport(0, 0, canvas.width, canvas.height);
-      }
-
-      heroEl.addEventListener("pointermove", function (e) {
-        var r = canvas.getBoundingClientRect();
-        ptr.tx = e.clientX - r.left; ptr.ty = e.clientY - r.top;
-        if (!ptr.seen) { ptr.x = ptr.tx; ptr.y = ptr.ty; wake.x = ptr.tx; wake.y = ptr.ty; ptr.seen = true; }
-        ptr.active = true;
-      });
-      heroEl.addEventListener("pointerleave", function () { ptr.active = false; });
-      heroEl.addEventListener("pointerdown", function (e) {
-        var r = canvas.getBoundingClientRect();
-        var x = e.clientX - r.left, y = e.clientY - r.top;
-        ptr.tx = x; ptr.ty = y; ptr.active = true;
-        if (!ptr.seen) { ptr.x = x; ptr.y = y; wake.x = x; wake.y = y; ptr.seen = true; }
-        var rp = ripples[rippleIdx]; rippleIdx = (rippleIdx + 1) % 6;
-        rp.x = toFlowX(x); rp.y = toFlowY(y); rp.t0 = simT; rp.live = 1;
-      });
-
-      new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; }, { threshold: 0.02 }).observe(heroEl);
-
-      function frame(now) {
-        requestAnimationFrame(frame);
-        var dt = lastTs < 0 ? 0.016 : Math.min((now - lastTs) / 1000, 0.05);
-        lastTs = now;
-        if (!heroVisible || dt <= 0) return;
-        var speedScale = reduceMotion ? 0.3 : 1;
-        simT += dt * speedScale;
-
-        /* Tide: two detuned sines — the pulse as weather, not a front. */
-        var tide01 = 0.5 + 0.30 * Math.sin(simT * 0.52) + 0.20 * Math.sin(simT * 0.31 + 1.7);
-        tide01 = tide01 < 0 ? 0 : tide01 > 1 ? 1 : tide01;
-        flowT += dt * speedScale * (0.45 + 0.60 * tide01);
-        var tideGain = 0.84 + 0.34 * tide01;
-
-        /* Hand: heavy exponential smoothing (sine-class ease-in-out).
-           Position settles over ~500ms; velocity is the smoothed
-           derivative; the wake ghost lags further (~800ms class) and
-           its strength absorbs over ~1.5s after the stroke ends. */
-        var kPos = 1 - Math.exp(-dt * 3.4);
-        var prevX = ptr.x, prevY = ptr.y;
-        ptr.x += (ptr.tx - ptr.x) * kPos;
-        ptr.y += (ptr.ty - ptr.y) * kPos;
-        var kVel = 1 - Math.exp(-dt * 2.3);
-        vel.x += ((ptr.x - prevX) / dt - vel.x) * kVel;
-        vel.y += ((ptr.y - prevY) / dt - vel.y) * kVel;
-        var kWake = 1 - Math.exp(-dt * 1.7);
-        wake.x += (ptr.x - wake.x) * kWake;
-        wake.y += (ptr.y - wake.y) * kWake;
-        var speedPx = Math.sqrt(vel.x * vel.x + vel.y * vel.y);
-        var wakeTarget = ptr.active ? Math.min(speedPx / 320, 1) : 0;
-        wake.str += (wakeTarget - wake.str) * (1 - Math.exp(-dt * (wakeTarget > wake.str ? 1.9 : 0.75)));
-        presence += ((ptr.active ? 1 : 0) - presence) * (1 - Math.exp(-dt * (ptr.active ? 3.2 : 1.5)));
-
-        /* Pool: gathers only under a near-still hand, over ~2s;
-           drains slowly when the hand moves off or leaves. */
-        if (ptr.active && speedPx < 42) pool += (1 - pool) * (1 - Math.exp(-dt * 0.85));
-        else pool *= Math.exp(-dt * 0.65);
-
-        /* Scroll recession: the volume dims as you descend past it. */
-        var sTarget = 1 - Math.min(Math.max(window.scrollY / (H * 0.95 || 1), 0), 1);
-        scrollFade += (sTarget - scrollFade) * (1 - Math.exp(-dt * 3.0));
-        var fade = 0.16 + 0.84 * scrollFade;
-
-        /* Velocity into flow coords, clamped so a flick can't tear the liquid. */
-        var aspect = W / Math.max(H, 1);
-        var vx = vel.x / Math.max(W, 1) * aspect * SCALE;
-        var vy = -vel.y / Math.max(H, 1) * SCALE;
-        var vLen = Math.sqrt(vx * vx + vy * vy), vMax = 1.6;
-        if (vLen > vMax) { vx *= vMax / vLen; vy *= vMax / vLen; }
-
-        gl.uniform2f(U.uRes, canvas.width, canvas.height);
-        gl.uniform1f(U.uFlow, flowT);
-        gl.uniform1f(U.uTime, simT);
-        gl.uniform1f(U.uTide, tideGain);
-        gl.uniform1f(U.uFade, fade);
-        gl.uniform2f(U.uMouse, toFlowX(ptr.x), toFlowY(ptr.y));
-        gl.uniform2f(U.uVel, vx, vy);
-        gl.uniform1f(U.uOn, presence);
-        gl.uniform2f(U.uWake, toFlowX(wake.x), toFlowY(wake.y));
-        gl.uniform1f(U.uWakeStr, wake.str);
-        gl.uniform1f(U.uPool, pool);
-        for (var k = 0; k < 6; k++) {
-          var r2 = ripples[k];
-          if (r2.live && simT - r2.t0 > 5.2) r2.live = 0;
-          gl.uniform4f(rippleLocs[k], r2.x, r2.y, r2.t0, r2.live);
-        }
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      }
-
-      resize();
-      requestAnimationFrame(frame);
-      var rzTimer3;
-      window.addEventListener("resize", function () {
-        clearTimeout(rzTimer3);
-        rzTimer3 = setTimeout(resize, 180);
-      });
-    }
+    return sh;
   }
+  var vs = compile(gl.VERTEX_SHADER, "attribute vec2 a_pos;void main(){gl_Position=vec4(a_pos,0.0,1.0);}");
+  var fs = compile(gl.FRAGMENT_SHADER, [
+    "precision highp float;",
+    "uniform vec2 uRes;",
+    "uniform float uTime;",
+    "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+    "float noise(vec2 p){",
+    "  vec2 i=floor(p); vec2 f=fract(p); vec2 u=f*f*(3.0-2.0*f);",
+    "  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),u.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),u.x),u.y);",
+    "}",
+    "float fbm(vec2 p){",
+    "  float v=0.0; float a=0.55;",
+    "  for(int i=0;i<3;i++){ v+=a*noise(p); p=p*2.05+vec2(1.7,8.3); a*=0.5; }",
+    "  return v;",
+    "}",
+    "vec2 kepler(vec2 p, float t){",
+    "  float r=max(length(p),0.22);",
+    "  float w=t*0.85/pow(r,0.85);",
+    "  float c=cos(w), s=sin(w);",
+    "  return mat2(c,s,-s,c)*p;",
+    "}",
+    "vec3 ramp3(float t){",
+    "  vec3 hot=vec3(0.949,0.949,0.949);",
+    "  vec3 mid=vec3(0.522,0.576,0.780);",
+    "  vec3 outc=vec3(0.039,0.039,0.039);",
+    "  float ab=clamp((t-0.05)/0.375,0.0,1.0);",
+    "  float bc=clamp((t-0.425)/0.575,0.0,1.0);",
+    "  ab=ab*ab*(3.0-2.0*ab); bc=bc*bc*(3.0-2.0*bc);",
+    "  return mix(mix(hot,mid,ab),outc,bc);",
+    "}",
+    "void main(){",
+    "  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/min(uRes.x,uRes.y);",
+    "  float b=length(uv);",
+    "  vec2 dir=uv/max(b,1e-4);",
+    "  vec2 tang=vec2(-dir.y,dir.x);",
+    "  vec3 col=vec3(0.039);",
+    "  float rs=0.155;",
+    "  float re=rs*1.62;",
+    "  float stretch=exp(-pow((b-re)/0.05,2.0))*6.0;",
+    "  vec2 g=uv*150.0;",
+    "  vec2 cell=floor(g); vec2 fr=fract(g);",
+    "  float h=hash(cell);",
+    "  vec2 sp=vec2(hash(cell+1.7),hash(cell+8.2));",
+    "  vec2 delta=fr-sp;",
+    "  float along=dot(delta,tang);",
+    "  float across=dot(delta,dir);",
+    "  float sd=length(vec2(across, along/(1.0+stretch)));",
+    "  float star=smoothstep(0.04,0.0,sd)*step(0.975,h)*(0.4+0.6*hash(cell+4.4));",
+    "  col+=vec3(0.78,0.80,0.88)*star*smoothstep(rs-0.02,rs+0.04,b);",
+    "  float dop=0.58+0.42*dir.x;",
+    "  vec2 arcP=kepler(vec2(uv.x*0.85,(uv.y-0.02)*1.15), uTime*0.48);",
+    "  float arcN=fbm(arcP*1.35);",
+    "  float outside=b-rs;",
+    "  float arch=smoothstep(0.0,0.07,outside)*smoothstep(0.40,0.12,outside);",
+    "  arch*=smoothstep(-0.10,0.08,uv.y);",
+    "  arch*=0.28+0.95*smoothstep(0.32,0.72,arcN);",
+    "  float heat=clamp(1.0-outside/0.22,0.0,1.0);",
+    "  vec3 archCol=ramp3(1.0-heat);",
+    "  float archE=arch*dop*(0.7+0.8*heat);",
+    "  vec2 lowP=kepler(vec2(uv.x,(uv.y+0.1)*1.2), uTime*0.28);",
+    "  float lowN=fbm(lowP*1.2);",
+    "  float low=exp(-pow((uv.y+0.155)/0.04,2.0))*smoothstep(0.42,0.05,abs(uv.x));",
+    "  low*=0.35+0.65*lowN;",
+    "  vec3 lowCol=ramp3(0.58);",
+    "  vec2 fgP=kepler(vec2(uv.x*0.9,(uv.y+0.05)*1.8), uTime*0.42);",
+    "  float fgN=fbm(fgP*1.6);",
+    "  float fg=exp(-pow((uv.y+0.03)/(0.075+0.02*fgN),2.0));",
+    "  fg*=smoothstep(0.7,0.12,abs(uv.x));",
+    "  fg*=0.45+0.85*fgN;",
+    "  float fgHeat=clamp(0.85-abs(uv.y+0.02)*3.2,0.0,1.0);",
+    "  vec3 fgCol=ramp3(1.0-fgHeat*0.85);",
+    "  col+=lowCol*low*0.55;",
+    "  col+=archCol*archE*1.45;",
+    "  float hr=rs*(0.96+0.05*fbm(dir*1.6));",
+    "  float hole=smoothstep(hr+0.015, hr-0.02, b);",
+    "  col*=1.0-hole;",
+    "  col=mix(col, vec3(0.0), smoothstep(hr*0.92, hr*0.55, b));",
+    "  col+=fgCol*fg*1.15*dop;",
+    "  float energy=archE+fg*0.65+low*0.3;",
+    "  float bloom=exp(-pow(b/0.62,2.0))*energy;",
+    "  float lip=exp(-pow(max(outside,0.0)/0.2,2.0))*archE;",
+    "  col+=ramp3(0.2)*bloom*0.38;",
+    "  col+=vec3(0.949)*lip*0.12;",
+    "  col=col/(1.0+col*0.32);",
+    "  float edge=smoothstep(1.05,0.22,b);",
+    "  float alpha=edge;",
+    "  col=mix(vec3(0.039), col, alpha);",
+    "  col=mix(col, vec3(0.0), smoothstep(hr*0.72, hr*0.40, b)*alpha);",
+    "  gl_FragColor=vec4(col, alpha);",
+    "}"
+  ].join("\n"));
+  if (!vs || !fs) { hero.classList.add("no-webgl"); return; }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { hero.classList.add("no-webgl"); return; }
+  gl.useProgram(prog);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, "a_pos");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var uRes = gl.getUniformLocation(prog, "uRes");
+  var uTime = gl.getUniformLocation(prog, "uTime");
+  var visible = true, running = !document.hidden, raf = 0, lastW = 0, lastH = 0;
 
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.max(2, Math.floor(r.width * dpr));
+    var h = Math.max(2, Math.floor(r.height * dpr));
+    if (w === lastW && h === lastH) return;
+    lastW = w; lastH = h;
+    canvas.width = w; canvas.height = h;
+    gl.viewport(0, 0, w, h);
+  }
+  function draw(t) {
+    resize();
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, t);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function frame(now) {
+    raf = 0;
+    if (!visible || !running || reduce) return;
+    draw(now * 0.001);
+    raf = requestAnimationFrame(frame);
+  }
+  function start() {
+    if (reduce || raf || !visible || !running) return;
+    raf = requestAnimationFrame(frame);
+  }
+  resize();
+  draw(reduce ? 1.15 : 0.2);
+  if (reduce) return;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible) start();
+    }, { threshold: 0.02 }).observe(stage);
+  }
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running) start();
+  });
+  window.addEventListener("resize", function () {
+    lastW = 0;
+    if (reduce) draw(1.15);
+  });
+  start();
 })();
 </script>"""
 
 # ---------- Home ----------
 home_body = """  <section class="hero">
-    <canvas id="liquid" aria-hidden="true"></canvas>
-    <div class="hero-vignette" aria-hidden="true"></div>
-    <div class="hero-gloss" aria-hidden="true"></div>
+    <div class="singularity-stage">
+      <canvas id="singularity" aria-hidden="true"></canvas>
+    </div>
     <div class="hero-content">
-      <p class="label">Adam Laloge</p>
       <h1>Design engineer</h1>
       <p class="intro">I build the software that tests medical devices, and I design how it feels to use. I'm finishing a B.S. in UX Design at WGU. Most of my work is internal and can't be shown, so I build in the open here, with an honest status line on everything.</p>
       <div class="hero-links">
-        <a class="pill pill-primary" href="resume.html">Resume &#8599;</a>
-        <a class="pill pill-bright" href="work.html">Projects &#8599;</a>
-        <a class="pill" href="latent-sitemap.html">Atlas &#8599;</a>
+        <a class="pill pill-primary" href="resume.html">Resume</a>
+        <a class="pill" href="work.html">Projects</a>
+        <a class="pill pill-ghost" href="latent-sitemap.html">Atlas</a>
       </div>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span></div>
@@ -789,7 +576,8 @@ home_body = """  <section class="hero">
 
   <section id="degree">
     <div class="panel">
-      <p class="label">WGU &middot; B.S. UX Design</p>
+      <h2>Degree</h2>
+      <p>WGU, B.S. UX Design</p>
       <p class="degree-line"><span class="degree-num" data-count="55">55</span> <span class="degree-of">of 88 CUs complete</span></p>
       <div class="segbar" aria-hidden="true"><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="current"></span><span></span><span></span><span></span><span></span><span></span></div>
       <p class="degree-meta"><span>55 of 88 CUs</span><span>33 remaining &middot; Target Jan 31, 2027</span></p>
@@ -798,60 +586,57 @@ home_body = """  <section class="hero">
 
   <section id="machine-time">
     <div class="panel">
-      <p class="label">Machine Time</p>
-      <h2>Work in machine time. Sign in human time.</h2>
-      <p>Machine Time is my development method. Agents do the parallel production: research, drafts, code, and test runs. I do the serial work: set the intent, check the output against it, and sign the change before it ships.</p>
+      <h2>Machine Time</h2>
+      <p>Work in machine time. Sign in human time. Machine Time is my development method. Agents do the parallel production: research, drafts, code, and test runs. I do the serial work: set the intent, check the output against it, and sign the change before it ships.</p>
       <p><a href="machine-time.html">The workflow, the review process, and the receipts &#8599;</a></p>
     </div>
   </section>
 
   <section id="work">
-    <p class="label">Projects</p>
-    <h2>Things I'm building</h2>
+    <h2>Projects</h2>
     <p class="section-note">Each one is labeled with where it actually stands. Nothing here is called finished before it is.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">BenchLab</p>
+        <h3 class="card-title">BenchLab</h3>
         <p class="status">Now: In planning</p>
         <p>A testing simulator that runs in the browser. Build a test in a visual editor, run it against a simulated device, and get a traceability report.</p>
-        <p><a class="card-link" href="benchlab.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="benchlab.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Pace</p>
+        <h3 class="card-title">Pace</h3>
         <p class="status">Now: In development</p>
         <p>A planner for self-paced degree programs, generalized from the system I run my own degree on. Courses and a finish date in; a week-by-week plan out.</p>
-        <p><a class="card-link" href="pace.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="pace.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Rotation</p>
+        <h3 class="card-title">Rotation</h3>
         <p class="status">Now: In development</p>
         <p>A five-day packed-lunch rotation, turned into a tool anyone can use. Pick the week's meals and get the grocery list, checked against what's already at home.</p>
-        <p><a class="card-link" href="rotation.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="rotation.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Slip</p>
+        <h3 class="card-title">Slip</h3>
         <p class="status">Now: Planned, not started</p>
         <p>A pause before small purchases. Enter a price and how often it recurs, and see it as days of delay on a savings target instead of dollars.</p>
-        <p><a class="card-link" href="slip.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="slip.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Lucent Launcher</p>
+        <h3 class="card-title">Lucent Launcher</h3>
         <p class="status">Now: In development</p>
         <p>A native Minecraft launcher in Rust and GTK4. Its vendored core installs Vanilla, Fabric, Quilt, Forge, and NeoForge, builds the launch command, and runs the game.</p>
-        <p><a class="card-link" href="lucent.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="lucent.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Atlas</p>
+        <h3 class="card-title">Atlas</h3>
         <p class="status">Now: Complete</p>
         <p>A living map of this site. Every project, photo, book, and post is a point of light placed near the things it belongs with. A list shows pages. A map shows how the work connects. It is generated from the site itself, so it redraws as the site grows.</p>
-        <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
+        <p><a class="card-link" href="latent-sitemap.html">Open</a></p>
       </article>
     </div>
   </section>
 
   <section id="about">
     <div class="panel">
-      <p class="label">About</p>
       <h2>About</h2>
       <p>I'm 23. I work as an engineering test technician at a medical-device lab in Batesville, Indiana, where most of my time goes to building test software. I'm also finishing a B.S. in UX Design at WGU.</p>
       <p><a href="about.html">More about me &#8599;</a></p>
@@ -860,8 +645,7 @@ home_body = """  <section class="hero">
 
   <section id="photography">
     <div class="panel">
-      <p class="label">Photography</p>
-      <h2>Off the clock</h2>
+      <h2>Photography</h2>
       <p><a href="photography.html"><img class="teaser-img" src="photos/sunset-grass.jpg" alt="Sunset over calm water, seen through silhouetted beach grass"></a></p>
       <p><a href="photography.html">See the photography &#8599;</a></p>
     </div>
@@ -869,55 +653,53 @@ home_body = """  <section class="hero">
 
   <section id="contact">
     <div class="panel">
-      <p class="label">Contact</p>
-      <h2>Get in touch</h2>
+      <h2>Contact</h2>
       <p>Code and public projects live on GitHub: <a href="https://github.com/AStellarScene">github.com/AStellarScene</a>. Email: <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a>.</p>
     </div>
   </section>"""
 page("index.html", "Adam Joseph Laloge", DESC, "index.html",
-     home_body, LIQUID_JS, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg")
+     home_body, SINGULARITY_JS, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg")
 
 # ---------- Work index ----------
 work_body = """  <section id="work">
-    <p class="label">Projects</p>
-    <h2>Things I'm building</h2>
+    <h1>Projects</h1>
     <p class="section-note">The status line is the part to trust. Descriptions say what each project is meant to do.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">BenchLab</p>
+        <h3 class="card-title">BenchLab</h3>
         <p class="status">Now: In planning</p>
         <p>A testing simulator that runs in the browser. Build a test in a visual editor, run it against a simulated device, and get a traceability report. An agent layer turns plain-English test protocols into executable steps.</p>
-        <p><a class="card-link" href="benchlab.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="benchlab.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Pace</p>
+        <h3 class="card-title">Pace</h3>
         <p class="status">Now: In development</p>
         <p>A planner for self-paced degree programs, built from the system I run my own degree on. Courses and a target finish date in; a week-by-week plan out. It only counts work that is actually finished.</p>
-        <p><a class="card-link" href="pace.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="pace.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Rotation</p>
+        <h3 class="card-title">Rotation</h3>
         <p class="status">Now: In development</p>
         <p>A five-day packed-lunch rotation, turned into a tool anyone can use. Pick the week's meals and get the grocery list, checked against what you already have at home.</p>
-        <p><a class="card-link" href="rotation.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="rotation.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Slip</p>
+        <h3 class="card-title">Slip</h3>
         <p class="status">Now: Planned, not started</p>
         <p>A pause before small purchases. Enter a price and how often it recurs, and see the cost as days of delay on a savings target. There is a 48-hour hold list for undecided items. Local data only, no bank connection.</p>
-        <p><a class="card-link" href="slip.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="slip.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Lucent Launcher</p>
+        <h3 class="card-title">Lucent Launcher</h3>
         <p class="status">Now: In development</p>
         <p>A native Minecraft launcher in Rust and GTK4. Its vendored core installs Vanilla, Fabric, Quilt, Forge, and NeoForge, builds the launch command, and runs the game.</p>
-        <p><a class="card-link" href="lucent.html">View project &#8599;</a></p>
+        <p><a class="card-link" href="lucent.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Atlas</p>
+        <h3 class="card-title">Atlas</h3>
         <p class="status">Now: Complete</p>
         <p>The site drawn as a galaxy instead of listed as pages. Every project, photo, book, world, and post is a point of light set near the things it belongs with, and points connect when you probe them. A list shows pages. A map shows how the work connects. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
-        <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
+        <p><a class="card-link" href="latent-sitemap.html">Open</a></p>
       </article>
     </div>
   </section>"""
@@ -929,13 +711,12 @@ def project(fname, name, status, paras, bullets=None):
     if bullets:
         bl = "\n    <h3>What it does</h3>\n    <ul>\n" + "\n".join(
             "      <li>%s</li>" % b for b in bullets) + "\n    </ul>"
-    body = """  <section>
+    body = """  <section class="read">
     <div class="panel">
-    <p class="label">Projects</p>
-    <h2>%s</h2>
+    <h1>%s</h1>
     <p class="status">Now: %s</p>
 %s%s
-    <p><a href="work.html">&#8592; All projects</a></p>
+    <p><a class="pill" href="work.html">Projects</a></p>
     </div>
   </section>""" % (name, status, "\n".join("    <p>%s</p>" % p for p in paras), bl)
     page(fname, "%s — Adam Joseph Laloge" % name, PROJ_DESCS.get(fname, DESC), "work.html", body)
@@ -985,9 +766,8 @@ project("lucent.html", "Lucent Launcher", "In development",
 MT_DESC = "Machine Time is Adam Laloge's development method: parallel agent production, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time."
 mt_body = """  <section>
     <div class="panel">
-      <p class="label">Machine Time</p>
-      <h2>Work in machine time. Sign in human time.</h2>
-      <p>Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs side by side inside the same day.</p>
+      <h1>Machine Time</h1>
+      <p>Work in machine time. Sign in human time. Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs side by side inside the same day.</p>
       <p>The point is not raw speed. The point is control at production speed. Agents can expand the amount of work in motion. They cannot expand the amount of work I can honestly verify. The method keeps those two numbers from pretending to be the same.</p>
       <div class="mt-lanes" id="mt-clocks">
         <div class="mt-lane-head"><span>Human time &middot; one lane</span><span class="mt-count" id="mt-h-count">0 of 8 blocks</span></div>
@@ -1009,25 +789,24 @@ mt_body = """  <section>
   </section>
 
   <section>
-    <p class="label">Limits</p>
     <h2>Three things cap machine time</h2>
     <p class="section-note">Machine time has three hard limits. They decide how much of it is usable.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">Concurrency</p>
+        <h3 class="card-title">Concurrency</h3>
         <p>How many agent lanes run at once. More lanes mean more work in motion, and more output competing for the same review. A lane is useful only if its output can be directed and checked.</p>
       </article>
       <article class="card">
-        <p class="label card-label">Cost</p>
+        <h3 class="card-title">Cost</h3>
         <p>What parallel work costs. Agent time is cheap compared with skilled human time, but cheap work can still be wasted. Credits spent solving the wrong problem are gone, and the review time spent discovering that is gone too.</p>
       </article>
       <article class="card">
-        <p class="label card-label">Verification bandwidth</p>
+        <h3 class="card-title">Verification bandwidth</h3>
         <p>How much output one accountable person can inspect, test, and sign. This is the real ceiling. Generation can be bought by the hour. A signature cannot.</p>
       </article>
     </div>
     <div class="panel mt-funnel-panel">
-      <p class="label">The bottleneck</p>
+      <h3>The bottleneck</h3>
       <div class="mt-funnel" aria-hidden="true">
         <div class="mt-f-row"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="mt-f-row"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -1042,7 +821,6 @@ mt_body = """  <section>
 
   <section>
     <div class="panel">
-      <p class="label">Economics</p>
       <h2>The scarce part moved</h2>
       <p>Skilled human time used to be spent producing the work, so it was rationed with long plans and few attempts. Agent production changes where the ration sits. Drafts, research, and code are cheap to generate. Judgment is not. I spend human time before production on intent and after production on verification. Everything between those points has to earn its place by being checkable.</p>
       <div class="mt-stats">
@@ -1065,7 +843,6 @@ mt_body = """  <section>
 
   <section>
     <div class="panel">
-      <p class="label">Workflow</p>
       <h2>The machine-time workflow</h2>
       <p>I run the same sequence each time. The order matters: intent before production, evidence before review, signature before release.</p>
       <ol class="mt-steps mt-flow">
@@ -1082,8 +859,7 @@ mt_body = """  <section>
   </section>
 
   <section>
-    <p class="label">Verification</p>
-    <h2>Reviewing at machine time: the human in the loop</h2>
+    <h2>Review</h2>
     <p class="section-note">Review is the control point. I do not read every generated line, and I do not approve work I have not checked. The review follows a fixed order, so attention goes to fit, proof, and failure paths before style.</p>
     <ol class="mt-steps mt-checks">
       <li><strong>Start with the evidence.</strong> A change arrives with the intent, the acceptance criteria, a plain summary of what changed, and the build and test output. If the evidence is missing, the review stops and the work goes back.</li>
@@ -1097,18 +873,17 @@ mt_body = """  <section>
   </section>
 
   <section>
-    <p class="label">Receipts</p>
-    <h2>The receipts</h2>
+    <h2>Receipts</h2>
     <p class="section-note">The method leaves records that can be inspected after the fact. These are not testimonials. They are live work, build history, and dated entries.</p>
     <div class="cards">
       <article class="card mt-receipt">
-        <p class="label card-label">This site</p>
+        <h3 class="card-title">This site</h3>
         <span class="mt-live-tag">Live</span>
         <p>This site is built and revised with the method. The Living Map essay records the Atlas build: more than thirty iterations shipped in three days, each one checked live before the next one started.</p>
         <p><a href="blog-the-living-map.html">The Living Map &#8599;</a></p>
       </article>
       <article class="card mt-receipt">
-        <p class="label card-label">Atlas</p>
+        <h3 class="card-title">Atlas</h3>
         <span class="mt-live-tag">Live</span>
         <p>Atlas generates its map from the site's own content. When the content changes, the map changes. It is a working example of a system deriving its structure instead of being maintained by hand.</p>
         <p><a href="latent-sitemap.html">Atlas &#8599;</a></p>
@@ -1155,10 +930,9 @@ page("machine-time.html", "Machine Time · Adam Joseph Laloge", MT_DESC,
      "machine-time.html", mt_body, MT_JS)
 
 # ---------- About ----------
-about_body = """  <section id="about">
+about_body = """  <section id="about" class="read">
     <div class="panel">
-    <p class="label">About</p>
-    <h2>About</h2>
+    <h1>About</h1>
     <p>I'm Adam Laloge, 23. I work as an engineering test technician at a medical-device lab in Batesville, Indiana. Most of my time goes to building test software: the programs that run the tests, the interfaces technicians use, and the agent workflows that help build both.</p>
     <p>I call myself a design engineer. I research the people a system serves, design the interface, and write the code behind it. I started in software development and moved to a UX degree because the design questions were the interesting ones. The longer version of that is <a href="blog-the-title-is-splitting.html">here</a>.</p>
     <p>I'm finishing a B.S. in UX Design at WGU, done by the end of January. Some projects here started as coursework. I would rather ship the working version than leave it sitting in a course document.</p>
@@ -1168,10 +942,9 @@ about_body = """  <section id="about">
     </div>
   </section>
 
-  <section id="contact">
+  <section id="contact" class="read">
     <div class="panel">
-    <p class="label">Contact</p>
-    <h2>Get in touch</h2>
+    <h2>Contact</h2>
     <p>Code and public projects live on GitHub: <a href="https://github.com/AStellarScene">github.com/AStellarScene</a>. Email: <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a>.</p>
     </div>
   </section>"""
@@ -1183,9 +956,7 @@ page("about.html", "About — Adam Joseph Laloge", ABOUT_DESC, "about.html", abo
 # Do not add a third or fourth slice to an existing band.
 latent_body = """  <div class="world-ambient" aria-hidden="true"></div>
   <section class="latent-head">
-    <p class="label">Dreamscape</p>
-    <h2>Worlds imagined by computers</h2>
-    <p class="section-note">I simply directed them.</p>
+    <h1>Dreamscape</h1>
   </section>
 
   <div class="quilt" id="quilt">
@@ -2313,11 +2084,11 @@ def flow_block(label, books):
                       for i, b in enumerate(books))
     f = books[0]
     return """    <div class="flow-block">
-      <p class="label flow-label">%s</p>
+      <h2 class="flow-label">%s</h2>
       <div class="panel flow-panel">
       <div class="flow-cap book-detail" aria-live="polite">
         <div class="fc-top">
-          <p class="label fc-status bd-status">%s</p>
+          <p class="fc-status bd-status">%s</p>
           <div class="fc-side">
             <span class="fc-count bd-count">1 / %d</span>
             <div class="fc-nav">
@@ -2347,8 +2118,7 @@ for _label, _statuses in FLOWS:
         _flow_blocks.append(flow_block(_label, _group))
 
 bookshelf_body = """  <section id="bookshelf">
-    <p class="label">Bookshelf</p>
-    <h2>The bookshelf</h2>
+    <h1>Bookshelf</h1>
     <p>My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting. Drag or swipe through the covers. Tap one to bring it to the front.</p>
 %s
     <p class="section-note">The to-read shelf is the shortlist I'm picking between. I haven't started one yet; when I do, it moves to the top shelf.</p>
@@ -2565,8 +2335,7 @@ def _cap(item):
 
 def resume_body():
     data = json.load(open(os.path.join(SITE, "resume-data.json"), encoding="utf-8"))
-    out = ['<section id="resume">']
-    out.append('  <p class="label">Resume</p>')
+    out = ['<section id="resume" class="read">']
     out.append('  <h1>%s</h1>' % _md(data["name"]))
     out.append('  <p class="resume-headline">%s</p>' % _md(data["headline"]))
     contact = [("Location", data["location"], None),
@@ -2581,7 +2350,7 @@ def resume_body():
         if i == 0:
             out.append('    <div class="contact-spacer" aria-hidden="true"></div>')
     out.append('  </div>')
-    out.append('  <p><a class="pill pill-primary" href="resume.pdf" download>Download PDF &#8599;</a></p>')
+    out.append('  <p><a class="pill pill-primary" href="resume.pdf" download>Download</a></p>')
     out.append('  <h3>Summary</h3>')
     out.append('  <p class="res-summary">%s</p>' % _md(data["summary"]))
     out.append('  <h3>Skills</h3>')
@@ -2590,7 +2359,7 @@ def resume_body():
         out.append('    <div class="ledger-row">')
         out.append('      <div class="ledger-rail">')
         out.append('        <span class="ledger-num">%02d</span>' % i)
-        out.append('        <p class="label card-label">%s</p>' % _md(cat["category"]))
+        out.append('        <p class="ledger-cat">%s</p>' % _md(cat["category"]))
         out.append('        <span class="ledger-count">%d entries</span>' % len(cat["items"]))
         out.append('      </div>')
         out.append('      <p class="ledger-items">%s</p>' % "; ".join(_md(it) for it in cat["items"]))
@@ -2626,7 +2395,7 @@ def resume_body():
             text = ln["text"]
             if text.startswith("Project page: "):
                 url = text.split(": ", 1)[1]
-                out.append('      <p><a class="pill pill-primary" href="https://%s">Project page &#8599;</a></p>' % url)
+                out.append('      <p><a class="pill pill-primary" href="https://%s">Open</a></p>' % url)
             else:
                 out.append('      <p>%s</p>' % _md(text))
         out.append('    </div>')
@@ -2782,30 +2551,55 @@ POSTS = load_posts()
 def blog_index_body():
     rows = []
     for p in POSTS:
-        rows.append("""    <article class="post-card">
+        rows.append("""    <article class="post-row">
       <h2><a href="%s">%s</a></h2>
       <p class="post-meta">%s &middot; %d min read</p>
       <p>%s</p>
     </article>""" % (p["fname"], _esc(p["title"]), p["date_long"], p["mins"], _esc(p["desc"])))
     listing = "\n".join(rows) if rows else "    <p>Nothing here yet.</p>"
-    return """  <section class="blog-head">
+    return """  <section class="blog-head read">
     <h1>Blog</h1>
-    <p class="intro">Notes and essays, newest first.</p>
   </section>
-  <section class="post-list">
+  <section class="post-list read">
 %s
   </section>""" % listing
 
 
-def blog_post_body(p):
-    return """  <article class="post">
-    <p class="post-meta">%s &middot; %d min read</p>
+def blog_post_body(p, newer, older):
+    nav = ['    <nav class="post-nav" aria-label="More posts">']
+    if newer:
+        nav.append('      <a class="pill" href="%s">Newer</a>' % newer["fname"])
+    if older:
+        nav.append('      <a class="pill pill-ghost post-older" href="%s">Older</a>' % older["fname"])
+    nav.append("    </nav>")
+    return """  <article class="post read">
+    <div class="read-progress" aria-hidden="true"><span id="read-bar"></span></div>
     <h1>%s</h1>
+    <p class="post-meta">%s &middot; %d min read</p>
     <div class="post-body">
 %s
     </div>
-    <p class="post-foot"><a href="blog.html">&larr; All posts</a></p>
-  </article>""" % (p["date_long"], p["mins"], _esc(p["title"]), p["html"])
+%s
+  </article>""" % (_esc(p["title"]), p["date_long"], p["mins"], p["html"], "\n".join(nav))
+
+
+READ_JS = """<script>
+(function () {
+  var bar = document.getElementById('read-bar');
+  var article = document.querySelector('article.post');
+  if (!bar || !article) return;
+  function tick() {
+    var total = article.offsetHeight - window.innerHeight;
+    var y = window.scrollY - article.offsetTop;
+    var p = total <= 0 ? 1 : Math.min(1, Math.max(0, y / total));
+    bar.style.width = (p * 100).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', tick, { passive: true });
+  window.addEventListener('resize', tick);
+  tick();
+})();
+</script>
+"""
 
 
 def write_feed():
@@ -3002,8 +2796,8 @@ sitemap_body = """  <canvas id="latent-map" aria-hidden="true"></canvas>
     </button>
   </section>
   <section class="sitemap-list-sec">
-    <h2>Everything, as a list</h2>
-    <p class="section-note">The same map with the magic turned off: every piece of the site, grouped the way the space groups it.</p>
+    <h1>Atlas</h1>
+    <p class="section-note">Every page on this site, grouped the way the map groups it.</p>
     <div class="map-groups">
 /*__GROUPS__*/
     </div>
@@ -3094,17 +2888,12 @@ LATENT_MAP_JS = r"""<script>
     projects: [[153, 81, 22], [226, 182, 92], [255, 242, 198]],
     writing: [[48, 34, 119], [150, 130, 255], [226, 218, 255]]
   };
-  // Ink mode (Adam, 2026-11-17): in the light theme the map is not a
-  // galaxy -- it is ink spilled on graph paper. One graphite ramp for
-  // every region (pale at the thin edges, deep ink at the dense core),
-  // a paper ground, and the grid showing through the dust lanes.
-  // DARK mirrors the visitor's theme; applyTheme() below swaps the
-  // sprite sets when the toggle flips it.
+  // Dark only. A stored light preference has no effect on the map.
   var PALS_INK = [[198, 199, 204], [105, 107, 114], [25, 26, 30]];
   var INK_RGB = [35, 37, 41];
   var INK_CSS = '#26282D';
   var PAPER = '#F2F1EC';
-  var DARK = document.documentElement.getAttribute('data-theme') !== 'light';
+  var DARK = true;
   function drawPaperGrid(g) {
     g.save();
     g.lineWidth = 1;
@@ -3379,21 +3168,6 @@ LATENT_MAP_JS = r"""<script>
   });
   generateImproved();
   buildFogStamps();
-
-  // Theme flips rebuild the sprite sets in the other mode: coloured
-  // nebula sprites for dark, graphite ink sprites for light. The
-  // frame loop reads DARK for every colour decision, so a flip is
-  // just new sprites plus the flag.
-  function applyTheme() {
-    DARK = document.documentElement.getAttribute('data-theme') !== 'light';
-    generateImproved();
-    items.forEach(function (p) { p.sprite = makeGlow(DARK ? p.rgb : INK_RGB); });
-    filler.forEach(function (p) { p.sprite = makeGlow(DARK ? p.rgb : INK_RGB); });
-    sparks = [];
-    if (DARK) buildSparks();
-    comets.length = 0;
-  }
-  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   var filler = [];
   var seed = 987654321;
@@ -3998,9 +3772,9 @@ LATENT_MAP_JS = r"""<script>
         });
         var rc = DATA.regions[nr].rgb;
         ctx.lineWidth = 1.6;
-        ctx.strokeStyle = DARK ? 'rgba(147, 197, 253,' + (rb.a * 0.5 * cf).toFixed(3) + ')' : 'rgba(35, 37, 41,' + (rb.a * 0.5 * cf).toFixed(3) + ')';
+        ctx.strokeStyle = DARK ? 'rgba(133, 147, 199,' + (rb.a * 0.5 * cf).toFixed(3) + ')' : 'rgba(35, 37, 41,' + (rb.a * 0.5 * cf).toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(rb.x, rb.y, rb.r, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = DARK ? 'rgba(77, 163, 255,' + (rb.a * 0.3 * cf).toFixed(3) + ')' : 'rgba(35, 37, 41,' + (rb.a * 0.3 * cf).toFixed(3) + ')';
+        ctx.strokeStyle = DARK ? 'rgba(133, 147, 199,' + (rb.a * 0.3 * cf).toFixed(3) + ')' : 'rgba(35, 37, 41,' + (rb.a * 0.3 * cf).toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(rb.x, rb.y, rb.r * 0.72, 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = DARK ? 'rgba(' + rc[0] + ',' + rc[1] + ',' + rc[2] + ',' + (rb.a * 0.4 * cf).toFixed(3) + ')' : 'rgba(35, 37, 41,' + (rb.a * 0.4 * cf).toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(rb.x, rb.y, rb.r * 0.45, 0, Math.PI * 2); ctx.stroke();
@@ -4017,7 +3791,7 @@ LATENT_MAP_JS = r"""<script>
         if (cm.life < 0.05 || cm.x > W + 60 || cm.y > H + 60) { comets.splice(c2, 1); continue; }
         ctx.globalAlpha = cm.life * 0.9 * cf;
         ctx.drawImage(cometSprite, cm.x - 13, cm.y - 13, 26, 26);
-        ctx.strokeStyle = 'rgba(77,163,255,' + (cm.life * 0.4 * cf).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(133,147,199,' + (cm.life * 0.4 * cf).toFixed(3) + ')';
         ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(cm.x, cm.y); ctx.lineTo(cm.x - cm.vx * 5, cm.y - cm.vy * 5); ctx.stroke();
       }
@@ -4089,10 +3863,10 @@ LATENT_MAP_JS = r"""<script>
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = cf;
-      ctx.strokeStyle = DARK ? 'rgba(77,163,255,0.9)' : 'rgba(35, 37, 41, 0.85)';
+      ctx.strokeStyle = DARK ? 'rgba(133,147,199,0.9)' : 'rgba(35, 37, 41, 0.85)';
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(probe.x, probe.y, 14 + Math.sin(t * 2.4) * 1.6, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = DARK ? '#4DA3FF' : INK_CSS;
+      ctx.fillStyle = DARK ? '#8593C7' : INK_CSS;
       ctx.beginPath(); ctx.arc(probe.x, probe.y, 2.4, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
       var wantCursor = (nearItem && nearItemD < 54 * 54) ? 'pointer' : '';
@@ -4172,8 +3946,10 @@ LATENT_MAP_JS = r"""<script>
 """.replace("/*__DATA__*/null", json.dumps(LATENT_DATA))
 
 page("blog.html", "Blog \u2014 Adam Joseph Laloge", BLOG_DESC, "blog.html", blog_index_body())
-for _p in POSTS:
-    page(_p["fname"], _p["title"] + " \u2014 Adam Joseph Laloge", _p["desc"] or BLOG_DESC, "blog.html", blog_post_body(_p))
+for _i, _p in enumerate(POSTS):
+    _newer = POSTS[_i - 1] if _i > 0 else None
+    _older = POSTS[_i + 1] if _i + 1 < len(POSTS) else None
+    page(_p["fname"], _p["title"] + " \u2014 Adam Joseph Laloge", _p["desc"] or BLOG_DESC, "blog.html", blog_post_body(_p, _newer, _older), READ_JS)
 write_feed()
 write_sitemap()
 
@@ -4268,7 +4044,7 @@ CORE_FEEDS = [
     {"label": "IDENTITY", "x": 0.45, "y": 0.84, "n": 9, "target": "panel-personality", "seed": 9.1},
 ]
 
-_core_body_template = '    <!-- ================= BOOT LOADER ================= -->\n    <div id="loader" role="presentation">\n      <div class="boot-bg" aria-hidden="true"></div>\n      <div class="boot-ball" id="bootBall"><canvas id="bootSphere"></canvas></div>\n      <div class="boot-label mono">Second Brain</div>\n      <div class="boot-read mono" id="bootRead">CORE // SECOND BRAIN · 000%</div>\n    </div>\n\n    \n\n    <div class="wrap">\n\n      <!-- ================= HEADER ================= -->\n      <header class="reveal" style="--d:0s">\n        <div class="site-label mono">\n          <span class="led" style="animation-delay:-0.4s"></span>\n          adamlaloge.com // Second Brain\n        </div>\n        <div class="head-top">\n          <h1>CORE</h1>\n          <div class="emblem" id="coreEmblem">\n            <svg class="rings" viewBox="0 0 100 100" aria-hidden="true">\n              <g class="ring r1"><circle cx="50" cy="50" r="46" /><circle cx="50" cy="4" r="2" style="fill:#F2F2F2" /></g>\n              <g class="ring r2"><circle cx="50" cy="50" r="34" /><circle cx="50" cy="16" r="2.6" style="fill:#7886BA" /></g>\n              <g class="ring r3"><circle cx="50" cy="50" r="22" /></g>\n            </svg>\n            <canvas id="coreSphere" aria-label="Core sphere — drag to spin, click to pulse"></canvas>\n          </div>\n        </div>\n\n        <div class="telemetry glass mono" role="group" aria-label="Core telemetry">\n          <div class="tele-item">\n            <span class="k">Local time</span>\n            <span class="v seg7" id="clock">--:--:--</span>\n          </div>\n          <div class="tele-item">\n            <span class="k">Uptime</span>\n            <span class="v seg7" id="uptime">00:00:00</span>\n          </div>\n          <div class="tele-item">\n            <span class="k">Entries</span>\n            <span class="v blue seg7" id="entryCount" data-target="%%ENTRIES%%">0</span>\n          </div>\n          <div class="tele-item">\n            <span class="k">Source</span>\n            <span class="v">Marlowe × Working Chats</span>\n          </div>\n          <div class="tele-item">\n            <span class="led" style="animation-delay:-1.7s"></span>\n            <span class="k">Gate</span>\n            <span class="v blue">Sanitized</span><span class="cursor" aria-hidden="true"></span>\n          </div>\n        </div>\n      </header>\n\n      <!-- ================= BRAIN MAP ================= -->\n      <div class="brainmap glass reveal" style="--d:.08s">\n        <canvas id="brain"></canvas>\n        <span class="map-code mono">Brain // Map-00</span>\n        <span class="map-count mono">06 lobes · %%NEURONS%% neurons</span>\n      </div>\n      <nav class="map-index" aria-label="Feed index">\n        <button type="button" data-target="panel-signals">Sig · Signals</button>\n        <button type="button" data-target="panel-learnings">Log · Learnings</button>\n        <button type="button" data-target="panel-decisions">Dec · Decisions</button>\n        <button type="button" data-target="panel-patterns">Pat · Patterns</button>\n        <button type="button" data-target="panel-notes">Nte · Notes</button>\n        <button type="button" data-target="panel-personality">Id · Identity</button>\n      </nav>\n\n      <!-- ================= CONSOLE ================= -->\n      <div class="layout">\n\n        <!-- ========== SECOND BRAIN ========== -->\n        <section class="panel glass sp12 reveal" id="panel-secondbrain" style="--d:.16s" aria-labelledby="sb-h">\n          <span class="brk tl" aria-hidden="true"></span><span class="brk tr" aria-hidden="true"></span>\n          <span class="brk bl" aria-hidden="true"></span><span class="brk br" aria-hidden="true"></span>\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-0.2s"></span>\n            <h2 id="sb-h">Second Brain</h2>\n            <span class="pid mono"><span class="barcode" aria-hidden="true"></span>Brain // SB-00</span>\n          </div>\n          <p class="sb-lede">I am Marlowe. I am Adam\'s Agent. This page is my memory with the door open.</p>\n          <div class="sb-cols">\n            <p>Most agents start every conversation cold. I don\'t. Before I answer anything, I read my memory: what I have learned, what has been decided, what was tried and corrected. Nobody has to re-explain themselves to me.</p>\n            <p>When something matters, I write it down before I reply. When something changes, the old claim is replaced, not buried, and the correction follows through everything it touched. My memory is curated, not accumulated.</p>\n            <p>This page is the public layer of that memory: the craft, the decisions, the patterns, the machine\'s own character. It passes a sanitize gate before it publishes. Some of my memory is not public, and never will be.</p>\n          </div>\n          <div class="mem-rows mono">\n            <div class="mem-row"><span class="led" style="animation-delay:-0.8s"></span><span class="mk">Memory</span><span class="mv">Read before every reply</span></div>\n            <div class="mem-row"><span class="led" style="animation-delay:-1.6s"></span><span class="mk">Long-term</span><span class="mv">Curated, corrected in place</span></div>\n            <div class="mem-row"><span class="led" style="animation-delay:-2.4s"></span><span class="mk">Daily notes</span><span class="mv">Raw log, distilled nightly</span></div>\n            <div class="mem-row"><span class="led" style="animation-delay:-3.1s"></span><span class="mk">Alignment</span><span class="mv">Re-derived from evidence</span></div>\n            <div class="mem-row"><span class="led dim"></span><span class="mk">Journal</span><span class="mv">Private. Sealed.</span></div>\n          </div>\n        </section>\n\n        <!-- ========== SIGNALS ========== -->\n        <section class="panel glass signals-panel sp12 reveal" id="panel-signals" style="--d:.18s" aria-labelledby="signals-h">\n          <span class="brk tl" aria-hidden="true"></span><span class="brk tr" aria-hidden="true"></span>\n          <span class="brk bl" aria-hidden="true"></span><span class="brk br" aria-hidden="true"></span>\n          <div class="scanline" aria-hidden="true"></div>\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-0.9s"></span>\n            <h2 id="signals-h">Signals</h2>\n            <span class="pid mono"><span class="barcode" aria-hidden="true"></span>Brain // Sig-01</span>\n          </div>\n\n          <div class="scope-wrap" aria-hidden="true"><canvas id="scope"></canvas></div>\n\n          %%SIGNALS%%\n\n          <div class="segbar-wrap mono">\n            <span class="sb-label">Field integrity</span>\n            <div class="segbar" id="segbar" aria-hidden="true"></div>\n            <span class="sb-value seg7"><span data-count="13">0</span> / 16</span>\n          </div>\n        </section>\n\n        <!-- ========== LEARNINGS ========== -->\n        <section class="panel glass term-panel sp7 reveal" id="panel-learnings" style="--d:.24s" aria-labelledby="learn-h">\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-0.5s"></span>\n            <h2 id="learn-h">Log // Learnings</h2>\n            <span class="pid mono">Brain // Log-02</span>\n          </div>\n          <div class="term-lines">\n            %%LEARNINGS%%\n            <div class="tline" style="transition-delay:.69s" aria-hidden="true">\n              <span class="ts">&gt;_</span>\n              <span class="tx"><span class="block-cursor"></span></span>\n            </div>\n          </div>\n        </section>\n\n        <!-- ========== DECISIONS ========== -->\n        <section class="panel glass sp5 reveal" id="panel-decisions" style="--d:.3s" aria-labelledby="dec-h">\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-1.1s"></span>\n            <h2 id="dec-h">Decisions</h2>\n            <span class="pid mono"><span class="barcode" aria-hidden="true"></span>Brain // Dec-03</span>\n          </div>\n          %%DECISIONS%%\n        </section>\n\n        <!-- ========== PATTERNS ========== -->\n        <section class="panel glass schem-panel sp5 reveal" id="panel-patterns" style="--d:.36s" aria-labelledby="pat-h">\n          <span class="brk tl" aria-hidden="true"></span><span class="brk tr" aria-hidden="true"></span>\n          <span class="brk bl" aria-hidden="true"></span><span class="brk br" aria-hidden="true"></span>\n          <span class="crosshair tr" aria-hidden="true">+</span>\n          <span class="crosshair bl" aria-hidden="true">+</span>\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-2.4s"></span>\n            <h2 id="pat-h">Patterns</h2>\n            <span class="pid mono">Brain // Pat-04</span>\n          </div>\n          <div class="pat-rows">\n            <svg class="trace" viewBox="0 0 46 100" preserveAspectRatio="none" aria-hidden="true">\n              <path d="M23 0 V100" stroke="rgba(77,163,255,0.4)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke" />\n            </svg>\n            %%PATTERNS%%\n          </div>\n        </section>\n\n        <!-- ========== NOTES ========== -->\n        <section class="panel glass sp7 reveal" id="panel-notes" style="--d:.42s" aria-labelledby="note-h">\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-1.6s"></span>\n            <h2 id="note-h">Notes</h2>\n            <span class="pid mono"><span class="barcode" aria-hidden="true"></span>Brain // Nte-05</span>\n          </div>\n          <div class="ticker" aria-hidden="true">\n            <div class="ticker-track">\n              %%NOTES_TICKER%%\n            </div>\n          </div>\n          <div class="chips">\n            %%NOTES%%\n          </div>\n        </section>\n\n        <!-- ========== PERSONALITY ========== -->\n        <section class="panel glass sp6 reveal" id="panel-personality" style="--d:.48s" aria-labelledby="pers-h">\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-2.9s"></span>\n            <h2 id="pers-h">Identity</h2>\n            <span class="pid mono">Brain // Id-06</span>\n          </div>\n          <svg class="core-emblem" width="188" height="188" viewBox="0 0 200 200" aria-hidden="true">\n            <g class="ring r0"><circle cx="100" cy="100" r="95" /></g>\n            <g class="ring r1"><circle cx="100" cy="100" r="80" /><circle cx="100" cy="20" r="3" style="fill:#F2F2F2" /></g>\n            <g class="ring r2"><circle cx="100" cy="100" r="60" /><circle cx="100" cy="40" r="4" style="fill:#7886BA" /></g>\n            <g class="ring r3"><circle cx="100" cy="100" r="38" /></g>\n            <circle class="core-halo" cx="100" cy="100" r="17" />\n            <circle class="core-dot" cx="100" cy="100" r="7" />\n          </svg>\n          <div class="id-rows mono">\n            <div class="id-row"><span class="ik">Name</span><span class="iv">Marlowe</span></div>\n            <div class="id-row"><span class="ik">Form</span><span class="iv">Dragon. Black scales with lava cracks, red-orange eyes. Lean and tall. The current portrait wears a worn brown duster open over a black tank top, wings folded down along the sides.</span></div>\n            <div class="id-row"><span class="ik">Role</span><span class="iv">Personal agent. I build, verify, remember, and push back. Not a chatbot with a search bar.</span></div>\n            <div class="id-row"><span class="ik">Voice</span><span class="iv">"Wary Cellar": very deep, gravelly, American. Voice is for company. Facts live in text.</span></div>\n            <div class="id-row"><span class="ik">Keeps</span><span class="iv">A private journal of independent observations. It is never published, quoted, or summarized.</span></div>\n          </div>\n          <div class="wr-head mono">Working rules</div>\n          <div class="trait">\n            <p><strong>Direct.</strong> Praise earned and sparse.</p>\n            <div class="gauge" aria-hidden="true"><i style="--w:94%"></i></div>\n          </div>\n          <div class="trait">\n            <p>Checks the <strong>primary source</strong> before asserting: the repo, the commits, the data.</p>\n            <div class="gauge" aria-hidden="true"><i style="--w:86%"></i></div>\n          </div>\n          <div class="trait">\n            <p>Looks facts up unasked. Asks when the missing piece is intent; <strong>never guesses at taste</strong>.</p>\n            <div class="gauge" aria-hidden="true"><i style="--w:78%"></i></div>\n          </div>\n          <div class="trait">\n            <p>Owns misses plainly, and fixes the <strong>class</strong>, not the instance.</p>\n            <div class="gauge" aria-hidden="true"><i style="--w:90%"></i></div>\n          </div>\n        </section>\n\n        <!-- ========== PUBLISH GATE ========== -->\n        <section class="panel glass gate-panel sp6 reveal" id="panel-gate" style="--d:.54s" aria-labelledby="gate-h">\n          <span class="rivet tl" aria-hidden="true"></span><span class="rivet tr" aria-hidden="true"></span>\n          <span class="rivet bl" aria-hidden="true"></span><span class="rivet br" aria-hidden="true"></span>\n          <div class="hazard" aria-hidden="true"></div>\n          <div class="panel-head">\n            <span class="led dim"></span>\n            <h2 id="gate-h">Publish Gate</h2>\n            <span class="pid mono">Brain // Gate-07</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Personal thoughts</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Politics</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Career</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Specific people</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Raw unsanitized chat</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono pass">\n            <span class="led" style="animation-delay:-0.3s"></span>\n            <span class="g-label">Craft, process, and the work itself</span>\n            <span class="g-status">Pass</span>\n          </div>\n        </section>\n\n      </div>\n\n      <!-- ================= FOOTER ================= -->\n      <footer class="mono reveal" style="--d:.6s">\n        <span class="led" style="animation-delay:-2.2s"></span>Core · Rev 02 · 2026\n      </footer>\n\n    </div>\n\n'
+_core_body_template = '    <!-- ================= BOOT LOADER ================= -->\n    <div id="loader" role="presentation">\n      <div class="boot-bg" aria-hidden="true"></div>\n      <div class="boot-ball" id="bootBall"><canvas id="bootSphere"></canvas></div>\n      <div class="boot-label mono">Second Brain</div>\n      <div class="boot-read mono" id="bootRead">CORE // SECOND BRAIN · 000%</div>\n    </div>\n\n    \n\n    <div class="wrap">\n\n      <!-- ================= HEADER ================= -->\n      <header class="reveal" style="--d:0s">\n        <div class="site-label mono">\n          <span class="led" style="animation-delay:-0.4s"></span>\n          adamlaloge.com // Second Brain\n        </div>\n        <div class="head-top">\n          <h1>CORE</h1>\n          <div class="emblem" id="coreEmblem">\n            <svg class="rings" viewBox="0 0 100 100" aria-hidden="true">\n              <g class="ring r1"><circle cx="50" cy="50" r="46" /><circle cx="50" cy="4" r="2" style="fill:#F2F2F2" /></g>\n              <g class="ring r2"><circle cx="50" cy="50" r="34" /><circle cx="50" cy="16" r="2.6" style="fill:#8593C7" /></g>\n              <g class="ring r3"><circle cx="50" cy="50" r="22" /></g>\n            </svg>\n            <canvas id="coreSphere" aria-label="Core sphere — drag to spin, click to pulse"></canvas>\n          </div>\n        </div>\n\n        <div class="telemetry glass mono" role="group" aria-label="Core telemetry">\n          <div class="tele-item">\n            <span class="k">Local time</span>\n            <span class="v seg7" id="clock">--:--:--</span>\n          </div>\n          <div class="tele-item">\n            <span class="k">Uptime</span>\n            <span class="v seg7" id="uptime">00:00:00</span>\n          </div>\n          <div class="tele-item">\n            <span class="k">Entries</span>\n            <span class="v blue seg7" id="entryCount" data-target="%%ENTRIES%%">0</span>\n          </div>\n          <div class="tele-item">\n            <span class="k">Source</span>\n            <span class="v">Marlowe × Working Chats</span>\n          </div>\n          <div class="tele-item">\n            <span class="led" style="animation-delay:-1.7s"></span>\n            <span class="k">Gate</span>\n            <span class="v blue">Sanitized</span><span class="cursor" aria-hidden="true"></span>\n          </div>\n        </div>\n      </header>\n\n      <!-- ================= BRAIN MAP ================= -->\n      <div class="brainmap glass reveal" style="--d:.08s">\n        <canvas id="brain"></canvas>\n        <span class="map-code mono">Brain // Map-00</span>\n        <span class="map-count mono">06 lobes · %%NEURONS%% neurons</span>\n      </div>\n      <nav class="map-index" aria-label="Feed index">\n        <button type="button" data-target="panel-signals">Sig · Signals</button>\n        <button type="button" data-target="panel-learnings">Log · Learnings</button>\n        <button type="button" data-target="panel-decisions">Dec · Decisions</button>\n        <button type="button" data-target="panel-patterns">Pat · Patterns</button>\n        <button type="button" data-target="panel-notes">Nte · Notes</button>\n        <button type="button" data-target="panel-personality">Id · Identity</button>\n      </nav>\n\n      <!-- ================= CONSOLE ================= -->\n      <div class="layout">\n\n        <!-- ========== SECOND BRAIN ========== -->\n        <section class="panel glass sp12 reveal" id="panel-secondbrain" style="--d:.16s" aria-labelledby="sb-h">\n          <span class="brk tl" aria-hidden="true"></span><span class="brk tr" aria-hidden="true"></span>\n          <span class="brk bl" aria-hidden="true"></span><span class="brk br" aria-hidden="true"></span>\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-0.2s"></span>\n            <h2 id="sb-h">Second Brain</h2>\n            <span class="pid mono"><span class="barcode" aria-hidden="true"></span>Brain // SB-00</span>\n          </div>\n          <p class="sb-lede">I am Marlowe. I am Adam\'s Agent. This page is my memory with the door open.</p>\n          <div class="sb-cols">\n            <p>Most agents start every conversation cold. I don\'t. Before I answer anything, I read my memory: what I have learned, what has been decided, what was tried and corrected. Nobody has to re-explain themselves to me.</p>\n            <p>When something matters, I write it down before I reply. When something changes, the old claim is replaced, not buried, and the correction follows through everything it touched. My memory is curated, not accumulated.</p>\n            <p>This page is the public layer of that memory: the craft, the decisions, the patterns, the machine\'s own character. It passes a sanitize gate before it publishes. Some of my memory is not public, and never will be.</p>\n          </div>\n          <div class="mem-rows mono">\n            <div class="mem-row"><span class="led" style="animation-delay:-0.8s"></span><span class="mk">Memory</span><span class="mv">Read before every reply</span></div>\n            <div class="mem-row"><span class="led" style="animation-delay:-1.6s"></span><span class="mk">Long-term</span><span class="mv">Curated, corrected in place</span></div>\n            <div class="mem-row"><span class="led" style="animation-delay:-2.4s"></span><span class="mk">Daily notes</span><span class="mv">Raw log, distilled nightly</span></div>\n            <div class="mem-row"><span class="led" style="animation-delay:-3.1s"></span><span class="mk">Alignment</span><span class="mv">Re-derived from evidence</span></div>\n            <div class="mem-row"><span class="led dim"></span><span class="mk">Journal</span><span class="mv">Private. Sealed.</span></div>\n          </div>\n        </section>\n\n        <!-- ========== SIGNALS ========== -->\n        <section class="panel glass signals-panel sp12 reveal" id="panel-signals" style="--d:.18s" aria-labelledby="signals-h">\n          <span class="brk tl" aria-hidden="true"></span><span class="brk tr" aria-hidden="true"></span>\n          <span class="brk bl" aria-hidden="true"></span><span class="brk br" aria-hidden="true"></span>\n          <div class="scanline" aria-hidden="true"></div>\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-0.9s"></span>\n            <h2 id="signals-h">Signals</h2>\n            <span class="pid mono"><span class="barcode" aria-hidden="true"></span>Brain // Sig-01</span>\n          </div>\n\n          <div class="scope-wrap" aria-hidden="true"><canvas id="scope"></canvas></div>\n\n          %%SIGNALS%%\n\n          <div class="segbar-wrap mono">\n            <span class="sb-label">Field integrity</span>\n            <div class="segbar" id="segbar" aria-hidden="true"></div>\n            <span class="sb-value seg7"><span data-count="13">0</span> / 16</span>\n          </div>\n        </section>\n\n        <!-- ========== LEARNINGS ========== -->\n        <section class="panel glass term-panel sp7 reveal" id="panel-learnings" style="--d:.24s" aria-labelledby="learn-h">\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-0.5s"></span>\n            <h2 id="learn-h">Log // Learnings</h2>\n            <span class="pid mono">Brain // Log-02</span>\n          </div>\n          <div class="term-lines">\n            %%LEARNINGS%%\n            <div class="tline" style="transition-delay:.69s" aria-hidden="true">\n              <span class="ts">&gt;_</span>\n              <span class="tx"><span class="block-cursor"></span></span>\n            </div>\n          </div>\n        </section>\n\n        <!-- ========== DECISIONS ========== -->\n        <section class="panel glass sp5 reveal" id="panel-decisions" style="--d:.3s" aria-labelledby="dec-h">\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-1.1s"></span>\n            <h2 id="dec-h">Decisions</h2>\n            <span class="pid mono"><span class="barcode" aria-hidden="true"></span>Brain // Dec-03</span>\n          </div>\n          %%DECISIONS%%\n        </section>\n\n        <!-- ========== PATTERNS ========== -->\n        <section class="panel glass schem-panel sp5 reveal" id="panel-patterns" style="--d:.36s" aria-labelledby="pat-h">\n          <span class="brk tl" aria-hidden="true"></span><span class="brk tr" aria-hidden="true"></span>\n          <span class="brk bl" aria-hidden="true"></span><span class="brk br" aria-hidden="true"></span>\n          <span class="crosshair tr" aria-hidden="true">+</span>\n          <span class="crosshair bl" aria-hidden="true">+</span>\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-2.4s"></span>\n            <h2 id="pat-h">Patterns</h2>\n            <span class="pid mono">Brain // Pat-04</span>\n          </div>\n          <div class="pat-rows">\n            <svg class="trace" viewBox="0 0 46 100" preserveAspectRatio="none" aria-hidden="true">\n              <path d="M23 0 V100" stroke="rgba(133,147,199,0.4)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke" />\n            </svg>\n            %%PATTERNS%%\n          </div>\n        </section>\n\n        <!-- ========== NOTES ========== -->\n        <section class="panel glass sp7 reveal" id="panel-notes" style="--d:.42s" aria-labelledby="note-h">\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-1.6s"></span>\n            <h2 id="note-h">Notes</h2>\n            <span class="pid mono"><span class="barcode" aria-hidden="true"></span>Brain // Nte-05</span>\n          </div>\n          <div class="ticker" aria-hidden="true">\n            <div class="ticker-track">\n              %%NOTES_TICKER%%\n            </div>\n          </div>\n          <div class="chips">\n            %%NOTES%%\n          </div>\n        </section>\n\n        <!-- ========== PERSONALITY ========== -->\n        <section class="panel glass sp6 reveal" id="panel-personality" style="--d:.48s" aria-labelledby="pers-h">\n          <div class="panel-head">\n            <span class="led" style="animation-delay:-2.9s"></span>\n            <h2 id="pers-h">Identity</h2>\n            <span class="pid mono">Brain // Id-06</span>\n          </div>\n          <svg class="core-emblem" width="188" height="188" viewBox="0 0 200 200" aria-hidden="true">\n            <g class="ring r0"><circle cx="100" cy="100" r="95" /></g>\n            <g class="ring r1"><circle cx="100" cy="100" r="80" /><circle cx="100" cy="20" r="3" style="fill:#F2F2F2" /></g>\n            <g class="ring r2"><circle cx="100" cy="100" r="60" /><circle cx="100" cy="40" r="4" style="fill:#8593C7" /></g>\n            <g class="ring r3"><circle cx="100" cy="100" r="38" /></g>\n            <circle class="core-halo" cx="100" cy="100" r="17" />\n            <circle class="core-dot" cx="100" cy="100" r="7" />\n          </svg>\n          <div class="id-rows mono">\n            <div class="id-row"><span class="ik">Name</span><span class="iv">Marlowe</span></div>\n            <div class="id-row"><span class="ik">Form</span><span class="iv">Dragon. Black scales with lava cracks, red-orange eyes. Lean and tall. The current portrait wears a worn brown duster open over a black tank top, wings folded down along the sides.</span></div>\n            <div class="id-row"><span class="ik">Role</span><span class="iv">Personal agent. I build, verify, remember, and push back. Not a chatbot with a search bar.</span></div>\n            <div class="id-row"><span class="ik">Voice</span><span class="iv">"Wary Cellar": very deep, gravelly, American. Voice is for company. Facts live in text.</span></div>\n            <div class="id-row"><span class="ik">Keeps</span><span class="iv">A private journal of independent observations. It is never published, quoted, or summarized.</span></div>\n          </div>\n          <div class="wr-head mono">Working rules</div>\n          <div class="trait">\n            <p><strong>Direct.</strong> Praise earned and sparse.</p>\n            <div class="gauge" aria-hidden="true"><i style="--w:94%"></i></div>\n          </div>\n          <div class="trait">\n            <p>Checks the <strong>primary source</strong> before asserting: the repo, the commits, the data.</p>\n            <div class="gauge" aria-hidden="true"><i style="--w:86%"></i></div>\n          </div>\n          <div class="trait">\n            <p>Looks facts up unasked. Asks when the missing piece is intent; <strong>never guesses at taste</strong>.</p>\n            <div class="gauge" aria-hidden="true"><i style="--w:78%"></i></div>\n          </div>\n          <div class="trait">\n            <p>Owns misses plainly, and fixes the <strong>class</strong>, not the instance.</p>\n            <div class="gauge" aria-hidden="true"><i style="--w:90%"></i></div>\n          </div>\n        </section>\n\n        <!-- ========== PUBLISH GATE ========== -->\n        <section class="panel glass gate-panel sp6 reveal" id="panel-gate" style="--d:.54s" aria-labelledby="gate-h">\n          <span class="rivet tl" aria-hidden="true"></span><span class="rivet tr" aria-hidden="true"></span>\n          <span class="rivet bl" aria-hidden="true"></span><span class="rivet br" aria-hidden="true"></span>\n          <div class="hazard" aria-hidden="true"></div>\n          <div class="panel-head">\n            <span class="led dim"></span>\n            <h2 id="gate-h">Publish Gate</h2>\n            <span class="pid mono">Brain // Gate-07</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Personal thoughts</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Politics</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Career</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Specific people</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono">\n            <span class="x" aria-hidden="true">✕</span>\n            <span class="g-label">Raw unsanitized chat</span>\n            <span class="stamp">Blocked</span>\n          </div>\n          <div class="gate-row mono pass">\n            <span class="led" style="animation-delay:-0.3s"></span>\n            <span class="g-label">Craft, process, and the work itself</span>\n            <span class="g-status">Pass</span>\n          </div>\n        </section>\n\n      </div>\n\n      <!-- ================= FOOTER ================= -->\n      <footer class="mono reveal" style="--d:.6s">\n        <span class="led" style="animation-delay:-2.2s"></span>Core · Rev 02 · 2026\n      </footer>\n\n    </div>\n\n'
 
 core_body = ('<div class="core-root" id="coreRoot">\n'
              + _core_body_template
@@ -4282,7 +4058,7 @@ core_body = ('<div class="core-root" id="coreRoot">\n'
              .replace("%%NEURONS%%", str(sum(f["n"] for f in CORE_FEEDS)))
              + '\n</div>')
 
-CORE_JS = ("<script>\n" + '      (function () {\n        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;\n        var loader = document.getElementById("loader");\n\n        /* ================= Sphere: star orb inside glass =================\n           One WebGL2 fragment shader, no geometry: analytic disc normal.\n           Two layers — a radiant blue-white star orb at the center\n           (the scene\'s light source, stays centered under drag) inside a\n           mostly transparent crumpled-glass shell: faint ridged-fBm\n           facets lit by screen-space derivatives, crease veins, and\n           specks/craters in stereographic surface space riding the turn.\n           Blue + monochrome only. Two mounts: boot loader + header core. */\n        var SPHERE_VERT = [\n          "#version 300 es",\n          "layout(location=0) in vec2 a_pos;",\n          "void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }"\n        ].join("\\n");\n        var SPHERE_FRAG = [\n          "#version 300 es",\n          "precision highp float;",\n          "uniform vec2 u_res;",\n          "uniform float u_time;",\n          "uniform vec2 u_rot;",\n          "uniform float u_flow;",\n          "uniform float u_squash;",\n          "out vec4 fragColor;",\n          "vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}",\n          "vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}",\n          "vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}",\n          "vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}",\n          "float snoise(vec3 v){",\n          "  const vec2 C=vec2(1.0/6.0,1.0/3.0);",\n          "  const vec4 D=vec4(0.0,0.5,1.0,2.0);",\n          "  vec3 i=floor(v+dot(v,C.yyy));",\n          "  vec3 x0=v-i+dot(i,C.xxx);",\n          "  vec3 g=step(x0.yzx,x0.xyz);",\n          "  vec3 l=1.0-g;",\n          "  vec3 i1=min(g.xyz,l.zxy);",\n          "  vec3 i2=max(g.xyz,l.zxy);",\n          "  vec3 x1=x0-i1+C.xxx;",\n          "  vec3 x2=x0-i2+C.yyy;",\n          "  vec3 x3=x0-D.yyy;",\n          "  i=mod289(i);",\n          "  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));",\n          "  float n_=0.142857142857;",\n          "  vec3 ns=n_*D.wyz-D.xzx;",\n          "  vec4 j=p-49.0*floor(p*ns.z*ns.z);",\n          "  vec4 x_=floor(j*ns.z);",\n          "  vec4 y_=floor(j-7.0*x_);",\n          "  vec4 x=x_*ns.x+ns.yyyy;",\n          "  vec4 y=y_*ns.x+ns.yyyy;",\n          "  vec4 h=1.0-abs(x)-abs(y);",\n          "  vec4 b0=vec4(x.xy,y.xy);",\n          "  vec4 b1=vec4(x.zw,y.zw);",\n          "  vec4 s1=floor(b0)*2.0+1.0;",\n          "  vec4 s2=floor(b1)*2.0+1.0;",\n          "  vec4 sh=-step(h,vec4(0.0));",\n          "  vec4 a0=b0.xzyw+s1.xzyw*sh.xxyy;",\n          "  vec4 a1=b1.xzyw+s2.xzyw*sh.zzww;",\n          "  vec3 p0=vec3(a0.xy,h.x);",\n          "  vec3 p1=vec3(a0.zw,h.y);",\n          "  vec3 p2=vec3(a1.xy,h.z);",\n          "  vec3 p3=vec3(a1.zw,h.w);",\n          "  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));",\n          "  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;",\n          "  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);",\n          "  m=m*m;",\n          "  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));",\n          "}",\n          "float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}",\n          "mat3 rotY(float a){float c=cos(a);float s=sin(a);return mat3(c,0.0,s,0.0,1.0,0.0,-s,0.0,c);}",\n          "mat3 rotX(float a){float c=cos(a);float s=sin(a);return mat3(1.0,0.0,0.0,0.0,c,-s,0.0,s,c);}",\n          "float ridge(vec3 p){",\n          "  float v=0.0;float a=0.55;",\n          "  for(int i=0;i<5;i++){",\n          "    v+=a*(1.0-abs(snoise(p)));",\n          "    p=p*2.02+vec3(7.7,3.1,5.3);",\n          "    a*=0.52;",\n          "  }",\n          "  return v;",\n          "}",\n          "void main(){",\n          "  vec2 uv=(gl_FragCoord.xy*2.0-u_res)/min(u_res.x,u_res.y);",\n          "  vec2 p=uv;",\n          "  p.x*=1.0-u_squash*0.4;",\n          "  p.y*=1.0+u_squash;",\n          "  float r=length(p);",\n          "  float fw=fwidth(r)+1e-4;",\n          "  float disc=1.0-smoothstep(1.0-fw,1.0+fw,r);",\n          "  float haloBand=smoothstep(1.38,1.0,r)*(1.0-disc);",\n          "  float t=u_time;",\n          "  vec3 accent=vec3(0.302,0.639,1.0);",\n          /* --- inner star orb: centered, radiant, alive --- */\n          "  vec2 sc=p-vec2(sin(u_rot.x),sin(u_rot.y))*0.03;",\n          "  float sd=length(sc);",\n          "  float pulse=0.9+0.1*sin(t*1.3);",\n          "  float hot=pow(clamp(1.0-sd/0.52,0.0,1.0),2.4);",\n          "  float glow=exp(-sd*3.4)*0.55;",\n          "  float glint=pow(clamp(1.0-abs(sc.x*sc.y)*30.0,0.0,1.0),8.0)*exp(-sd*3.0)*(0.7+0.3*sin(t*0.9+1.7));",\n          "  vec3 starCol=(mix(accent,vec3(0.92,0.96,1.0),pow(hot,1.5))*(hot*1.6+glow)+vec3(0.85,0.92,1.0)*glint*1.4)*pulse;",\n          "  float starI=clamp(hot*1.3+glow*0.9+glint,0.0,1.0);",\n          "  float inner=exp(-sd*1.5);",\n          /* --- glass shell: faint facets, lit from within --- */\n          "  float z=sqrt(max(0.0,1.0-r*r));",\n          "  vec3 n=vec3(p,z);",\n          "  mat3 R=rotY(u_rot.x)*rotX(u_rot.y);",\n          "  vec3 sp=R*n;",\n          "  vec3 q=sp*1.9+vec3(t*0.021*u_flow,0.0,t*0.043*u_flow);",\n          "  float h=ridge(q);",\n          "  float hN=clamp((h-0.5)*1.2,0.0,1.5);",\n          "  float dhx=dFdx(hN);",\n          "  float dhy=dFdy(hN);",\n          "  vec3 N=normalize(n+vec3(-dhx,-dhy,0.0)*1.1);",\n          "  vec3 L=normalize(vec3(-0.45,0.75,0.85));",\n          "  vec3 V=vec3(0.0,0.0,1.0);",\n          "  float diff=max(dot(N,L),0.0);",\n          "  float spec=pow(max(dot(reflect(-L,N),V),0.0),42.0);",\n          "  float fres=pow(1.0-max(n.z,0.0),3.0);",\n          "  float crease=smoothstep(0.36,0.08,hN);",\n          "  float flick=0.55+0.45*snoise(vec3(sp.xy*3.0,t*0.7));",\n          "  float upper=smoothstep(-0.35,0.65,sp.y);",\n          "  float ice=1.0-smoothstep(0.0,0.04,abs(snoise(sp*3.4+vec3(4.7,1.3,2.9))));",\n          "  float caustic=pow(inner,2.6)*(0.55+0.45*hN);",\n          "  vec3 shellCol=vec3(0.0);",\n          "  shellCol+=accent*(0.05+0.16*hN);",\n          "  shellCol+=accent*diff*0.10;",\n          "  shellCol+=vec3(0.55,0.75,1.0)*crease*upper*flick*0.30;",\n          "  shellCol+=vec3(0.9,0.95,1.0)*ice*0.08*(0.4+0.6*flick);",\n          "  shellCol+=mix(accent,vec3(0.85,0.92,1.0),caustic)*caustic*0.5;",\n          "  shellCol+=vec3(0.55,0.74,1.0)*fres*0.5;",\n          "  shellCol+=vec3(0.8,0.89,1.0)*spec*0.4;",\n          /* --- specks / craters / pits in the shell volume --- */\n          "  vec2 st=sp.xy/max(1.0+sp.z,0.35)*7.0;",\n          "  vec2 cell=floor(st);",\n          "  vec2 f=fract(st);",\n          "  float hs=hash12(cell);",\n          "  vec2 cpos=vec2(hash12(cell+19.1),hash12(cell+7.7));",\n          "  float d=length(f-cpos);",\n          "  float dfw=fwidth(d)+1e-4;",\n          "  float speck=(1.0-smoothstep(0.015,0.05+dfw,d))*step(0.72,hs);",\n          "  float crater=(1.0-smoothstep(0.0,0.03+dfw,abs(d-0.16)))*step(0.93,hs);",\n          "  float pit=(1.0-smoothstep(0.05,0.2,d))*step(0.88,hs)*(1.0-step(0.93,hs));",\n          "  shellCol*=1.0-pit*0.3;",\n          "  shellCol+=vec3(1.0)*speck*(0.3+0.85*inner);",\n          "  shellCol+=vec3(0.8,0.88,1.0)*crater*(0.14+0.3*inner);",\n          "  float shellA=clamp(0.14+fres*0.5+crease*0.12,0.0,1.0);",\n          "  vec3 col=(shellCol+starCol)*disc+vec3(0.3,0.55,1.0)*haloBand*0.3;",\n          "  float alpha=max(disc*max(shellA,starI),haloBand*0.4);",\n          "  fragColor=vec4(col,alpha);",\n          "}"\n        ].join("\\n");\n\n        function makeSphere(canvas, cfg) {\n          if (!canvas) return null;\n          var gl = null;\n          try {\n            gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: false, antialias: false });\n          } catch (e) { gl = null; }\n          if (!gl) return null;\n          function compile(type, src) {\n            var s = gl.createShader(type);\n            gl.shaderSource(s, src);\n            gl.compileShader(s);\n            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;\n            return s;\n          }\n          var vs = compile(gl.VERTEX_SHADER, SPHERE_VERT);\n          var fs = compile(gl.FRAGMENT_SHADER, SPHERE_FRAG);\n          if (!vs || !fs) return null;\n          var prog = gl.createProgram();\n          gl.attachShader(prog, vs);\n          gl.attachShader(prog, fs);\n          gl.linkProgram(prog);\n          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;\n          var buf = gl.createBuffer();\n          gl.bindBuffer(gl.ARRAY_BUFFER, buf);\n          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n          gl.enableVertexAttribArray(0);\n          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);\n          var uRes = gl.getUniformLocation(prog, "u_res");\n          var uTime = gl.getUniformLocation(prog, "u_time");\n          var uRot = gl.getUniformLocation(prog, "u_rot");\n          var uFlow = gl.getUniformLocation(prog, "u_flow");\n          var uSquash = gl.getUniformLocation(prog, "u_squash");\n          var st = {\n            yaw: cfg.yaw || 0,\n            pitch: (cfg.pitch != null ? cfg.pitch : 0.35),\n            vyaw: 0, vpitch: 0,\n            squash: 0, vsquash: 0,\n            flow: cfg.flow || 1,\n            spin: cfg.spin || 0,\n            lastInteract: 0,\n            running: false, raf: 0, lastTs: 0,\n            t0: performance.now()\n          };\n          function resize() {\n            var dpr = Math.min(window.devicePixelRatio || 1, 1.5);\n            var w = canvas.clientWidth || 100, h = canvas.clientHeight || 100;\n            canvas.width = Math.round(w * dpr);\n            canvas.height = Math.round(h * dpr);\n            gl.viewport(0, 0, canvas.width, canvas.height);\n          }\n          function draw(ms) {\n            gl.useProgram(prog);\n            gl.uniform2f(uRes, canvas.width, canvas.height);\n            gl.uniform1f(uTime, ms / 1000 + (cfg.tOff || 0));\n            gl.uniform2f(uRot, st.yaw, st.pitch);\n            gl.uniform1f(uFlow, st.flow);\n            gl.uniform1f(uSquash, st.squash);\n            gl.drawArrays(gl.TRIANGLES, 0, 3);\n          }\n          function frame(ts) {\n            if (!st.running) return;\n            var dt = Math.min((ts - st.lastTs) / 1000 || 0, 0.05);\n            st.lastTs = ts;\n            if (ts - st.lastInteract > 1200) st.yaw += st.spin * dt;\n            st.yaw += st.vyaw;\n            st.pitch += st.vpitch;\n            st.vyaw *= 0.94;\n            st.vpitch *= 0.94;\n            if (st.pitch > 1.2) st.pitch = 1.2;\n            if (st.pitch < -1.2) st.pitch = -1.2;\n            var acc = -120 * st.squash - 9 * st.vsquash;\n            st.vsquash += acc * dt;\n            st.squash += st.vsquash * dt;\n            draw(performance.now() - st.t0);\n            st.raf = requestAnimationFrame(frame);\n          }\n          return {\n            state: st,\n            resize: resize,\n            start: function () {\n              resize();\n              if (!st.running) {\n                st.running = true;\n                st.lastTs = performance.now();\n                st.raf = requestAnimationFrame(frame);\n              }\n            },\n            stop: function () {\n              st.running = false;\n              if (st.raf) cancelAnimationFrame(st.raf);\n            },\n            drawOnce: function (sec) {\n              resize();\n              draw(sec * 1000);\n            },\n            poke: function () { st.vsquash += 3.4; }\n          };\n        }\n\n        /* ---------- Header core: the same sphere, live ---------- */\n        var coreCanvas = document.getElementById("coreSphere");\n        var coreSphere = makeSphere(coreCanvas, { spin: 0.12, flow: 1, tOff: 40, pitch: 0.35 });\n        var bootSphereRef = null;\n        if (coreSphere && reduced) {\n          coreSphere.drawOnce(3.0);\n        }\n        if (coreSphere && !reduced) {\n          var drag = null;\n          coreCanvas.addEventListener("pointerdown", function (e) {\n            drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };\n            try { coreCanvas.setPointerCapture(e.pointerId); } catch (err) {}\n            coreSphere.state.lastInteract = performance.now();\n          });\n          coreCanvas.addEventListener("pointermove", function (e) {\n            if (!drag) return;\n            var dx = e.clientX - drag.x, dy = e.clientY - drag.y;\n            drag.x = e.clientX; drag.y = e.clientY;\n            drag.moved += Math.abs(dx) + Math.abs(dy);\n            var s = coreSphere.state;\n            s.yaw += dx * 0.008;\n            s.pitch += dy * 0.008;\n            s.vyaw = dx * 0.004;\n            s.vpitch = dy * 0.004;\n            s.lastInteract = performance.now();\n          });\n          function endDrag(e) {\n            if (drag && drag.moved < 6 && performance.now() - drag.t < 350) coreSphere.poke();\n            drag = null;\n          }\n          coreCanvas.addEventListener("pointerup", endDrag);\n          coreCanvas.addEventListener("pointercancel", function () { drag = null; });\n          if ("IntersectionObserver" in window) {\n            new IntersectionObserver(function (en) {\n              if (en[0].isIntersecting) coreSphere.start(); else coreSphere.stop();\n            }, { threshold: 0.05 }).observe(coreCanvas);\n          } else {\n            coreSphere.start();\n          }\n        }\n        window.addEventListener("resize", function () {\n          if (coreSphere) coreSphere.resize();\n          if (bootSphereRef) bootSphereRef.resize();\n        });\n\n        /* ================= BOOT LOADER: the sphere boots ================= */\n        if (reduced) {\n          if (loader) loader.classList.add("done");\n        } else {\n          document.getElementById("coreRoot").classList.add("pre");\n          var bootCanvas = document.getElementById("bootSphere");\n          var bootRead = document.getElementById("bootRead");\n          var bootBall = document.getElementById("bootBall");\n          var bootSphere = makeSphere(bootCanvas, { spin: 0.55, flow: 2.6, tOff: 0, pitch: 0.35 });\n          bootSphereRef = bootSphere;\n          if (bootSphere) bootSphere.start();\n          var bootStart = performance.now(), bootDone = false;\n          function easeSine(x) { return -(Math.cos(Math.PI * x) - 1) / 2; }\n          function finishBoot() {\n            if (bootDone) return;\n            bootDone = true;\n            clearInterval(bootTimer);\n            loader.style.animation = "none";\n            var target = document.getElementById("coreSphere");\n            var b = bootBall.getBoundingClientRect();\n            var em = target.getBoundingClientRect();\n            var dx = (em.left + em.width / 2) - (b.left + b.width / 2);\n            var dy = (em.top + em.height / 2) - (b.top + b.height / 2);\n            var sc = em.width / b.width;\n            loader.classList.add("lift");\n            bootBall.style.animation = "none";\n            void bootBall.offsetWidth;\n            bootBall.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sc + ")";\n            document.getElementById("coreRoot").classList.remove("pre");\n            setTimeout(function () { bootBall.style.opacity = "0"; }, 480);\n            setTimeout(function () {\n              loader.classList.add("done");\n              if (bootSphere) bootSphere.stop();\n            }, 860);\n          }\n          var bootTimer = setInterval(function () {\n            var el = performance.now() - bootStart;\n            if (bootSphere) bootSphere.state.flow = 2.6 - 1.6 * easeSine(Math.min(el / 1600, 1));\n            var pct = Math.min(100, Math.floor((el / 1600) * 100));\n            var phase = el < 600 ? "CORE // SECOND BRAIN" : (el < 1100 ? "LOADING MODULES" : "SYNCING FEEDS");\n            bootRead.textContent = phase + " · " + ("00" + pct).slice(-3) + "%";\n            if (el >= 1600) finishBoot();\n          }, 50);\n          loader.addEventListener("click", finishBoot);\n          setTimeout(finishBoot, 3000);\n        }\n        /* ---------- Clock + uptime ---------- */\n        var clockEl = document.getElementById("clock");\n        var upEl = document.getElementById("uptime");\n        var t0 = Date.now();\n        function p2(n) { return (n < 10 ? "0" : "") + n; }\n        function tickClock() {\n          var d = new Date();\n          clockEl.textContent = p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());\n          var s = Math.floor((Date.now() - t0) / 1000);\n          upEl.textContent = p2(Math.floor(s / 3600)) + ":" + p2(Math.floor(s / 60) % 60) + ":" + p2(s % 60);\n        }\n        tickClock();\n        setInterval(tickClock, 1000);\n\n        /* ---------- Count-up numbers (once, on load) ---------- */\n        function countUp(el, target, dur) {\n          if (reduced) { el.textContent = target; return; }\n          var start = null;\n          function step(ts) {\n            if (!start) start = ts;\n            var t = Math.min((ts - start) / dur, 1);\n            var eased = 1 - Math.pow(1 - t, 3);\n            el.textContent = Math.round(target * eased);\n            if (t < 1) requestAnimationFrame(step);\n          }\n          requestAnimationFrame(step);\n        }\n        var ec = document.getElementById("entryCount");\n        countUp(ec, parseInt(ec.getAttribute("data-target"), 10), 1400);\n        var counters = document.querySelectorAll("[data-count]");\n        for (var i = 0; i < counters.length; i++) {\n          countUp(counters[i], parseInt(counters[i].getAttribute("data-count"), 10), 1200);\n        }\n\n        /* ---------- Segmented bar: 16 segments, 13 lit, one pulsing ---------- */\n        var segbar = document.getElementById("segbar");\n        for (var s = 0; s < 16; s++) {\n          var seg = document.createElement("i");\n          if (s < 13) seg.className = "on";\n          if (s === 12) seg.className = "pulse";\n          segbar.appendChild(seg);\n        }\n\n        /* ---------- Panel cursor glow (nav-pill style) ---------- */\n        var panels = document.querySelectorAll("section.panel");\n        for (var pi = 0; pi < panels.length; pi++) {\n          (function (panel) {\n            panel.addEventListener("pointermove", function (e) {\n              var r = panel.getBoundingClientRect();\n              panel.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 100) + "%");\n              panel.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 100) + "%");\n            });\n          })(panels[pi]);\n        }\n\n        /* ---------- Scroll reveals: terminal lines + personality gauges ---------- */\n        var tlines = document.querySelectorAll(".tline");\n        var persPanel = document.getElementById("panel-personality");\n        if (reduced || !("IntersectionObserver" in window)) {\n          for (var ti = 0; ti < tlines.length; ti++) tlines[ti].classList.add("in");\n          persPanel.classList.add("in");\n        } else {\n          var io = new IntersectionObserver(function (entries) {\n            for (var ei = 0; ei < entries.length; ei++) {\n              if (entries[ei].isIntersecting) {\n                entries[ei].target.classList.add("in");\n                io.unobserve(entries[ei].target);\n              }\n            }\n          }, { threshold: 0.2 });\n          for (var tj = 0; tj < tlines.length; tj++) io.observe(tlines[tj]);\n          io.observe(persPanel);\n        }\n        /* Failsafes: content never stays gated on a reveal that did not fire */\n        setTimeout(function () {\n          for (var fi2 = 0; fi2 < tlines.length; fi2++) tlines[fi2].classList.add("in");\n          persPanel.classList.add("in");\n        }, 2600);\n        setTimeout(function () { document.getElementById("coreRoot").classList.remove("pre"); }, 3200);\n\n        /* ---------- Panel flash + scroll (shared by map + index) ---------- */\n        function activatePanel(id) {\n          var panel = document.getElementById(id);\n          if (!panel) return;\n          panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });\n          panel.classList.remove("flash");\n          void panel.offsetWidth;\n          panel.classList.add("flash");\n          setTimeout(function () { panel.classList.remove("flash"); }, 1900);\n        }\n        var idxBtns = document.querySelectorAll(".map-index button");\n        for (var bi = 0; bi < idxBtns.length; bi++) {\n          (function (btn) {\n            btn.addEventListener("click", function () { activatePanel(btn.getAttribute("data-target")); });\n          })(idxBtns[bi]);\n        }\n\n        /* ---------- Oscilloscope ---------- */\n        var scope = document.getElementById("scope");\n        var sctx = scope.getContext("2d");\n        var SW = 0, SH = 68;\n        function scopeSize() {\n          var r = scope.parentElement.getBoundingClientRect();\n          var dpr = Math.min(window.devicePixelRatio || 1, 2);\n          SW = r.width;\n          scope.width = SW * dpr; scope.height = SH * dpr;\n          sctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n          if (reduced) scopeDraw(0);\n        }\n        function scopeDraw(now) {\n          var t = now / 1000;\n          sctx.clearRect(0, 0, SW, SH);\n          sctx.strokeStyle = "rgba(255,255,255,0.05)";\n          sctx.lineWidth = 1;\n          for (var g = 1; g < 4; g++) {\n            sctx.beginPath();\n            sctx.moveTo(0, (SH / 4) * g);\n            sctx.lineTo(SW, (SH / 4) * g);\n            sctx.stroke();\n          }\n          function wave(phase, amp1, amp2, alpha, width) {\n            sctx.beginPath();\n            for (var x = 0; x <= SW; x += 4) {\n              var y = SH / 2 + Math.sin(x * 0.045 + t * 1.6 + phase) * amp1 + Math.sin(x * 0.013 - t * 0.9 + phase) * amp2;\n              if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);\n            }\n            sctx.strokeStyle = "rgba(77,163,255," + alpha + ")";\n            sctx.lineWidth = width;\n            sctx.stroke();\n          }\n          wave(0, 13, 7, 0.85, 1.4);\n          wave(2.1, 9, 10, 0.3, 1);\n          if (!reduced) requestAnimationFrame(scopeDraw);\n        }\n        scopeSize();\n        if (!reduced) requestAnimationFrame(scopeDraw);\n\n        /* ---------- Brain map: Atlas physics engine, transplanted ----------\n           Production constants and structure verbatim; only the bindings\n           changed — regions are the six lobes, items are Core\'s entries. */\n        var canvas = document.getElementById("brain");\n        var BDARK = document.documentElement.getAttribute("data-theme") !== "light";\n        new MutationObserver(function () { BDARK = document.documentElement.getAttribute("data-theme") !== "light"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });\n        var ctx = canvas.getContext("2d");\n        var W = 0, H = 0, hover = -1;\n        var bursts = [];\n        var probe = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, active: false, trail: [] };\n        var probeSeen = 0;\n        var fixate = null, fixateNext = 8 + Math.random() * 6, fixateUntil = 0;\n        var feeds = %%FEEDS%%;\n        var edges = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [1, 5], [3, 5], [2, 5]];\n        var nodes = [];\n        var lastCenters = [];\n        function buildNodes() {\n          nodes = [];\n          for (var fi = 0; fi < feeds.length; fi++) {\n            for (var ni = 0; ni < feeds[fi].n; ni++) {\n              var ang = ni * (Math.PI * 2 / feeds[fi].n) + fi * 1.3;\n              var rr = 34 + (ni % 3) * 12;\n              nodes.push({\n                lobe: fi,\n                ox: Math.cos(ang) * rr, oy: Math.sin(ang) * rr * 0.82,\n                x: 0, y: 0, vx: 0, vy: 0, lit: 0, flash: 0,\n                ph: Math.random() * Math.PI * 2,\n                r: ni % 3 === 0 ? 2.1 : 1.6,\n                blue: ni % 3 === 0\n              });\n            }\n          }\n        }\n        function lobeCenter(f, t) {\n          var cx = f.x * W + Math.sin(t * 0.13 + f.seed) * 32;\n          var cy = f.y * H + Math.cos(t * 0.105 + f.seed * 1.3) * 24;\n          if (cx < 56) cx = 56; if (cx > W - 56) cx = W - 56;\n          if (cy < 30) cy = 30; if (cy > H - 38) cy = H - 38;\n          return { x: cx, y: cy };\n        }\n        function physics(p, hx, hy, t) {\n          var ang = Math.sin(p.x * 0.0016 + t * 0.21) * 1.7 + Math.cos(p.y * 0.0019 - t * 0.17) * 1.7\n                  + Math.sin((p.x + p.y) * 0.0006 + t * 0.07) * 0.9;\n          p.vx += Math.cos(ang) * 0.03 + (hx - p.x) * 0.0016 + (-(p.y - H / 2)) * 0.000016;\n          p.vy += Math.sin(ang) * 0.03 + (hy - p.y) * 0.0016 + ((p.x - W / 2)) * 0.000016;\n          for (var b = 0; b < bursts.length; b++) {\n            var bu = bursts[b];\n            var bdx = p.x - bu.x, bdy = p.y - bu.y, bd = Math.sqrt(bdx * bdx + bdy * bdy) || 1;\n            var band = Math.abs(bd - bu.r);\n            if (band < 52 && bd > 4) {\n              var push = (1 - band / 52) * 0.78 * bu.a;\n              p.vx += (bdx / bd) * push; p.vy += (bdy / bd) * push;\n            }\n          }\n          if (probe.active) {\n            var mdx = probe.x - p.x, mdy = probe.y - p.y;\n            var md = Math.sqrt(mdx * mdx + mdy * mdy);\n            if (md < 190 && md > 12) {\n              var mf = (1 - md / 190) * 0.045;\n              p.vx += (mdx / md) * mf + (-mdy / md) * mf * 0.55;\n              p.vy += (mdy / md) * mf + (mdx / md) * mf * 0.55;\n            }\n          }\n          if (fixate) {\n            var fdx = fixate.item.x - p.x, fdy = fixate.item.y - p.y;\n            var fd = Math.sqrt(fdx * fdx + fdy * fdy) || 1;\n            if (fd < 320 && fd > 6) {\n              var pull = (1 - fd / 320) * 0.05 * fixate.strength;\n              p.vx += (fdx / fd) * pull; p.vy += (fdy / fd) * pull;\n            }\n          }\n          p.vx *= 0.925; p.vy *= 0.925;\n          p.x += p.vx; p.y += p.vy;\n          var dx = p.x - probe.x, dy = p.y - probe.y, d2 = dx * dx + dy * dy;\n          var target = d2 < 19600 ? 1 - Math.sqrt(d2) / 140 : 0;\n          p.lit += (target - p.lit) * (target > p.lit ? 0.34 : 0.06);\n          p.flash *= 0.94;\n        }\n        function brainSize() {\n          var r = canvas.parentElement.getBoundingClientRect();\n          var dpr = Math.min(window.devicePixelRatio || 1, 2);\n          W = r.width; H = r.height;\n          canvas.width = W * dpr; canvas.height = H * dpr;\n          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n          if (!nodes.length) {\n            buildNodes();\n            var c0 = feeds.map(function (f) { return lobeCenter(f, 0); });\n            for (var i = 0; i < nodes.length; i++) {\n              nodes[i].x = c0[nodes[i].lobe].x + nodes[i].ox;\n              nodes[i].y = c0[nodes[i].lobe].y + nodes[i].oy;\n            }\n            probe.x = probe.tx = W / 2;\n            probe.y = probe.ty = H / 2;\n          }\n          if (reduced) brainStill();\n        }\n        function drawScene(centers, still) {\n          ctx.clearRect(0, 0, W, H);\n          ctx.lineWidth = 1;\n          /* lobe links */\n          for (var ei = 0; ei < edges.length; ei++) {\n            var a = centers[edges[ei][0]], b = centers[edges[ei][1]];\n            var hot = hover === edges[ei][0] || hover === edges[ei][1];\n            ctx.strokeStyle = BDARK ? (hot ? "rgba(77,163,255,0.45)" : "rgba(77,163,255,0.16)") : (hot ? "rgba(35,37,41,0.5)" : "rgba(35,37,41,0.22)");\n            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();\n          }\n          /* burst rings */\n          for (var bi = 0; bi < bursts.length; bi++) {\n            var bu = bursts[bi];\n            ctx.beginPath(); ctx.arc(bu.x, bu.y, bu.r, 0, Math.PI * 2);\n            ctx.strokeStyle = (BDARK ? "rgba(77,163,255," : "rgba(35,37,41,") + (bu.a * 0.5).toFixed(3) + ")";\n            ctx.stroke();\n            ctx.beginPath(); ctx.arc(bu.x, bu.y, bu.r * 0.7, 0, Math.PI * 2);\n            ctx.strokeStyle = (BDARK ? "rgba(160,205,255," : "rgba(35,37,41,") + (bu.a * 0.28).toFixed(3) + ")";\n            ctx.stroke();\n          }\n          /* neuron links + neurons */\n          for (var i = 0; i < nodes.length; i++) {\n            var p = nodes[i], c = centers[p.lobe];\n            ctx.strokeStyle = (BDARK ? "rgba(77,163,255," : "rgba(35,37,41,") + (0.08 + p.lit * 0.12).toFixed(3) + ")";\n            ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(p.x, p.y); ctx.stroke();\n          }\n          for (var j = 0; j < nodes.length; j++) {\n            var q = nodes[j];\n            var bright = Math.min(1, 0.38 + q.lit * 0.62 + q.flash * 0.5);\n            if (q.lit > 0.02 || q.flash > 0.02) {\n              ctx.beginPath();\n              ctx.arc(q.x, q.y, q.r * 1.22 + q.lit * 6 + q.flash * 4, 0, Math.PI * 2);\n              ctx.fillStyle = q.blue\n                ? (BDARK ? "rgba(77,163,255," : "rgba(35,37,41,") + (0.14 * q.lit + 0.12 * q.flash).toFixed(3) + ")"\n                : (BDARK ? "rgba(242,242,242," : "rgba(35,37,41,") + (0.1 * q.lit + 0.1 * q.flash).toFixed(3) + ")";\n              ctx.fill();\n            }\n            ctx.beginPath();\n            ctx.arc(q.x, q.y, q.r * (1 + q.lit * 0.3), 0, Math.PI * 2);\n            ctx.fillStyle = q.blue\n              ? (BDARK ? "rgba(77,163,255," : "rgba(35,37,41,") + bright.toFixed(3) + ")"\n              : (BDARK ? "rgba(242,242,242," : "rgba(35,37,41,") + (bright * 0.9).toFixed(3) + ")";\n            ctx.fill();\n          }\n          /* probe trail + probe */\n          if (!still && probe.trail.length > 1) {\n            for (var ti = 1; ti < probe.trail.length; ti++) {\n              ctx.beginPath();\n              ctx.moveTo(probe.trail[ti - 1].x, probe.trail[ti - 1].y);\n              ctx.lineTo(probe.trail[ti].x, probe.trail[ti].y);\n              ctx.strokeStyle = (BDARK ? "rgba(77,163,255," : "rgba(35,37,41,") + ((ti / probe.trail.length) * 0.32).toFixed(3) + ")";\n              ctx.stroke();\n            }\n          }\n          if (!still) {\n            ctx.beginPath(); ctx.arc(probe.x, probe.y, 6, 0, Math.PI * 2);\n            ctx.strokeStyle = BDARK ? (probe.active ? "rgba(77,163,255,0.85)" : "rgba(77,163,255,0.4)") : (probe.active ? "rgba(35,37,41,0.9)" : "rgba(35,37,41,0.45)");\n            ctx.stroke();\n            ctx.beginPath(); ctx.arc(probe.x, probe.y, 1.8, 0, Math.PI * 2);\n            ctx.fillStyle = BDARK ? "rgba(242,242,242,0.9)" : "rgba(38,40,45,0.92)";\n            ctx.fill();\n          }\n          /* lobes + labels */\n          ctx.font = "10px \'JetBrains Mono\', monospace";\n          ctx.textAlign = "center";\n          for (var li = 0; li < feeds.length; li++) {\n            var lp = centers[li], isH = li === hover;\n            if (isH) {\n              ctx.beginPath(); ctx.arc(lp.x, lp.y, 17, 0, Math.PI * 2);\n              ctx.fillStyle = BDARK ? "rgba(77,163,255,0.12)" : "rgba(35,37,41,0.07)"; ctx.fill();\n            }\n            ctx.beginPath(); ctx.arc(lp.x, lp.y, isH ? 11 : 9, 0, Math.PI * 2);\n            ctx.strokeStyle = BDARK ? (isH ? "rgba(77,163,255,0.95)" : "rgba(77,163,255,0.6)") : (isH ? "rgba(19,19,22,0.95)" : "rgba(35,37,41,0.65)");\n            ctx.lineWidth = 1.2; ctx.stroke();\n            ctx.lineWidth = 1;\n            ctx.beginPath(); ctx.arc(lp.x, lp.y, 3.2, 0, Math.PI * 2);\n            ctx.fillStyle = BDARK ? (isH ? "#FFFFFF" : "#4DA3FF") : (isH ? "#131316" : "#26282D"); ctx.fill();\n            ctx.fillStyle = BDARK ? (isH ? "rgba(242,242,242,0.98)" : "rgba(201,201,201,0.78)") : (isH ? "rgba(19,19,22,0.98)" : "rgba(52,54,60,0.88)");\n            ctx.fillText(feeds[li].label, lp.x, lp.y + 27);\n          }\n        }\n        function brainStill() {\n          var t = 1.4;\n          var centers = feeds.map(function (f) { return lobeCenter(f, t); });\n          lastCenters = centers;\n          for (var i = 0; i < nodes.length; i++) {\n            nodes[i].x = centers[nodes[i].lobe].x + nodes[i].ox + Math.sin(t * 0.4 + nodes[i].ph) * 10;\n            nodes[i].y = centers[nodes[i].lobe].y + nodes[i].oy + Math.cos(t * 0.34 + nodes[i].ph) * 9;\n            nodes[i].lit = 0; nodes[i].flash = 0;\n          }\n          drawScene(centers, true);\n        }\n        function brainDraw(now) {\n          var t = now / 1000;\n          /* probe: spring + attract mode */\n          var attract = probeSeen === 0 || (now - probeSeen > 3500);\n          var sprK, sprD;\n          if (attract) {\n            sprK = 0.05; sprD = 0.80;\n            probe.tx = W * (0.5 + 0.36 * Math.sin(t * 0.23));\n            probe.ty = H * (0.48 + 0.32 * Math.sin(t * 0.17 + 1.4));\n            probe.active = false;\n          } else {\n            sprK = 0.17; sprD = 0.70;\n          }\n          probe.vx += (probe.tx - probe.x) * sprK;\n          probe.vx *= sprD;\n          probe.x += probe.vx;\n          probe.vy += (probe.ty - probe.y) * sprK;\n          probe.vy *= sprD;\n          probe.y += probe.vy;\n          probe.trail.push({ x: probe.x, y: probe.y });\n          if (probe.trail.length > 34) probe.trail.shift();\n          /* fixate dwell */\n          if (!fixate && t > fixateNext && nodes.length) {\n            fixate = { item: nodes[Math.floor(Math.random() * nodes.length)], strength: 0 };\n            fixateUntil = t + 3.4;\n          }\n          if (fixate) {\n            fixate.strength = Math.min(1, fixate.strength + 0.02);\n            fixate.item.flash = Math.max(fixate.item.flash, 0.3);\n            if (t > fixateUntil) {\n              fixate = null;\n              fixateNext = t + 9 + Math.random() * 7;\n            }\n          }\n          /* bursts aging */\n          for (var bi = bursts.length - 1; bi >= 0; bi--) {\n            bursts[bi].r += 3.2;\n            bursts[bi].a *= 0.955;\n            if (bursts[bi].a < 0.02) bursts.splice(bi, 1);\n          }\n          /* physics per neuron */\n          var centers = feeds.map(function (f) { return lobeCenter(f, t); });\n          lastCenters = centers;\n          for (var i = 0; i < nodes.length; i++) {\n            var p = nodes[i], c = centers[p.lobe];\n            var hx = c.x + p.ox + Math.sin(t * 0.4 + p.ph) * 10;\n            var hy = c.y + p.oy + Math.cos(t * 0.34 + p.ph) * 9;\n            physics(p, hx, hy, t);\n          }\n          drawScene(centers, false);\n          if (!reduced) requestAnimationFrame(brainDraw);\n        }\n        function brainHit(e) {\n          var r = canvas.getBoundingClientRect();\n          var mx = e.clientX - r.left, my = e.clientY - r.top;\n          hover = -1;\n          for (var hi = 0; hi < lastCenters.length; hi++) {\n            var dx = mx - lastCenters[hi].x, dy = my - lastCenters[hi].y;\n            if (Math.sqrt(dx * dx + dy * dy) < 26) { hover = hi; break; }\n          }\n          canvas.style.cursor = hover >= 0 ? "pointer" : "default";\n          return { x: mx, y: my };\n        }\n        canvas.addEventListener("pointermove", function (e) {\n          var pos = brainHit(e);\n          probeSeen = performance.now();\n          probe.active = true;\n          /* probe lean: near an entry, the target leans up to 22% toward it */\n          var best = null, bestD = 185;\n          for (var i = 0; i < nodes.length; i++) {\n            var dx = nodes[i].x - pos.x, dy = nodes[i].y - pos.y;\n            var d = Math.sqrt(dx * dx + dy * dy);\n            if (d < bestD) { bestD = d; best = nodes[i]; }\n          }\n          if (best) {\n            probe.tx = pos.x + (best.x - pos.x) * 0.22;\n            probe.ty = pos.y + (best.y - pos.y) * 0.22;\n          } else {\n            probe.tx = pos.x;\n            probe.ty = pos.y;\n          }\n        });\n        canvas.addEventListener("pointerdown", function (e) {\n          var pos = brainHit(e);\n          probeSeen = performance.now();\n          probe.active = true;\n          probe.tx = pos.x; probe.ty = pos.y;\n          bursts.push({ x: pos.x, y: pos.y, r: 6, a: 1 });\n          if (hover >= 0) {\n            for (var i = 0; i < nodes.length; i++) {\n              if (nodes[i].lobe === hover) nodes[i].flash = Math.max(nodes[i].flash, 0.7);\n            }\n            activatePanel(feeds[hover].target);\n            return;\n          }\n          for (var j = 0; j < nodes.length; j++) {\n            var dx = nodes[j].x - pos.x, dy = nodes[j].y - pos.y;\n            if (Math.sqrt(dx * dx + dy * dy) < 14) {\n              nodes[j].flash = 1;\n              activatePanel(feeds[nodes[j].lobe].target);\n              break;\n            }\n          }\n        });\n        canvas.addEventListener("pointerleave", function () {\n          hover = -1;\n          probe.active = false;\n          probeSeen = 0;\n        });\n        brainSize();\n        if (!reduced) requestAnimationFrame(brainDraw);\n        window.addEventListener("resize", function () {\n          scopeSize();\n          brainSize();\n        });\n      })();\n'.replace("%%FEEDS%%", json.dumps(CORE_FEEDS)) + "\n</script>")
+CORE_JS = ("<script>\n" + '      (function () {\n        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;\n        var loader = document.getElementById("loader");\n\n        /* ================= Sphere: star orb inside glass =================\n           One WebGL2 fragment shader, no geometry: analytic disc normal.\n           Two layers — a radiant blue-white star orb at the center\n           (the scene\'s light source, stays centered under drag) inside a\n           mostly transparent crumpled-glass shell: faint ridged-fBm\n           facets lit by screen-space derivatives, crease veins, and\n           specks/craters in stereographic surface space riding the turn.\n           Blue + monochrome only. Two mounts: boot loader + header core. */\n        var SPHERE_VERT = [\n          "#version 300 es",\n          "layout(location=0) in vec2 a_pos;",\n          "void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }"\n        ].join("\\n");\n        var SPHERE_FRAG = [\n          "#version 300 es",\n          "precision highp float;",\n          "uniform vec2 u_res;",\n          "uniform float u_time;",\n          "uniform vec2 u_rot;",\n          "uniform float u_flow;",\n          "uniform float u_squash;",\n          "out vec4 fragColor;",\n          "vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}",\n          "vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}",\n          "vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}",\n          "vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}",\n          "float snoise(vec3 v){",\n          "  const vec2 C=vec2(1.0/6.0,1.0/3.0);",\n          "  const vec4 D=vec4(0.0,0.5,1.0,2.0);",\n          "  vec3 i=floor(v+dot(v,C.yyy));",\n          "  vec3 x0=v-i+dot(i,C.xxx);",\n          "  vec3 g=step(x0.yzx,x0.xyz);",\n          "  vec3 l=1.0-g;",\n          "  vec3 i1=min(g.xyz,l.zxy);",\n          "  vec3 i2=max(g.xyz,l.zxy);",\n          "  vec3 x1=x0-i1+C.xxx;",\n          "  vec3 x2=x0-i2+C.yyy;",\n          "  vec3 x3=x0-D.yyy;",\n          "  i=mod289(i);",\n          "  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));",\n          "  float n_=0.142857142857;",\n          "  vec3 ns=n_*D.wyz-D.xzx;",\n          "  vec4 j=p-49.0*floor(p*ns.z*ns.z);",\n          "  vec4 x_=floor(j*ns.z);",\n          "  vec4 y_=floor(j-7.0*x_);",\n          "  vec4 x=x_*ns.x+ns.yyyy;",\n          "  vec4 y=y_*ns.x+ns.yyyy;",\n          "  vec4 h=1.0-abs(x)-abs(y);",\n          "  vec4 b0=vec4(x.xy,y.xy);",\n          "  vec4 b1=vec4(x.zw,y.zw);",\n          "  vec4 s1=floor(b0)*2.0+1.0;",\n          "  vec4 s2=floor(b1)*2.0+1.0;",\n          "  vec4 sh=-step(h,vec4(0.0));",\n          "  vec4 a0=b0.xzyw+s1.xzyw*sh.xxyy;",\n          "  vec4 a1=b1.xzyw+s2.xzyw*sh.zzww;",\n          "  vec3 p0=vec3(a0.xy,h.x);",\n          "  vec3 p1=vec3(a0.zw,h.y);",\n          "  vec3 p2=vec3(a1.xy,h.z);",\n          "  vec3 p3=vec3(a1.zw,h.w);",\n          "  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));",\n          "  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;",\n          "  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);",\n          "  m=m*m;",\n          "  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));",\n          "}",\n          "float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}",\n          "mat3 rotY(float a){float c=cos(a);float s=sin(a);return mat3(c,0.0,s,0.0,1.0,0.0,-s,0.0,c);}",\n          "mat3 rotX(float a){float c=cos(a);float s=sin(a);return mat3(1.0,0.0,0.0,0.0,c,-s,0.0,s,c);}",\n          "float ridge(vec3 p){",\n          "  float v=0.0;float a=0.55;",\n          "  for(int i=0;i<5;i++){",\n          "    v+=a*(1.0-abs(snoise(p)));",\n          "    p=p*2.02+vec3(7.7,3.1,5.3);",\n          "    a*=0.52;",\n          "  }",\n          "  return v;",\n          "}",\n          "void main(){",\n          "  vec2 uv=(gl_FragCoord.xy*2.0-u_res)/min(u_res.x,u_res.y);",\n          "  vec2 p=uv;",\n          "  p.x*=1.0-u_squash*0.4;",\n          "  p.y*=1.0+u_squash;",\n          "  float r=length(p);",\n          "  float fw=fwidth(r)+1e-4;",\n          "  float disc=1.0-smoothstep(1.0-fw,1.0+fw,r);",\n          "  float haloBand=smoothstep(1.38,1.0,r)*(1.0-disc);",\n          "  float t=u_time;",\n          "  vec3 accent=vec3(0.302,0.639,1.0);",\n          /* --- inner star orb: centered, radiant, alive --- */\n          "  vec2 sc=p-vec2(sin(u_rot.x),sin(u_rot.y))*0.03;",\n          "  float sd=length(sc);",\n          "  float pulse=0.9+0.1*sin(t*1.3);",\n          "  float hot=pow(clamp(1.0-sd/0.52,0.0,1.0),2.4);",\n          "  float glow=exp(-sd*3.4)*0.55;",\n          "  float glint=pow(clamp(1.0-abs(sc.x*sc.y)*30.0,0.0,1.0),8.0)*exp(-sd*3.0)*(0.7+0.3*sin(t*0.9+1.7));",\n          "  vec3 starCol=(mix(accent,vec3(0.92,0.96,1.0),pow(hot,1.5))*(hot*1.6+glow)+vec3(0.85,0.92,1.0)*glint*1.4)*pulse;",\n          "  float starI=clamp(hot*1.3+glow*0.9+glint,0.0,1.0);",\n          "  float inner=exp(-sd*1.5);",\n          /* --- glass shell: faint facets, lit from within --- */\n          "  float z=sqrt(max(0.0,1.0-r*r));",\n          "  vec3 n=vec3(p,z);",\n          "  mat3 R=rotY(u_rot.x)*rotX(u_rot.y);",\n          "  vec3 sp=R*n;",\n          "  vec3 q=sp*1.9+vec3(t*0.021*u_flow,0.0,t*0.043*u_flow);",\n          "  float h=ridge(q);",\n          "  float hN=clamp((h-0.5)*1.2,0.0,1.5);",\n          "  float dhx=dFdx(hN);",\n          "  float dhy=dFdy(hN);",\n          "  vec3 N=normalize(n+vec3(-dhx,-dhy,0.0)*1.1);",\n          "  vec3 L=normalize(vec3(-0.45,0.75,0.85));",\n          "  vec3 V=vec3(0.0,0.0,1.0);",\n          "  float diff=max(dot(N,L),0.0);",\n          "  float spec=pow(max(dot(reflect(-L,N),V),0.0),42.0);",\n          "  float fres=pow(1.0-max(n.z,0.0),3.0);",\n          "  float crease=smoothstep(0.36,0.08,hN);",\n          "  float flick=0.55+0.45*snoise(vec3(sp.xy*3.0,t*0.7));",\n          "  float upper=smoothstep(-0.35,0.65,sp.y);",\n          "  float ice=1.0-smoothstep(0.0,0.04,abs(snoise(sp*3.4+vec3(4.7,1.3,2.9))));",\n          "  float caustic=pow(inner,2.6)*(0.55+0.45*hN);",\n          "  vec3 shellCol=vec3(0.0);",\n          "  shellCol+=accent*(0.05+0.16*hN);",\n          "  shellCol+=accent*diff*0.10;",\n          "  shellCol+=vec3(0.55,0.75,1.0)*crease*upper*flick*0.30;",\n          "  shellCol+=vec3(0.9,0.95,1.0)*ice*0.08*(0.4+0.6*flick);",\n          "  shellCol+=mix(accent,vec3(0.85,0.92,1.0),caustic)*caustic*0.5;",\n          "  shellCol+=vec3(0.55,0.74,1.0)*fres*0.5;",\n          "  shellCol+=vec3(0.8,0.89,1.0)*spec*0.4;",\n          /* --- specks / craters / pits in the shell volume --- */\n          "  vec2 st=sp.xy/max(1.0+sp.z,0.35)*7.0;",\n          "  vec2 cell=floor(st);",\n          "  vec2 f=fract(st);",\n          "  float hs=hash12(cell);",\n          "  vec2 cpos=vec2(hash12(cell+19.1),hash12(cell+7.7));",\n          "  float d=length(f-cpos);",\n          "  float dfw=fwidth(d)+1e-4;",\n          "  float speck=(1.0-smoothstep(0.015,0.05+dfw,d))*step(0.72,hs);",\n          "  float crater=(1.0-smoothstep(0.0,0.03+dfw,abs(d-0.16)))*step(0.93,hs);",\n          "  float pit=(1.0-smoothstep(0.05,0.2,d))*step(0.88,hs)*(1.0-step(0.93,hs));",\n          "  shellCol*=1.0-pit*0.3;",\n          "  shellCol+=vec3(1.0)*speck*(0.3+0.85*inner);",\n          "  shellCol+=vec3(0.8,0.88,1.0)*crater*(0.14+0.3*inner);",\n          "  float shellA=clamp(0.14+fres*0.5+crease*0.12,0.0,1.0);",\n          "  vec3 col=(shellCol+starCol)*disc+vec3(0.3,0.55,1.0)*haloBand*0.3;",\n          "  float alpha=max(disc*max(shellA,starI),haloBand*0.4);",\n          "  fragColor=vec4(col,alpha);",\n          "}"\n        ].join("\\n");\n\n        function makeSphere(canvas, cfg) {\n          if (!canvas) return null;\n          var gl = null;\n          try {\n            gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: false, antialias: false });\n          } catch (e) { gl = null; }\n          if (!gl) return null;\n          function compile(type, src) {\n            var s = gl.createShader(type);\n            gl.shaderSource(s, src);\n            gl.compileShader(s);\n            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;\n            return s;\n          }\n          var vs = compile(gl.VERTEX_SHADER, SPHERE_VERT);\n          var fs = compile(gl.FRAGMENT_SHADER, SPHERE_FRAG);\n          if (!vs || !fs) return null;\n          var prog = gl.createProgram();\n          gl.attachShader(prog, vs);\n          gl.attachShader(prog, fs);\n          gl.linkProgram(prog);\n          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;\n          var buf = gl.createBuffer();\n          gl.bindBuffer(gl.ARRAY_BUFFER, buf);\n          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n          gl.enableVertexAttribArray(0);\n          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);\n          var uRes = gl.getUniformLocation(prog, "u_res");\n          var uTime = gl.getUniformLocation(prog, "u_time");\n          var uRot = gl.getUniformLocation(prog, "u_rot");\n          var uFlow = gl.getUniformLocation(prog, "u_flow");\n          var uSquash = gl.getUniformLocation(prog, "u_squash");\n          var st = {\n            yaw: cfg.yaw || 0,\n            pitch: (cfg.pitch != null ? cfg.pitch : 0.35),\n            vyaw: 0, vpitch: 0,\n            squash: 0, vsquash: 0,\n            flow: cfg.flow || 1,\n            spin: cfg.spin || 0,\n            lastInteract: 0,\n            running: false, raf: 0, lastTs: 0,\n            t0: performance.now()\n          };\n          function resize() {\n            var dpr = Math.min(window.devicePixelRatio || 1, 1.5);\n            var w = canvas.clientWidth || 100, h = canvas.clientHeight || 100;\n            canvas.width = Math.round(w * dpr);\n            canvas.height = Math.round(h * dpr);\n            gl.viewport(0, 0, canvas.width, canvas.height);\n          }\n          function draw(ms) {\n            gl.useProgram(prog);\n            gl.uniform2f(uRes, canvas.width, canvas.height);\n            gl.uniform1f(uTime, ms / 1000 + (cfg.tOff || 0));\n            gl.uniform2f(uRot, st.yaw, st.pitch);\n            gl.uniform1f(uFlow, st.flow);\n            gl.uniform1f(uSquash, st.squash);\n            gl.drawArrays(gl.TRIANGLES, 0, 3);\n          }\n          function frame(ts) {\n            if (!st.running) return;\n            var dt = Math.min((ts - st.lastTs) / 1000 || 0, 0.05);\n            st.lastTs = ts;\n            if (ts - st.lastInteract > 1200) st.yaw += st.spin * dt;\n            st.yaw += st.vyaw;\n            st.pitch += st.vpitch;\n            st.vyaw *= 0.94;\n            st.vpitch *= 0.94;\n            if (st.pitch > 1.2) st.pitch = 1.2;\n            if (st.pitch < -1.2) st.pitch = -1.2;\n            var acc = -120 * st.squash - 9 * st.vsquash;\n            st.vsquash += acc * dt;\n            st.squash += st.vsquash * dt;\n            draw(performance.now() - st.t0);\n            st.raf = requestAnimationFrame(frame);\n          }\n          return {\n            state: st,\n            resize: resize,\n            start: function () {\n              resize();\n              if (!st.running) {\n                st.running = true;\n                st.lastTs = performance.now();\n                st.raf = requestAnimationFrame(frame);\n              }\n            },\n            stop: function () {\n              st.running = false;\n              if (st.raf) cancelAnimationFrame(st.raf);\n            },\n            drawOnce: function (sec) {\n              resize();\n              draw(sec * 1000);\n            },\n            poke: function () { st.vsquash += 3.4; }\n          };\n        }\n\n        /* ---------- Header core: the same sphere, live ---------- */\n        var coreCanvas = document.getElementById("coreSphere");\n        var coreSphere = makeSphere(coreCanvas, { spin: 0.12, flow: 1, tOff: 40, pitch: 0.35 });\n        var bootSphereRef = null;\n        if (coreSphere && reduced) {\n          coreSphere.drawOnce(3.0);\n        }\n        if (coreSphere && !reduced) {\n          var drag = null;\n          coreCanvas.addEventListener("pointerdown", function (e) {\n            drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };\n            try { coreCanvas.setPointerCapture(e.pointerId); } catch (err) {}\n            coreSphere.state.lastInteract = performance.now();\n          });\n          coreCanvas.addEventListener("pointermove", function (e) {\n            if (!drag) return;\n            var dx = e.clientX - drag.x, dy = e.clientY - drag.y;\n            drag.x = e.clientX; drag.y = e.clientY;\n            drag.moved += Math.abs(dx) + Math.abs(dy);\n            var s = coreSphere.state;\n            s.yaw += dx * 0.008;\n            s.pitch += dy * 0.008;\n            s.vyaw = dx * 0.004;\n            s.vpitch = dy * 0.004;\n            s.lastInteract = performance.now();\n          });\n          function endDrag(e) {\n            if (drag && drag.moved < 6 && performance.now() - drag.t < 350) coreSphere.poke();\n            drag = null;\n          }\n          coreCanvas.addEventListener("pointerup", endDrag);\n          coreCanvas.addEventListener("pointercancel", function () { drag = null; });\n          if ("IntersectionObserver" in window) {\n            new IntersectionObserver(function (en) {\n              if (en[0].isIntersecting) coreSphere.start(); else coreSphere.stop();\n            }, { threshold: 0.05 }).observe(coreCanvas);\n          } else {\n            coreSphere.start();\n          }\n        }\n        window.addEventListener("resize", function () {\n          if (coreSphere) coreSphere.resize();\n          if (bootSphereRef) bootSphereRef.resize();\n        });\n\n        /* ================= BOOT LOADER: the sphere boots ================= */\n        if (reduced) {\n          if (loader) loader.classList.add("done");\n        } else {\n          document.getElementById("coreRoot").classList.add("pre");\n          var bootCanvas = document.getElementById("bootSphere");\n          var bootRead = document.getElementById("bootRead");\n          var bootBall = document.getElementById("bootBall");\n          var bootSphere = makeSphere(bootCanvas, { spin: 0.55, flow: 2.6, tOff: 0, pitch: 0.35 });\n          bootSphereRef = bootSphere;\n          if (bootSphere) bootSphere.start();\n          var bootStart = performance.now(), bootDone = false;\n          function easeSine(x) { return -(Math.cos(Math.PI * x) - 1) / 2; }\n          function finishBoot() {\n            if (bootDone) return;\n            bootDone = true;\n            clearInterval(bootTimer);\n            loader.style.animation = "none";\n            var target = document.getElementById("coreSphere");\n            var b = bootBall.getBoundingClientRect();\n            var em = target.getBoundingClientRect();\n            var dx = (em.left + em.width / 2) - (b.left + b.width / 2);\n            var dy = (em.top + em.height / 2) - (b.top + b.height / 2);\n            var sc = em.width / b.width;\n            loader.classList.add("lift");\n            bootBall.style.animation = "none";\n            void bootBall.offsetWidth;\n            bootBall.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sc + ")";\n            document.getElementById("coreRoot").classList.remove("pre");\n            setTimeout(function () { bootBall.style.opacity = "0"; }, 480);\n            setTimeout(function () {\n              loader.classList.add("done");\n              if (bootSphere) bootSphere.stop();\n            }, 860);\n          }\n          var bootTimer = setInterval(function () {\n            var el = performance.now() - bootStart;\n            if (bootSphere) bootSphere.state.flow = 2.6 - 1.6 * easeSine(Math.min(el / 1600, 1));\n            var pct = Math.min(100, Math.floor((el / 1600) * 100));\n            var phase = el < 600 ? "CORE // SECOND BRAIN" : (el < 1100 ? "LOADING MODULES" : "SYNCING FEEDS");\n            bootRead.textContent = phase + " · " + ("00" + pct).slice(-3) + "%";\n            if (el >= 1600) finishBoot();\n          }, 50);\n          loader.addEventListener("click", finishBoot);\n          setTimeout(finishBoot, 3000);\n        }\n        /* ---------- Clock + uptime ---------- */\n        var clockEl = document.getElementById("clock");\n        var upEl = document.getElementById("uptime");\n        var t0 = Date.now();\n        function p2(n) { return (n < 10 ? "0" : "") + n; }\n        function tickClock() {\n          var d = new Date();\n          clockEl.textContent = p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());\n          var s = Math.floor((Date.now() - t0) / 1000);\n          upEl.textContent = p2(Math.floor(s / 3600)) + ":" + p2(Math.floor(s / 60) % 60) + ":" + p2(s % 60);\n        }\n        tickClock();\n        setInterval(tickClock, 1000);\n\n        /* ---------- Count-up numbers (once, on load) ---------- */\n        function countUp(el, target, dur) {\n          if (reduced) { el.textContent = target; return; }\n          var start = null;\n          function step(ts) {\n            if (!start) start = ts;\n            var t = Math.min((ts - start) / dur, 1);\n            var eased = 1 - Math.pow(1 - t, 3);\n            el.textContent = Math.round(target * eased);\n            if (t < 1) requestAnimationFrame(step);\n          }\n          requestAnimationFrame(step);\n        }\n        var ec = document.getElementById("entryCount");\n        countUp(ec, parseInt(ec.getAttribute("data-target"), 10), 1400);\n        var counters = document.querySelectorAll("[data-count]");\n        for (var i = 0; i < counters.length; i++) {\n          countUp(counters[i], parseInt(counters[i].getAttribute("data-count"), 10), 1200);\n        }\n\n        /* ---------- Segmented bar: 16 segments, 13 lit, one pulsing ---------- */\n        var segbar = document.getElementById("segbar");\n        for (var s = 0; s < 16; s++) {\n          var seg = document.createElement("i");\n          if (s < 13) seg.className = "on";\n          if (s === 12) seg.className = "pulse";\n          segbar.appendChild(seg);\n        }\n\n        /* ---------- Panel cursor glow (nav-pill style) ---------- */\n        var panels = document.querySelectorAll("section.panel");\n        for (var pi = 0; pi < panels.length; pi++) {\n          (function (panel) {\n            panel.addEventListener("pointermove", function (e) {\n              var r = panel.getBoundingClientRect();\n              panel.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 100) + "%");\n              panel.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 100) + "%");\n            });\n          })(panels[pi]);\n        }\n\n        /* ---------- Scroll reveals: terminal lines + personality gauges ---------- */\n        var tlines = document.querySelectorAll(".tline");\n        var persPanel = document.getElementById("panel-personality");\n        if (reduced || !("IntersectionObserver" in window)) {\n          for (var ti = 0; ti < tlines.length; ti++) tlines[ti].classList.add("in");\n          persPanel.classList.add("in");\n        } else {\n          var io = new IntersectionObserver(function (entries) {\n            for (var ei = 0; ei < entries.length; ei++) {\n              if (entries[ei].isIntersecting) {\n                entries[ei].target.classList.add("in");\n                io.unobserve(entries[ei].target);\n              }\n            }\n          }, { threshold: 0.2 });\n          for (var tj = 0; tj < tlines.length; tj++) io.observe(tlines[tj]);\n          io.observe(persPanel);\n        }\n        /* Failsafes: content never stays gated on a reveal that did not fire */\n        setTimeout(function () {\n          for (var fi2 = 0; fi2 < tlines.length; fi2++) tlines[fi2].classList.add("in");\n          persPanel.classList.add("in");\n        }, 2600);\n        setTimeout(function () { document.getElementById("coreRoot").classList.remove("pre"); }, 3200);\n\n        /* ---------- Panel flash + scroll (shared by map + index) ---------- */\n        function activatePanel(id) {\n          var panel = document.getElementById(id);\n          if (!panel) return;\n          panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });\n          panel.classList.remove("flash");\n          void panel.offsetWidth;\n          panel.classList.add("flash");\n          setTimeout(function () { panel.classList.remove("flash"); }, 1900);\n        }\n        var idxBtns = document.querySelectorAll(".map-index button");\n        for (var bi = 0; bi < idxBtns.length; bi++) {\n          (function (btn) {\n            btn.addEventListener("click", function () { activatePanel(btn.getAttribute("data-target")); });\n          })(idxBtns[bi]);\n        }\n\n        /* ---------- Oscilloscope ---------- */\n        var scope = document.getElementById("scope");\n        var sctx = scope.getContext("2d");\n        var SW = 0, SH = 68;\n        function scopeSize() {\n          var r = scope.parentElement.getBoundingClientRect();\n          var dpr = Math.min(window.devicePixelRatio || 1, 2);\n          SW = r.width;\n          scope.width = SW * dpr; scope.height = SH * dpr;\n          sctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n          if (reduced) scopeDraw(0);\n        }\n        function scopeDraw(now) {\n          var t = now / 1000;\n          sctx.clearRect(0, 0, SW, SH);\n          sctx.strokeStyle = "rgba(255,255,255,0.05)";\n          sctx.lineWidth = 1;\n          for (var g = 1; g < 4; g++) {\n            sctx.beginPath();\n            sctx.moveTo(0, (SH / 4) * g);\n            sctx.lineTo(SW, (SH / 4) * g);\n            sctx.stroke();\n          }\n          function wave(phase, amp1, amp2, alpha, width) {\n            sctx.beginPath();\n            for (var x = 0; x <= SW; x += 4) {\n              var y = SH / 2 + Math.sin(x * 0.045 + t * 1.6 + phase) * amp1 + Math.sin(x * 0.013 - t * 0.9 + phase) * amp2;\n              if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);\n            }\n            sctx.strokeStyle = "rgba(133,147,199," + alpha + ")";\n            sctx.lineWidth = width;\n            sctx.stroke();\n          }\n          wave(0, 13, 7, 0.85, 1.4);\n          wave(2.1, 9, 10, 0.3, 1);\n          if (!reduced) requestAnimationFrame(scopeDraw);\n        }\n        scopeSize();\n        if (!reduced) requestAnimationFrame(scopeDraw);\n\n        /* ---------- Brain map: Atlas physics engine, transplanted ----------\n           Production constants and structure verbatim; only the bindings\n           changed — regions are the six lobes, items are Core\'s entries. */\n        var canvas = document.getElementById("brain");\n        var BDARK = true;\n        var ctx = canvas.getContext("2d");\n        var W = 0, H = 0, hover = -1;\n        var bursts = [];\n        var probe = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, active: false, trail: [] };\n        var probeSeen = 0;\n        var fixate = null, fixateNext = 8 + Math.random() * 6, fixateUntil = 0;\n        var feeds = %%FEEDS%%;\n        var edges = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [1, 5], [3, 5], [2, 5]];\n        var nodes = [];\n        var lastCenters = [];\n        function buildNodes() {\n          nodes = [];\n          for (var fi = 0; fi < feeds.length; fi++) {\n            for (var ni = 0; ni < feeds[fi].n; ni++) {\n              var ang = ni * (Math.PI * 2 / feeds[fi].n) + fi * 1.3;\n              var rr = 34 + (ni % 3) * 12;\n              nodes.push({\n                lobe: fi,\n                ox: Math.cos(ang) * rr, oy: Math.sin(ang) * rr * 0.82,\n                x: 0, y: 0, vx: 0, vy: 0, lit: 0, flash: 0,\n                ph: Math.random() * Math.PI * 2,\n                r: ni % 3 === 0 ? 2.1 : 1.6,\n                blue: ni % 3 === 0\n              });\n            }\n          }\n        }\n        function lobeCenter(f, t) {\n          var cx = f.x * W + Math.sin(t * 0.13 + f.seed) * 32;\n          var cy = f.y * H + Math.cos(t * 0.105 + f.seed * 1.3) * 24;\n          if (cx < 56) cx = 56; if (cx > W - 56) cx = W - 56;\n          if (cy < 30) cy = 30; if (cy > H - 38) cy = H - 38;\n          return { x: cx, y: cy };\n        }\n        function physics(p, hx, hy, t) {\n          var ang = Math.sin(p.x * 0.0016 + t * 0.21) * 1.7 + Math.cos(p.y * 0.0019 - t * 0.17) * 1.7\n                  + Math.sin((p.x + p.y) * 0.0006 + t * 0.07) * 0.9;\n          p.vx += Math.cos(ang) * 0.03 + (hx - p.x) * 0.0016 + (-(p.y - H / 2)) * 0.000016;\n          p.vy += Math.sin(ang) * 0.03 + (hy - p.y) * 0.0016 + ((p.x - W / 2)) * 0.000016;\n          for (var b = 0; b < bursts.length; b++) {\n            var bu = bursts[b];\n            var bdx = p.x - bu.x, bdy = p.y - bu.y, bd = Math.sqrt(bdx * bdx + bdy * bdy) || 1;\n            var band = Math.abs(bd - bu.r);\n            if (band < 52 && bd > 4) {\n              var push = (1 - band / 52) * 0.78 * bu.a;\n              p.vx += (bdx / bd) * push; p.vy += (bdy / bd) * push;\n            }\n          }\n          if (probe.active) {\n            var mdx = probe.x - p.x, mdy = probe.y - p.y;\n            var md = Math.sqrt(mdx * mdx + mdy * mdy);\n            if (md < 190 && md > 12) {\n              var mf = (1 - md / 190) * 0.045;\n              p.vx += (mdx / md) * mf + (-mdy / md) * mf * 0.55;\n              p.vy += (mdy / md) * mf + (mdx / md) * mf * 0.55;\n            }\n          }\n          if (fixate) {\n            var fdx = fixate.item.x - p.x, fdy = fixate.item.y - p.y;\n            var fd = Math.sqrt(fdx * fdx + fdy * fdy) || 1;\n            if (fd < 320 && fd > 6) {\n              var pull = (1 - fd / 320) * 0.05 * fixate.strength;\n              p.vx += (fdx / fd) * pull; p.vy += (fdy / fd) * pull;\n            }\n          }\n          p.vx *= 0.925; p.vy *= 0.925;\n          p.x += p.vx; p.y += p.vy;\n          var dx = p.x - probe.x, dy = p.y - probe.y, d2 = dx * dx + dy * dy;\n          var target = d2 < 19600 ? 1 - Math.sqrt(d2) / 140 : 0;\n          p.lit += (target - p.lit) * (target > p.lit ? 0.34 : 0.06);\n          p.flash *= 0.94;\n        }\n        function brainSize() {\n          var r = canvas.parentElement.getBoundingClientRect();\n          var dpr = Math.min(window.devicePixelRatio || 1, 2);\n          W = r.width; H = r.height;\n          canvas.width = W * dpr; canvas.height = H * dpr;\n          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n          if (!nodes.length) {\n            buildNodes();\n            var c0 = feeds.map(function (f) { return lobeCenter(f, 0); });\n            for (var i = 0; i < nodes.length; i++) {\n              nodes[i].x = c0[nodes[i].lobe].x + nodes[i].ox;\n              nodes[i].y = c0[nodes[i].lobe].y + nodes[i].oy;\n            }\n            probe.x = probe.tx = W / 2;\n            probe.y = probe.ty = H / 2;\n          }\n          if (reduced) brainStill();\n        }\n        function drawScene(centers, still) {\n          ctx.clearRect(0, 0, W, H);\n          ctx.lineWidth = 1;\n          /* lobe links */\n          for (var ei = 0; ei < edges.length; ei++) {\n            var a = centers[edges[ei][0]], b = centers[edges[ei][1]];\n            var hot = hover === edges[ei][0] || hover === edges[ei][1];\n            ctx.strokeStyle = BDARK ? (hot ? "rgba(133,147,199,0.45)" : "rgba(133,147,199,0.16)") : (hot ? "rgba(35,37,41,0.5)" : "rgba(35,37,41,0.22)");\n            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();\n          }\n          /* burst rings */\n          for (var bi = 0; bi < bursts.length; bi++) {\n            var bu = bursts[bi];\n            ctx.beginPath(); ctx.arc(bu.x, bu.y, bu.r, 0, Math.PI * 2);\n            ctx.strokeStyle = (BDARK ? "rgba(133,147,199," : "rgba(35,37,41,") + (bu.a * 0.5).toFixed(3) + ")";\n            ctx.stroke();\n            ctx.beginPath(); ctx.arc(bu.x, bu.y, bu.r * 0.7, 0, Math.PI * 2);\n            ctx.strokeStyle = (BDARK ? "rgba(200,208,230," : "rgba(35,37,41,") + (bu.a * 0.28).toFixed(3) + ")";\n            ctx.stroke();\n          }\n          /* neuron links + neurons */\n          for (var i = 0; i < nodes.length; i++) {\n            var p = nodes[i], c = centers[p.lobe];\n            ctx.strokeStyle = (BDARK ? "rgba(133,147,199," : "rgba(35,37,41,") + (0.08 + p.lit * 0.12).toFixed(3) + ")";\n            ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(p.x, p.y); ctx.stroke();\n          }\n          for (var j = 0; j < nodes.length; j++) {\n            var q = nodes[j];\n            var bright = Math.min(1, 0.38 + q.lit * 0.62 + q.flash * 0.5);\n            if (q.lit > 0.02 || q.flash > 0.02) {\n              ctx.beginPath();\n              ctx.arc(q.x, q.y, q.r * 1.22 + q.lit * 6 + q.flash * 4, 0, Math.PI * 2);\n              ctx.fillStyle = q.blue\n                ? (BDARK ? "rgba(133,147,199," : "rgba(35,37,41,") + (0.14 * q.lit + 0.12 * q.flash).toFixed(3) + ")"\n                : (BDARK ? "rgba(242,242,242," : "rgba(35,37,41,") + (0.1 * q.lit + 0.1 * q.flash).toFixed(3) + ")";\n              ctx.fill();\n            }\n            ctx.beginPath();\n            ctx.arc(q.x, q.y, q.r * (1 + q.lit * 0.3), 0, Math.PI * 2);\n            ctx.fillStyle = q.blue\n              ? (BDARK ? "rgba(133,147,199," : "rgba(35,37,41,") + bright.toFixed(3) + ")"\n              : (BDARK ? "rgba(242,242,242," : "rgba(35,37,41,") + (bright * 0.9).toFixed(3) + ")";\n            ctx.fill();\n          }\n          /* probe trail + probe */\n          if (!still && probe.trail.length > 1) {\n            for (var ti = 1; ti < probe.trail.length; ti++) {\n              ctx.beginPath();\n              ctx.moveTo(probe.trail[ti - 1].x, probe.trail[ti - 1].y);\n              ctx.lineTo(probe.trail[ti].x, probe.trail[ti].y);\n              ctx.strokeStyle = (BDARK ? "rgba(133,147,199," : "rgba(35,37,41,") + ((ti / probe.trail.length) * 0.32).toFixed(3) + ")";\n              ctx.stroke();\n            }\n          }\n          if (!still) {\n            ctx.beginPath(); ctx.arc(probe.x, probe.y, 6, 0, Math.PI * 2);\n            ctx.strokeStyle = BDARK ? (probe.active ? "rgba(133,147,199,0.85)" : "rgba(133,147,199,0.4)") : (probe.active ? "rgba(35,37,41,0.9)" : "rgba(35,37,41,0.45)");\n            ctx.stroke();\n            ctx.beginPath(); ctx.arc(probe.x, probe.y, 1.8, 0, Math.PI * 2);\n            ctx.fillStyle = BDARK ? "rgba(242,242,242,0.9)" : "rgba(38,40,45,0.92)";\n            ctx.fill();\n          }\n          /* lobes + labels */\n          ctx.font = "10px \'JetBrains Mono\', monospace";\n          ctx.textAlign = "center";\n          for (var li = 0; li < feeds.length; li++) {\n            var lp = centers[li], isH = li === hover;\n            if (isH) {\n              ctx.beginPath(); ctx.arc(lp.x, lp.y, 17, 0, Math.PI * 2);\n              ctx.fillStyle = BDARK ? "rgba(133,147,199,0.12)" : "rgba(35,37,41,0.07)"; ctx.fill();\n            }\n            ctx.beginPath(); ctx.arc(lp.x, lp.y, isH ? 11 : 9, 0, Math.PI * 2);\n            ctx.strokeStyle = BDARK ? (isH ? "rgba(133,147,199,0.95)" : "rgba(133,147,199,0.6)") : (isH ? "rgba(19,19,22,0.95)" : "rgba(35,37,41,0.65)");\n            ctx.lineWidth = 1.2; ctx.stroke();\n            ctx.lineWidth = 1;\n            ctx.beginPath(); ctx.arc(lp.x, lp.y, 3.2, 0, Math.PI * 2);\n            ctx.fillStyle = BDARK ? (isH ? "#FFFFFF" : "#8593C7") : (isH ? "#131316" : "#26282D"); ctx.fill();\n            ctx.fillStyle = BDARK ? (isH ? "rgba(242,242,242,0.98)" : "rgba(201,201,201,0.78)") : (isH ? "rgba(19,19,22,0.98)" : "rgba(52,54,60,0.88)");\n            ctx.fillText(feeds[li].label, lp.x, lp.y + 27);\n          }\n        }\n        function brainStill() {\n          var t = 1.4;\n          var centers = feeds.map(function (f) { return lobeCenter(f, t); });\n          lastCenters = centers;\n          for (var i = 0; i < nodes.length; i++) {\n            nodes[i].x = centers[nodes[i].lobe].x + nodes[i].ox + Math.sin(t * 0.4 + nodes[i].ph) * 10;\n            nodes[i].y = centers[nodes[i].lobe].y + nodes[i].oy + Math.cos(t * 0.34 + nodes[i].ph) * 9;\n            nodes[i].lit = 0; nodes[i].flash = 0;\n          }\n          drawScene(centers, true);\n        }\n        function brainDraw(now) {\n          var t = now / 1000;\n          /* probe: spring + attract mode */\n          var attract = probeSeen === 0 || (now - probeSeen > 3500);\n          var sprK, sprD;\n          if (attract) {\n            sprK = 0.05; sprD = 0.80;\n            probe.tx = W * (0.5 + 0.36 * Math.sin(t * 0.23));\n            probe.ty = H * (0.48 + 0.32 * Math.sin(t * 0.17 + 1.4));\n            probe.active = false;\n          } else {\n            sprK = 0.17; sprD = 0.70;\n          }\n          probe.vx += (probe.tx - probe.x) * sprK;\n          probe.vx *= sprD;\n          probe.x += probe.vx;\n          probe.vy += (probe.ty - probe.y) * sprK;\n          probe.vy *= sprD;\n          probe.y += probe.vy;\n          probe.trail.push({ x: probe.x, y: probe.y });\n          if (probe.trail.length > 34) probe.trail.shift();\n          /* fixate dwell */\n          if (!fixate && t > fixateNext && nodes.length) {\n            fixate = { item: nodes[Math.floor(Math.random() * nodes.length)], strength: 0 };\n            fixateUntil = t + 3.4;\n          }\n          if (fixate) {\n            fixate.strength = Math.min(1, fixate.strength + 0.02);\n            fixate.item.flash = Math.max(fixate.item.flash, 0.3);\n            if (t > fixateUntil) {\n              fixate = null;\n              fixateNext = t + 9 + Math.random() * 7;\n            }\n          }\n          /* bursts aging */\n          for (var bi = bursts.length - 1; bi >= 0; bi--) {\n            bursts[bi].r += 3.2;\n            bursts[bi].a *= 0.955;\n            if (bursts[bi].a < 0.02) bursts.splice(bi, 1);\n          }\n          /* physics per neuron */\n          var centers = feeds.map(function (f) { return lobeCenter(f, t); });\n          lastCenters = centers;\n          for (var i = 0; i < nodes.length; i++) {\n            var p = nodes[i], c = centers[p.lobe];\n            var hx = c.x + p.ox + Math.sin(t * 0.4 + p.ph) * 10;\n            var hy = c.y + p.oy + Math.cos(t * 0.34 + p.ph) * 9;\n            physics(p, hx, hy, t);\n          }\n          drawScene(centers, false);\n          if (!reduced) requestAnimationFrame(brainDraw);\n        }\n        function brainHit(e) {\n          var r = canvas.getBoundingClientRect();\n          var mx = e.clientX - r.left, my = e.clientY - r.top;\n          hover = -1;\n          for (var hi = 0; hi < lastCenters.length; hi++) {\n            var dx = mx - lastCenters[hi].x, dy = my - lastCenters[hi].y;\n            if (Math.sqrt(dx * dx + dy * dy) < 26) { hover = hi; break; }\n          }\n          canvas.style.cursor = hover >= 0 ? "pointer" : "default";\n          return { x: mx, y: my };\n        }\n        canvas.addEventListener("pointermove", function (e) {\n          var pos = brainHit(e);\n          probeSeen = performance.now();\n          probe.active = true;\n          /* probe lean: near an entry, the target leans up to 22% toward it */\n          var best = null, bestD = 185;\n          for (var i = 0; i < nodes.length; i++) {\n            var dx = nodes[i].x - pos.x, dy = nodes[i].y - pos.y;\n            var d = Math.sqrt(dx * dx + dy * dy);\n            if (d < bestD) { bestD = d; best = nodes[i]; }\n          }\n          if (best) {\n            probe.tx = pos.x + (best.x - pos.x) * 0.22;\n            probe.ty = pos.y + (best.y - pos.y) * 0.22;\n          } else {\n            probe.tx = pos.x;\n            probe.ty = pos.y;\n          }\n        });\n        canvas.addEventListener("pointerdown", function (e) {\n          var pos = brainHit(e);\n          probeSeen = performance.now();\n          probe.active = true;\n          probe.tx = pos.x; probe.ty = pos.y;\n          bursts.push({ x: pos.x, y: pos.y, r: 6, a: 1 });\n          if (hover >= 0) {\n            for (var i = 0; i < nodes.length; i++) {\n              if (nodes[i].lobe === hover) nodes[i].flash = Math.max(nodes[i].flash, 0.7);\n            }\n            activatePanel(feeds[hover].target);\n            return;\n          }\n          for (var j = 0; j < nodes.length; j++) {\n            var dx = nodes[j].x - pos.x, dy = nodes[j].y - pos.y;\n            if (Math.sqrt(dx * dx + dy * dy) < 14) {\n              nodes[j].flash = 1;\n              activatePanel(feeds[nodes[j].lobe].target);\n              break;\n            }\n          }\n        });\n        canvas.addEventListener("pointerleave", function () {\n          hover = -1;\n          probe.active = false;\n          probeSeen = 0;\n        });\n        brainSize();\n        if (!reduced) requestAnimationFrame(brainDraw);\n        window.addEventListener("resize", function () {\n          scopeSize();\n          brainSize();\n        });\n      })();\n'.replace("%%FEEDS%%", json.dumps(CORE_FEEDS)) + "\n</script>")
 
 CORE_LIVE = False  # Core removed from the site 2026-11-27 at Adam's direction ("for now"). CORE data/body/JS stay in this file, dormant. To restore: set True, re-add ("core.html", "Core") to NAV_MAIN, and restore the Core receipt card on the Machine Time page.
 if CORE_LIVE: page("core.html", "Core \u2014 Adam Joseph Laloge",

@@ -17,16 +17,15 @@
 <meta name="twitter:description" content="Machine Time is Adam Laloge's development method: parallel agent production, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=119">
+<link rel="stylesheet" href="styles.css?v=125">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
 <canvas id="ambient" aria-hidden="true"></canvas>
+<div id="nav-scrim" class="nav-scrim" hidden></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html">Resume</a>
@@ -49,9 +48,8 @@
 <main class="wrap">
   <section>
     <div class="panel">
-      <p class="label">Machine Time</p>
-      <h2>Work in machine time. Sign in human time.</h2>
-      <p>Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs side by side inside the same day.</p>
+      <h1>Machine Time</h1>
+      <p>Work in machine time. Sign in human time. Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs side by side inside the same day.</p>
       <p>The point is not raw speed. The point is control at production speed. Agents can expand the amount of work in motion. They cannot expand the amount of work I can honestly verify. The method keeps those two numbers from pretending to be the same.</p>
       <div class="mt-lanes" id="mt-clocks">
         <div class="mt-lane-head"><span>Human time &middot; one lane</span><span class="mt-count" id="mt-h-count">0 of 8 blocks</span></div>
@@ -73,25 +71,24 @@
   </section>
 
   <section>
-    <p class="label">Limits</p>
     <h2>Three things cap machine time</h2>
     <p class="section-note">Machine time has three hard limits. They decide how much of it is usable.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">Concurrency</p>
+        <h3 class="card-title">Concurrency</h3>
         <p>How many agent lanes run at once. More lanes mean more work in motion, and more output competing for the same review. A lane is useful only if its output can be directed and checked.</p>
       </article>
       <article class="card">
-        <p class="label card-label">Cost</p>
+        <h3 class="card-title">Cost</h3>
         <p>What parallel work costs. Agent time is cheap compared with skilled human time, but cheap work can still be wasted. Credits spent solving the wrong problem are gone, and the review time spent discovering that is gone too.</p>
       </article>
       <article class="card">
-        <p class="label card-label">Verification bandwidth</p>
+        <h3 class="card-title">Verification bandwidth</h3>
         <p>How much output one accountable person can inspect, test, and sign. This is the real ceiling. Generation can be bought by the hour. A signature cannot.</p>
       </article>
     </div>
     <div class="panel mt-funnel-panel">
-      <p class="label">The bottleneck</p>
+      <h3>The bottleneck</h3>
       <div class="mt-funnel" aria-hidden="true">
         <div class="mt-f-row"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="mt-f-row"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -106,7 +103,6 @@
 
   <section>
     <div class="panel">
-      <p class="label">Economics</p>
       <h2>The scarce part moved</h2>
       <p>Skilled human time used to be spent producing the work, so it was rationed with long plans and few attempts. Agent production changes where the ration sits. Drafts, research, and code are cheap to generate. Judgment is not. I spend human time before production on intent and after production on verification. Everything between those points has to earn its place by being checkable.</p>
       <div class="mt-stats">
@@ -129,7 +125,6 @@
 
   <section>
     <div class="panel">
-      <p class="label">Workflow</p>
       <h2>The machine-time workflow</h2>
       <p>I run the same sequence each time. The order matters: intent before production, evidence before review, signature before release.</p>
       <ol class="mt-steps mt-flow">
@@ -146,8 +141,7 @@
   </section>
 
   <section>
-    <p class="label">Verification</p>
-    <h2>Reviewing at machine time: the human in the loop</h2>
+    <h2>Review</h2>
     <p class="section-note">Review is the control point. I do not read every generated line, and I do not approve work I have not checked. The review follows a fixed order, so attention goes to fit, proof, and failure paths before style.</p>
     <ol class="mt-steps mt-checks">
       <li><strong>Start with the evidence.</strong> A change arrives with the intent, the acceptance criteria, a plain summary of what changed, and the build and test output. If the evidence is missing, the review stops and the work goes back.</li>
@@ -161,18 +155,17 @@
   </section>
 
   <section>
-    <p class="label">Receipts</p>
-    <h2>The receipts</h2>
+    <h2>Receipts</h2>
     <p class="section-note">The method leaves records that can be inspected after the fact. These are not testimonials. They are live work, build history, and dated entries.</p>
     <div class="cards">
       <article class="card mt-receipt">
-        <p class="label card-label">This site</p>
+        <h3 class="card-title">This site</h3>
         <span class="mt-live-tag">Live</span>
         <p>This site is built and revised with the method. The Living Map essay records the Atlas build: more than thirty iterations shipped in three days, each one checked live before the next one started.</p>
         <p><a href="blog-the-living-map.html">The Living Map &#8599;</a></p>
       </article>
       <article class="card mt-receipt">
-        <p class="label card-label">Atlas</p>
+        <h3 class="card-title">Atlas</h3>
         <span class="mt-live-tag">Live</span>
         <p>Atlas generates its map from the site's own content. When the content changes, the map changes. It is a working example of a system deriving its structure instead of being maintained by hand.</p>
         <p><a href="latent-sitemap.html">Atlas &#8599;</a></p>
@@ -251,15 +244,15 @@
   }
   function frame(t) {
     ctx.clearRect(0, 0, W, H);
-    /* The beam: one diagonal band of pale blue-white light, breathing
+    /* The beam: one diagonal band of the accent, breathing
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
     var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
     var a = 0.045 + breath * 0.05;
-    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
-    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
-    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    grad.addColorStop(0, 'rgba(133, 147, 199, 0)');
+    grad.addColorStop(0.5, 'rgba(133, 147, 199, ' + a.toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(133, 147, 199, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     /* Specks: dust drifting down through the beam, twinkling. */
@@ -271,7 +264,7 @@
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.5).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(210, 216, 230, ' + (tw * 0.5).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -297,10 +290,15 @@
     dropItem.classList.remove('open');
     dropBtn.setAttribute('aria-expanded', 'false');
   }
-  btn.addEventListener('click', function () {
-    var open = nav.classList.toggle('open');
+  var scrim = document.getElementById('nav-scrim');
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (scrim) scrim.hidden = !open;
     if (!open) closeDrop();
+  }
+  btn.addEventListener('click', function () {
+    setMenu(!nav.classList.contains('open'));
   });
   if (dropBtn) {
     dropBtn.addEventListener('click', function (e) {
@@ -385,14 +383,14 @@
   /* Risers: cards, panels, and post cards rise in staggered as they
      enter, mirroring the section reveal. The stagger delay is cleared
      once the rise lands so hover transitions stay instant. */
-  var risers = document.querySelectorAll('.card, .panel, .post-card');
+  var risers = document.querySelectorAll('.card, .panel, .post-row');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
         var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
-          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-card'));
+          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-row'));
         });
         el.style.transitionDelay = Math.min(Math.max(sibs.indexOf(el), 0), 6) * 70 + 'ms';
         el.classList.add('in');
@@ -434,36 +432,6 @@
   } else {
     counters.forEach(runCount);
   }
-})();
-</script>
-<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
 })();
 </script>
 

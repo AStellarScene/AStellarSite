@@ -17,16 +17,15 @@
 <meta name="twitter:description" content="The Dreamscape's worlds melt into each other along living seams. This is the full technical story: the concept, the dead ends, two silent shader deaths, and the bisection that hunted a one-pixel line.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=119">
+<link rel="stylesheet" href="styles.css?v=125">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
 <canvas id="ambient" aria-hidden="true"></canvas>
+<div id="nav-scrim" class="nav-scrim" hidden></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html">Resume</a>
@@ -47,9 +46,10 @@
 </header>
 
 <main class="wrap">
-  <article class="post">
-    <p class="post-meta">October 28, 2026 &middot; 27 min read</p>
+  <article class="post read">
+    <div class="read-progress" aria-hidden="true"><span id="read-bar"></span></div>
     <h1>The Liquid Seam</h1>
+    <p class="post-meta">October 28, 2026 &middot; 27 min read</p>
     <div class="post-body">
 <div class="seefirst">
 <div class="seefirst-k">See it first</div>
@@ -547,7 +547,10 @@
 <p>The effect itself is the site's thesis in miniature: AI imagined the worlds, but the machinery that joins them is hand-built, dependency-free, and, as this post documents at probably excessive length, debugged the slow way, in the open, until the border between two imagined places behaved like the surface of the same water.</p>
 <p><em>Drafted with an AI's help and edited by me, the same way most of this site gets built. The over-shoulder quality catch in the atlas section was mine; so was every screenshot that moved this along.</em></p>
     </div>
-    <p class="post-foot"><a href="blog.html">&larr; All posts</a></p>
+    <nav class="post-nav" aria-label="More posts">
+      <a class="pill" href="blog-anything-is-possible.html">Newer</a>
+      <a class="pill pill-ghost post-older" href="blog-the-living-map.html">Older</a>
+    </nav>
   </article>
 </main>
 
@@ -557,6 +560,22 @@
     <span class="footer-links"><a href="https://github.com/AStellarScene">GitHub</a> &middot; <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a></span>
   </div>
 </footer>
+<script>
+(function () {
+  var bar = document.getElementById('read-bar');
+  var article = document.querySelector('article.post');
+  if (!bar || !article) return;
+  function tick() {
+    var total = article.offsetHeight - window.innerHeight;
+    var y = window.scrollY - article.offsetTop;
+    var p = total <= 0 ? 1 : Math.min(1, Math.max(0, y / total));
+    bar.style.width = (p * 100).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', tick, { passive: true });
+  window.addEventListener('resize', tick);
+  tick();
+})();
+</script>
 <script>
 (function () {
   var canvas = document.getElementById('ambient');
@@ -586,15 +605,15 @@
   }
   function frame(t) {
     ctx.clearRect(0, 0, W, H);
-    /* The beam: one diagonal band of pale blue-white light, breathing
+    /* The beam: one diagonal band of the accent, breathing
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
     var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
     var a = 0.045 + breath * 0.05;
-    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
-    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
-    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    grad.addColorStop(0, 'rgba(133, 147, 199, 0)');
+    grad.addColorStop(0.5, 'rgba(133, 147, 199, ' + a.toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(133, 147, 199, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     /* Specks: dust drifting down through the beam, twinkling. */
@@ -606,7 +625,7 @@
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.5).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(210, 216, 230, ' + (tw * 0.5).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -632,10 +651,15 @@
     dropItem.classList.remove('open');
     dropBtn.setAttribute('aria-expanded', 'false');
   }
-  btn.addEventListener('click', function () {
-    var open = nav.classList.toggle('open');
+  var scrim = document.getElementById('nav-scrim');
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (scrim) scrim.hidden = !open;
     if (!open) closeDrop();
+  }
+  btn.addEventListener('click', function () {
+    setMenu(!nav.classList.contains('open'));
   });
   if (dropBtn) {
     dropBtn.addEventListener('click', function (e) {
@@ -720,14 +744,14 @@
   /* Risers: cards, panels, and post cards rise in staggered as they
      enter, mirroring the section reveal. The stagger delay is cleared
      once the rise lands so hover transitions stay instant. */
-  var risers = document.querySelectorAll('.card, .panel, .post-card');
+  var risers = document.querySelectorAll('.card, .panel, .post-row');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
         var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
-          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-card'));
+          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-row'));
         });
         el.style.transitionDelay = Math.min(Math.max(sibs.indexOf(el), 0), 6) * 70 + 'ms';
         el.classList.add('in');
@@ -769,36 +793,6 @@
   } else {
     counters.forEach(runCount);
   }
-})();
-</script>
-<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
 })();
 </script>
 

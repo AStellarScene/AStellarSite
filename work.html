@@ -4,29 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Projects — Adam Joseph Laloge</title>
-<meta name="description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, and Atlas. Work projects, with an honest status line on each.">
+<meta name="description" content="Projects by Adam Laloge: BenchLab, Pace, Rotation, Slip, Lucent Launcher, and Atlas. Software built in the open, with an honest status line on each.">
 <link rel="canonical" href="https://adamlaloge.com/work.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Adam Joseph Laloge">
 <meta property="og:title" content="Projects — Adam Joseph Laloge">
-<meta property="og:description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, and Atlas. Work projects, with an honest status line on each.">
+<meta property="og:description" content="Projects by Adam Laloge: BenchLab, Pace, Rotation, Slip, Lucent Launcher, and Atlas. Software built in the open, with an honest status line on each.">
 <meta property="og:url" content="https://adamlaloge.com/work.html">
 <meta property="og:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Projects — Adam Joseph Laloge">
-<meta name="twitter:description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, and Atlas. Work projects, with an honest status line on each.">
+<meta name="twitter:description" content="Projects by Adam Laloge: BenchLab, Pace, Rotation, Slip, Lucent Launcher, and Atlas. Software built in the open, with an honest status line on each.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=121">
+<link rel="stylesheet" href="styles.css?v=125">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
 <canvas id="ambient" aria-hidden="true"></canvas>
+<div id="nav-scrim" class="nav-scrim" hidden></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html">Resume</a>
@@ -48,27 +47,44 @@
 
 <main class="wrap">
   <section id="work">
-    <p class="label">Projects</p>
-    <h2>Things I'm building</h2>
+    <h1>Projects</h1>
     <p class="section-note">The status line is the part to trust. Descriptions say what each project is meant to do.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">UWB Radar Research</p>
-        <p class="status">Now: In research</p>
-        <p>Ultra-wideband radar sensing on an NXP RW612 with an SR250: presence detection, fall detection, and contactless vitals, designed and built from the raw channel data up.</p>
-        <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
+        <h3 class="card-title">BenchLab</h3>
+        <p class="status">Now: In planning</p>
+        <p>A testing simulator that runs in the browser. Build a test in a visual editor, run it against a simulated device, and get a traceability report. An agent layer turns plain-English test protocols into executable steps.</p>
+        <p><a class="card-link" href="benchlab.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Caregiver Demo</p>
-        <p class="status">Now: Complete</p>
-        <p>A progressive disclosure UI system that consolidates medical device information: what matters most at a glance, the rest one layer down, built to make it easier to care for patients.</p>
-        <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
+        <h3 class="card-title">Pace</h3>
+        <p class="status">Now: In development</p>
+        <p>A planner for self-paced degree programs, built from the system I run my own degree on. Courses and a target finish date in; a week-by-week plan out. It only counts work that is actually finished.</p>
+        <p><a class="card-link" href="pace.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Atlas</p>
+        <h3 class="card-title">Rotation</h3>
+        <p class="status">Now: In development</p>
+        <p>A five-day packed-lunch rotation, turned into a tool anyone can use. Pick the week's meals and get the grocery list, checked against what you already have at home.</p>
+        <p><a class="card-link" href="rotation.html">View</a></p>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Slip</h3>
+        <p class="status">Now: Planned, not started</p>
+        <p>A pause before small purchases. Enter a price and how often it recurs, and see the cost as days of delay on a savings target. There is a 48-hour hold list for undecided items. Local data only, no bank connection.</p>
+        <p><a class="card-link" href="slip.html">View</a></p>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Lucent Launcher</h3>
+        <p class="status">Now: In development</p>
+        <p>A native Minecraft launcher in Rust and GTK4. Its vendored core installs Vanilla, Fabric, Quilt, Forge, and NeoForge, builds the launch command, and runs the game.</p>
+        <p><a class="card-link" href="lucent.html">View</a></p>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Atlas</h3>
         <p class="status">Now: Complete</p>
         <p>The site drawn as a galaxy instead of listed as pages. Every project, photo, book, world, and post is a point of light set near the things it belongs with, and points connect when you probe them. A list shows pages. A map shows how the work connects. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
-        <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
+        <p><a class="card-link" href="latent-sitemap.html">Open</a></p>
       </article>
     </div>
   </section>
@@ -90,12 +106,12 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 1.25);
   var W = 0, H = 0, specks = [], raf = 0, running = true;
   function seed() {
-    var n = Math.round(Math.min(64, Math.max(28, W * H / 34000)));
+    var n = Math.round(Math.min(90, Math.max(36, W * H / 26000)));
     specks = [];
     for (var i = 0; i < n; i++) {
       specks.push({
         x: Math.random() * W, y: Math.random() * H,
-        r: Math.random() * 1.1 + 0.4, s: Math.random() * 0.14 + 0.05,
+        r: Math.random() * 1.4 + 0.4, s: Math.random() * 0.14 + 0.05,
         p: Math.random() * Math.PI * 2
       });
     }
@@ -109,17 +125,15 @@
   }
   function frame(t) {
     ctx.clearRect(0, 0, W, H);
-    /* The beam: one diagonal band of pale blue-white light, breathing
+    /* The beam: one diagonal band of the accent, breathing
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
-    var grad = ctx.createLinearGradient(bx - W * 0.44, 0, bx + W * 0.44, H * 0.9);
-    var a = 0.034 + breath * 0.034;
-    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
-    grad.addColorStop(0.3, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
-    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
-    grad.addColorStop(0.7, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
-    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
+    var a = 0.045 + breath * 0.05;
+    grad.addColorStop(0, 'rgba(133, 147, 199, 0)');
+    grad.addColorStop(0.5, 'rgba(133, 147, 199, ' + a.toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(133, 147, 199, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     /* Specks: dust drifting down through the beam, twinkling. */
@@ -131,7 +145,7 @@
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.34).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(210, 216, 230, ' + (tw * 0.5).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -157,10 +171,15 @@
     dropItem.classList.remove('open');
     dropBtn.setAttribute('aria-expanded', 'false');
   }
-  btn.addEventListener('click', function () {
-    var open = nav.classList.toggle('open');
+  var scrim = document.getElementById('nav-scrim');
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (scrim) scrim.hidden = !open;
     if (!open) closeDrop();
+  }
+  btn.addEventListener('click', function () {
+    setMenu(!nav.classList.contains('open'));
   });
   if (dropBtn) {
     dropBtn.addEventListener('click', function (e) {
@@ -245,14 +264,14 @@
   /* Risers: cards, panels, and post cards rise in staggered as they
      enter, mirroring the section reveal. The stagger delay is cleared
      once the rise lands so hover transitions stay instant. */
-  var risers = document.querySelectorAll('.card, .panel, .post-card');
+  var risers = document.querySelectorAll('.card, .panel, .post-row');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
         var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
-          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-card'));
+          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-row'));
         });
         el.style.transitionDelay = Math.min(Math.max(sibs.indexOf(el), 0), 6) * 70 + 'ms';
         el.classList.add('in');
@@ -294,36 +313,6 @@
   } else {
     counters.forEach(runCount);
   }
-})();
-</script>
-<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
 })();
 </script>
 
