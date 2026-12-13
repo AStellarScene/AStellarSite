@@ -17,11 +17,10 @@
 <meta name="twitter:description" content="The personal site of Adam Laloge, design engineer: projects built in the open, photography, and notes.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "Person", "name": "Adam Laloge", "url": "https://adamlaloge.com/", "image": "https://adamlaloge.com/art/hero-card.jpg", "email": "mailto:hello@adamlaloge.com", "jobTitle": "Engineering Test Technician", "worksFor": {"@type": "Organization", "name": "Baxter International"}, "sameAs": ["https://github.com/AStellarScene"]}
 </script>
-<link rel="stylesheet" href="styles.css?v=121">
+<link rel="stylesheet" href="styles.css?v=120">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -29,7 +28,6 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html">Resume</a>
@@ -55,13 +53,12 @@
     <div class="hero-vignette" aria-hidden="true"></div>
     <div class="hero-gloss" aria-hidden="true"></div>
     <div class="hero-content">
-      <p class="label">Adam Laloge</p>
       <h1>Design engineer</h1>
       <p class="intro">I build the software that tests medical devices, and I design how it feels to use. I'm finishing a B.S. in UX Design at WGU. Most of my work is internal and can't be shown, so I build in the open here, with an honest status line on everything.</p>
       <div class="hero-links">
-        <a class="pill pill-primary" href="resume.html">Resume &#8599;</a>
-        <a class="pill pill-bright" href="work.html">Projects &#8599;</a>
-        <a class="pill" href="latent-sitemap.html">Atlas &#8599;</a>
+        <a class="pill pill-primary" href="resume.html">Resume</a>
+        <a class="pill" href="work.html">Projects</a>
+        <a class="pill" href="latent-sitemap.html">Atlas</a>
       </div>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span></div>
@@ -69,51 +66,67 @@
 
   <section id="degree">
     <div class="panel">
-      <p class="label">WGU &middot; B.S. UX Design</p>
-      <p class="degree-line"><span class="degree-num" data-count="58">58</span> <span class="degree-of">of 88 CUs complete</span></p>
+      <h2>Degree</h2>
+      <p>WGU, B.S. UX Design</p>
+      <p class="degree-line"><span class="degree-num" data-count="55">55</span> <span class="degree-of">of 88 CUs complete</span></p>
       <div class="segbar" aria-hidden="true"><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="current"></span><span></span><span></span><span></span><span></span><span></span></div>
-      <p class="degree-meta"><span>58 of 88 CUs</span><span>30 remaining &middot; Target Jan 31, 2027</span></p>
+      <p class="degree-meta"><span>55 of 88 CUs</span><span>33 remaining &middot; Target Jan 31, 2027</span></p>
     </div>
   </section>
 
   <section id="machine-time">
     <div class="panel">
-      <p class="label">Machine Time</p>
-      <h2>Work in machine time. Sign in human time.</h2>
-      <p>Machine Time is my development method. Agents do the parallel production: research, drafts, code, and test runs. I do the serial work: set the intent, check the output against it, and sign the change before it ships.</p>
+      <h2>Machine Time</h2>
+      <p>Work in machine time. Sign in human time. Machine Time is my development method. Agents do the parallel production: research, drafts, code, and test runs. I do the serial work: set the intent, check the output against it, and sign the change before it ships.</p>
       <p><a href="machine-time.html">The workflow, the review process, and the receipts &#8599;</a></p>
     </div>
   </section>
 
   <section id="work">
-    <p class="label">Projects</p>
-    <h2>Things I'm building</h2>
+    <h2>Projects</h2>
     <p class="section-note">Each one is labeled with where it actually stands. Nothing here is called finished before it is.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">UWB Radar Research</p>
-        <p class="status">Now: In research</p>
-        <p>Ultra-wideband radar sensing on an NXP RW612 with an SR250: presence detection, fall detection, and contactless vitals, designed and built from the raw channel data up.</p>
-        <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
+        <h3 class="card-title">BenchLab</h3>
+        <p class="status">Now: In planning</p>
+        <p>A testing simulator that runs in the browser. Build a test in a visual editor, run it against a simulated device, and get a traceability report.</p>
+        <p><a class="card-link" href="benchlab.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Caregiver Demo</p>
-        <p class="status">Now: Complete</p>
-        <p>A progressive disclosure UI system that consolidates medical device information: what matters most at a glance, the rest one layer down, built to make it easier to care for patients.</p>
-        <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
+        <h3 class="card-title">Pace</h3>
+        <p class="status">Now: In development</p>
+        <p>A planner for self-paced degree programs, generalized from the system I run my own degree on. Courses and a finish date in; a week-by-week plan out.</p>
+        <p><a class="card-link" href="pace.html">View</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Atlas</p>
+        <h3 class="card-title">Rotation</h3>
+        <p class="status">Now: In development</p>
+        <p>A five-day packed-lunch rotation, turned into a tool anyone can use. Pick the week's meals and get the grocery list, checked against what's already at home.</p>
+        <p><a class="card-link" href="rotation.html">View</a></p>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Slip</h3>
+        <p class="status">Now: Planned, not started</p>
+        <p>A pause before small purchases. Enter a price and how often it recurs, and see it as days of delay on a savings target instead of dollars.</p>
+        <p><a class="card-link" href="slip.html">View</a></p>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Lucent Launcher</h3>
+        <p class="status">Now: In development</p>
+        <p>A native Minecraft launcher in Rust and GTK4. Its vendored core installs Vanilla, Fabric, Quilt, Forge, and NeoForge, builds the launch command, and runs the game.</p>
+        <p><a class="card-link" href="lucent.html">View</a></p>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Atlas</h3>
         <p class="status">Now: Complete</p>
         <p>A living map of this site. Every project, photo, book, and post is a point of light placed near the things it belongs with. A list shows pages. A map shows how the work connects. It is generated from the site itself, so it redraws as the site grows.</p>
-        <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
+        <p><a class="card-link" href="latent-sitemap.html">Open</a></p>
       </article>
     </div>
   </section>
 
   <section id="about">
     <div class="panel">
-      <p class="label">About</p>
       <h2>About</h2>
       <p>I'm 23. I work as an engineering test technician at a medical-device lab in Batesville, Indiana, where most of my time goes to building test software. I'm also finishing a B.S. in UX Design at WGU.</p>
       <p><a href="about.html">More about me &#8599;</a></p>
@@ -122,8 +135,7 @@
 
   <section id="photography">
     <div class="panel">
-      <p class="label">Photography</p>
-      <h2>Off the clock</h2>
+      <h2>Photography</h2>
       <p><a href="photography.html"><img class="teaser-img" src="photos/sunset-grass.jpg" alt="Sunset over calm water, seen through silhouetted beach grass"></a></p>
       <p><a href="photography.html">See the photography &#8599;</a></p>
     </div>
@@ -131,8 +143,7 @@
 
   <section id="contact">
     <div class="panel">
-      <p class="label">Contact</p>
-      <h2>Get in touch</h2>
+      <h2>Contact</h2>
       <p>Code and public projects live on GitHub: <a href="https://github.com/AStellarScene">github.com/AStellarScene</a>. Email: <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a>.</p>
     </div>
   </section>
@@ -155,8 +166,8 @@
 
      A dark volume of luminous liquid light. Three layers,
      staged: PRIMARY — one main current, a domain-warped
-     fbm flow (warp of a warp of a warp) streaming blue
-     into violet across the whole hero; SECONDARY — a
+     fbm flow (warp of a warp of a warp) streaming the accent
+     #8593C7 across the whole hero; SECONDARY — a
      brightness shimmer riding the current at ~40%
      amplitude, phase-offset, on its own slower rate;
      AMBIENT — deeper, dimmer warp strata moving slower
@@ -319,10 +330,11 @@
       "  float conv = pow(clamp(1.0 - abs(f - 0.50) * 1.7, 0.0, 1.0), 3.0);",
       "  float crest = pow(clamp(1.0 - abs(f - 0.52) * 4.6, 0.0, 1.0), 8.0);",
       "",
-      "  // Color ramp: deep blue -> cyan -> violet -> deep purple, by warp depth.",
-      "  vec3 ramp = mix(vec3(0.05, 0.16, 0.80), vec3(0.16, 0.68, 0.94), clamp(f * 1.6 - 0.25, 0.0, 1.0));",
-      "  ramp = mix(ramp, vec3(0.47, 0.36, 1.00), clamp(length(qq) * 0.85 - 0.25, 0.0, 1.0));",
-      "  ramp = mix(ramp, vec3(0.34, 0.13, 0.78), clamp(length(rr) * 0.55 - 0.30, 0.0, 1.0) * 0.7);",
+      "  // Color ramp: the accent #8593C7 (133, 147, 199) as emitted light.",
+      "  vec3 accent = vec3(0.522, 0.576, 0.780);",
+      "  vec3 ramp = mix(accent * 0.22, accent, clamp(f * 1.6 - 0.25, 0.0, 1.0));",
+      "  ramp = mix(ramp, mix(accent, vec3(0.93, 0.95, 0.98), 0.55), clamp(length(qq) * 0.85 - 0.25, 0.0, 1.0));",
+      "  ramp = mix(ramp, accent * 0.62, clamp(length(rr) * 0.55 - 0.30, 0.0, 1.0) * 0.7);",
       "",
       "  float body = smoothstep(0.16, 0.88, f) * 0.34;",
       "  float stream = pow(clamp(1.0 - abs(f - 0.58) * 2.1, 0.0, 1.0), 2.0) * 0.85;",
@@ -340,7 +352,7 @@
       "",
       "  vec3 col = vec3(0.039, 0.039, 0.039);", // site black #0A0A0A",
       "  col += ramp * inten * 1.25;",
-      "  col += vec3(0.55, 0.62, 1.00) * poolGlow * stream * 0.35;",
+      "  col += mix(accent, vec3(1.0), 0.35) * poolGlow * stream * 0.35;",
       "  col += vec3(1.0) * crest * conv * 0.85;", // white only at the tightest crests",
       "",
       "  // Soft edge falloff so the volume breathes against the black.",
@@ -524,12 +536,12 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 1.25);
   var W = 0, H = 0, specks = [], raf = 0, running = true;
   function seed() {
-    var n = Math.round(Math.min(64, Math.max(28, W * H / 34000)));
+    var n = Math.round(Math.min(90, Math.max(36, W * H / 26000)));
     specks = [];
     for (var i = 0; i < n; i++) {
       specks.push({
         x: Math.random() * W, y: Math.random() * H,
-        r: Math.random() * 1.1 + 0.4, s: Math.random() * 0.14 + 0.05,
+        r: Math.random() * 1.4 + 0.4, s: Math.random() * 0.14 + 0.05,
         p: Math.random() * Math.PI * 2
       });
     }
@@ -543,17 +555,15 @@
   }
   function frame(t) {
     ctx.clearRect(0, 0, W, H);
-    /* The beam: one diagonal band of pale blue-white light, breathing
+    /* The beam: one diagonal band of the accent, breathing
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
-    var grad = ctx.createLinearGradient(bx - W * 0.44, 0, bx + W * 0.44, H * 0.9);
-    var a = 0.034 + breath * 0.034;
-    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
-    grad.addColorStop(0.3, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
-    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
-    grad.addColorStop(0.7, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
-    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
+    var a = 0.045 + breath * 0.05;
+    grad.addColorStop(0, 'rgba(133, 147, 199, 0)');
+    grad.addColorStop(0.5, 'rgba(133, 147, 199, ' + a.toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(133, 147, 199, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     /* Specks: dust drifting down through the beam, twinkling. */
@@ -565,7 +575,7 @@
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.34).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(210, 216, 230, ' + (tw * 0.5).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -679,14 +689,14 @@
   /* Risers: cards, panels, and post cards rise in staggered as they
      enter, mirroring the section reveal. The stagger delay is cleared
      once the rise lands so hover transitions stay instant. */
-  var risers = document.querySelectorAll('.card, .panel, .post-card');
+  var risers = document.querySelectorAll('.card, .panel, .post-row');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
         var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
-          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-card'));
+          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-row'));
         });
         el.style.transitionDelay = Math.min(Math.max(sibs.indexOf(el), 0), 6) * 70 + 'ms';
         el.classList.add('in');
@@ -728,36 +738,6 @@
   } else {
     counters.forEach(runCount);
   }
-})();
-</script>
-<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
 })();
 </script>
 

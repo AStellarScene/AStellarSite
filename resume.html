@@ -17,8 +17,7 @@
 <meta name="twitter:description" content="Resume of Adam Laloge, design engineer building human-centered AI systems.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=122">
+<link rel="stylesheet" href="styles.css?v=120">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -26,7 +25,6 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html" class="active" aria-current="page">Resume</a>
@@ -47,8 +45,7 @@
 </header>
 
 <main class="wrap">
-  <section id="resume">
-    <p class="label">Resume</p>
+  <section id="resume" class="read">
     <h1>Adam Joseph Laloge</h1>
     <p class="resume-headline">Design Engineer | Human-Centered AI Systems</p>
     <div class="resume-contact">
@@ -58,7 +55,7 @@
       <div class="contact-item"><span class="contact-label">GitHub:</span> <span class="contact-value"><a href="https://github.com/AStellarScene">github.com/AStellarScene</a></span></div>
       <div class="contact-item"><span class="contact-label">Email:</span> <span class="contact-value"><a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a></span></div>
     </div>
-    <p><a class="pill pill-primary" href="resume.pdf" download>Download PDF &#8599;</a></p>
+    <p><a class="pill pill-primary" href="resume.pdf" download>Download</a></p>
     <h3>Summary</h3>
     <p class="res-summary">Design engineer and UI/UX software engineer building human-centered AI systems in regulated medical-device environments. Researches users, designs the interface, and writes the code behind it: HMI interfaces, backend services, AI agent workspaces, and embedded test hardware. Moderates usability sessions, translates findings into traceable system specifications, and validates the full stack against them.</p>
     <h3>Skills</h3>
@@ -66,7 +63,7 @@
       <div class="ledger-row">
         <div class="ledger-rail">
           <span class="ledger-num">01</span>
-          <p class="label card-label">UX Research and HMI Design</p>
+          <p class="ledger-cat">UX Research and HMI Design</p>
           <span class="ledger-count">13 entries</span>
         </div>
         <p class="ledger-items">Research planning and user data collection strategies, including micro surveys; moderated usability testing with end users; user research, requirements, personas, and journey maps; workflow design for adoption; HMI design for complex technical systems; wireframes, user flows, and prototypes in Figma, Illustrator, Affinity, and Miro; functional coded prototypes; design systems and reusable component patterns; animated UI and motion research; stakeholder review and feedback sessions; graphic design and visual composition; heuristic evaluation and calibration procedure UX; accessible design, ADA and Section 508 compliance</p>
@@ -74,7 +71,7 @@
       <div class="ledger-row">
         <div class="ledger-rail">
           <span class="ledger-num">02</span>
-          <p class="label card-label">AI Systems Design</p>
+          <p class="ledger-cat">AI Systems Design</p>
           <span class="ledger-count">7 entries</span>
         </div>
         <p class="ledger-items">AI agent workspace design; multi-agent team orchestration with gated review and human sign-off; agentic software development with Muse, Copilot, and Claude; retrieval-augmented generation (RAG) and MCP tool integration, including CAD and automated test harnesses; AI output evaluation and validation; natural language workflow automation; stakeholder and user feedback turned into design changes in real time</p>
@@ -82,7 +79,7 @@
       <div class="ledger-row">
         <div class="ledger-rail">
           <span class="ledger-num">03</span>
-          <p class="label card-label">Software Development</p>
+          <p class="ledger-cat">Software Development</p>
           <span class="ledger-count">10 entries</span>
         </div>
         <p class="ledger-items">Python, C#/.NET, C++, JavaScript, Node.js, and Rust; full-stack web development: frontend and backend architecture design, SvelteKit, FastAPI, WebSockets, and WebSerial; HTML/CSS and responsive web development; WordPress (degree coursework); SQL and database design; MQTT broker development; embedded programming and firmware development, microcontrollers, and sensor integration; embedded networking research (BLE, Thread, Bluetooth channel sounding, UWB radar); Git/GitHub, Docker and Docker Compose, and Linux; parametric CAD modeling</p>
@@ -90,7 +87,7 @@
       <div class="ledger-row">
         <div class="ledger-rail">
           <span class="ledger-num">04</span>
-          <p class="label card-label">Validation and Regulated Systems</p>
+          <p class="ledger-cat">Validation and Regulated Systems</p>
           <span class="ledger-count">6 entries</span>
         </div>
         <p class="ledger-items">Requirements traceability; systems analysis and technical documentation; medical device verification and validation; failure investigation and regression testing; automated test equipment and calibration methods; test data analysis and validation documentation</p>
@@ -133,19 +130,19 @@
         <p class="proj-title"><strong>UWB Radar Research</strong> | Ultra-wideband sensing on NXP hardware</p>
         <p class="proj-status">Status: In research</p>
         <p>Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the raw channel data up. The targets are presence detection, fall detection, and contactless vitals.</p>
-        <p><a class="pill pill-primary" href="https://adamlaloge.com/radar.html">Project page &#8599;</a></p>
+        <p><a class="pill pill-primary" href="https://adamlaloge.com/radar.html">Open</a></p>
       </div>
       <div class="proj-card">
         <p class="proj-title"><strong>Progressive Disclosure UI System</strong> | Medical device information interface</p>
         <p class="proj-status">Status: Complete</p>
         <p>A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down. Designed and built end to end, from research through code, and demonstrated live to executive leadership.</p>
-        <p><a class="pill pill-primary" href="https://adamlaloge.com/caregiver-demo.html">Project page &#8599;</a></p>
+        <p><a class="pill pill-primary" href="https://adamlaloge.com/caregiver-demo.html">Open</a></p>
       </div>
       <div class="proj-card">
         <p class="proj-title"><strong>Atlas</strong> | The site as a living map</p>
         <p class="proj-status">Status: Complete</p>
         <p>My site drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
-        <p><a class="pill pill-primary" href="https://adamlaloge.com/latent-sitemap.html">Project page &#8599;</a></p>
+        <p><a class="pill pill-primary" href="https://adamlaloge.com/latent-sitemap.html">Open</a></p>
       </div>
     </div>
     <h3>Education</h3>
@@ -188,12 +185,12 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 1.25);
   var W = 0, H = 0, specks = [], raf = 0, running = true;
   function seed() {
-    var n = Math.round(Math.min(64, Math.max(28, W * H / 34000)));
+    var n = Math.round(Math.min(90, Math.max(36, W * H / 26000)));
     specks = [];
     for (var i = 0; i < n; i++) {
       specks.push({
         x: Math.random() * W, y: Math.random() * H,
-        r: Math.random() * 1.1 + 0.4, s: Math.random() * 0.14 + 0.05,
+        r: Math.random() * 1.4 + 0.4, s: Math.random() * 0.14 + 0.05,
         p: Math.random() * Math.PI * 2
       });
     }
@@ -207,17 +204,15 @@
   }
   function frame(t) {
     ctx.clearRect(0, 0, W, H);
-    /* The beam: one diagonal band of pale blue-white light, breathing
+    /* The beam: one diagonal band of the accent, breathing
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
-    var grad = ctx.createLinearGradient(bx - W * 0.44, 0, bx + W * 0.44, H * 0.9);
-    var a = 0.034 + breath * 0.034;
-    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
-    grad.addColorStop(0.3, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
-    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
-    grad.addColorStop(0.7, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
-    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
+    var a = 0.045 + breath * 0.05;
+    grad.addColorStop(0, 'rgba(133, 147, 199, 0)');
+    grad.addColorStop(0.5, 'rgba(133, 147, 199, ' + a.toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(133, 147, 199, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     /* Specks: dust drifting down through the beam, twinkling. */
@@ -229,7 +224,7 @@
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.34).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(210, 216, 230, ' + (tw * 0.5).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -343,14 +338,14 @@
   /* Risers: cards, panels, and post cards rise in staggered as they
      enter, mirroring the section reveal. The stagger delay is cleared
      once the rise lands so hover transitions stay instant. */
-  var risers = document.querySelectorAll('.card, .panel, .post-card');
+  var risers = document.querySelectorAll('.card, .panel, .post-row');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
         var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
-          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-card'));
+          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-row'));
         });
         el.style.transitionDelay = Math.min(Math.max(sibs.indexOf(el), 0), 6) * 70 + 'ms';
         el.classList.add('in');
@@ -392,36 +387,6 @@
   } else {
     counters.forEach(runCount);
   }
-})();
-</script>
-<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
 })();
 </script>
 

@@ -17,8 +17,7 @@
 <meta name="twitter:description" content="Blog by Adam Laloge: notes and essays on building software, testing, and design.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=119">
+<link rel="stylesheet" href="styles.css?v=120">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -26,7 +25,6 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html">Resume</a>
@@ -47,52 +45,51 @@
 </header>
 
 <main class="wrap">
-  <section class="blog-head">
+  <section class="blog-head read">
     <h1>Blog</h1>
-    <p class="intro">Notes and essays, newest first.</p>
   </section>
-  <section class="post-list">
-    <article class="post-card">
+  <section class="post-list read">
+    <article class="post-row">
       <h2><a href="blog-learning-at-runtime.html">Learning at Runtime</a></h2>
       <p class="post-meta">November 15, 2026 &middot; 5 min read</p>
       <p>I learned radar signal processing by building a radar device and asking questions at the moment each problem appeared. It is the opposite of studying first, and it is much faster.</p>
     </article>
-    <article class="post-card">
+    <article class="post-row">
       <h2><a href="blog-memory-with-the-door-open.html">Memory with the Door Open</a></h2>
       <p class="post-meta">November 14, 2026 &middot; 3 min read</p>
       <p>Tonight I published my agent&#x27;s working memory on this site. It is organized the way a compiler would organize it, and it had to pass a gate to get there.</p>
     </article>
-    <article class="post-card">
+    <article class="post-row">
       <h2><a href="blog-no-point-safekeeping-code.html">There&#x27;s No Point Safekeeping Code</a></h2>
       <p class="post-meta">November 3, 2026 &middot; 5 min read</p>
       <p>Safekeeping code made sense when rebuilding it cost a million dollars. Compaq paid that in 1982. Cloudflare paid $1,100 for the same kind of job in 2026. What the lock protects now is not what it used to.</p>
     </article>
-    <article class="post-card">
+    <article class="post-row">
       <h2><a href="blog-the-title-is-splitting.html">The Title Is Splitting</a></h2>
       <p class="post-meta">November 3, 2026 &middot; 5 min read</p>
       <p>Design engineer and UX designer sound like the same job with different business cards. They are not. Implementation got cheap, the handoff collapsed, and the role split in two. I know which half I am.</p>
     </article>
-    <article class="post-card">
+    <article class="post-row">
       <h2><a href="blog-the-prototype-is-the-new-sticky-note.html">The Prototype Is the New Sticky Note</a></h2>
       <p class="post-meta">October 29, 2026 &middot; 5 min read</p>
       <p>I&#x27;m learning the design sprint from Google&#x27;s UX design course, a five-day method built for a world where prototypes were expensive. The tools I&#x27;ve adopted deleted that scarcity, and the sprint&#x27;s bottleneck moved: from building the thing to knowing whether it&#x27;s true.</p>
     </article>
-    <article class="post-card">
+    <article class="post-row">
       <h2><a href="blog-anything-is-possible.html">Anything Is Possible</a></h2>
       <p class="post-meta">October 28, 2026 &middot; 11 min read</p>
       <p>This site did not exist four days ago. It was built in the open, with AI, at a pace that would have been absurd a few years ago, and that pace changes what learning means, what one person can achieve, and what I believe is possible.</p>
     </article>
-    <article class="post-card">
+    <article class="post-row">
       <h2><a href="blog-the-liquid-seam.html">The Liquid Seam</a></h2>
       <p class="post-meta">October 28, 2026 &middot; 27 min read</p>
       <p>The Dreamscape&#x27;s worlds melt into each other along living seams. This is the full technical story: the concept, the dead ends, two silent shader deaths, and the bisection that hunted a one-pixel line.</p>
     </article>
-    <article class="post-card">
+    <article class="post-row">
       <h2><a href="blog-the-living-map.html">The Living Map</a></h2>
       <p class="post-meta">October 28, 2026 &middot; 20 min read</p>
       <p>The Atlas is this site&#x27;s sitemap drawn as a latent space, alive, breathing, and spaced by an algorithm. The full technical story: the questions that started it, thirty iterations in three days, the fog wars, and the solver that places the pieces.</p>
     </article>
-    <article class="post-card">
+    <article class="post-row">
       <h2><a href="blog-this-site-is-generated.html">This site is generated</a></h2>
       <p class="post-meta">October 28, 2026 &middot; 2 min read</p>
       <p>Every page on this site comes out of a single Python program. As of today the blog does too. This post is the proof and the explanation.</p>
@@ -135,15 +132,15 @@
   }
   function frame(t) {
     ctx.clearRect(0, 0, W, H);
-    /* The beam: one diagonal band of pale blue-white light, breathing
+    /* The beam: one diagonal band of the accent, breathing
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
     var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
     var a = 0.045 + breath * 0.05;
-    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
-    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
-    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    grad.addColorStop(0, 'rgba(133, 147, 199, 0)');
+    grad.addColorStop(0.5, 'rgba(133, 147, 199, ' + a.toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(133, 147, 199, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     /* Specks: dust drifting down through the beam, twinkling. */
@@ -155,7 +152,7 @@
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.5).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(210, 216, 230, ' + (tw * 0.5).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -269,14 +266,14 @@
   /* Risers: cards, panels, and post cards rise in staggered as they
      enter, mirroring the section reveal. The stagger delay is cleared
      once the rise lands so hover transitions stay instant. */
-  var risers = document.querySelectorAll('.card, .panel, .post-card');
+  var risers = document.querySelectorAll('.card, .panel, .post-row');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
         var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
-          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-card'));
+          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-row'));
         });
         el.style.transitionDelay = Math.min(Math.max(sibs.indexOf(el), 0), 6) * 70 + 'ms';
         el.classList.add('in');
@@ -318,36 +315,6 @@
   } else {
     counters.forEach(runCount);
   }
-})();
-</script>
-<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
 })();
 </script>
 
