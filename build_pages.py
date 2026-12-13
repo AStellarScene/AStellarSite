@@ -54,7 +54,6 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
 {schema}<link rel="stylesheet" href="styles.css?v={css_v}">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
@@ -85,7 +84,6 @@ def header(active):
     return """<header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       %s
@@ -380,7 +378,7 @@ AMBIENT_TUNED = (AMBIENT_JS
         "    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');")
     .replace("(tw * 0.5)", "(tw * 0.34)"))
 
-def page(fname, title, desc, active, body, extra_js="", schema="", og_image="https://adamlaloge.com/art/hero-card.jpg", css_v="119", ambient_tuned=False):
+def page(fname, title, desc, active, body, extra_js="", schema="", og_image="https://adamlaloge.com/art/hero-card.jpg", css_v="130", ambient_tuned=False):
     url = "https://adamlaloge.com/" + ("" if fname == "index.html" else fname)
     # Atlas and Dreamscape run their own full-page canvases; every
     # other page gets the ambient beam-and-specks layer behind its
@@ -883,7 +881,7 @@ home_body = """  <section class="hero">
   </section>"""
 page("index.html", "Adam Joseph Laloge", DESC, "index.html",
      home_body, LIQUID_JS, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg",
-     css_v="121", ambient_tuned=True)
+     css_v="130", ambient_tuned=True)
 
 # ---------- Work index ----------
 work_body = """  <section id="work">
@@ -912,7 +910,7 @@ work_body = """  <section id="work">
     </div>
   </section>"""
 page("work.html", "Projects — Adam Joseph Laloge", WORK_DESC, "work.html", work_body,
-     css_v="121", ambient_tuned=True)
+     css_v="130", ambient_tuned=True)
 
 # ---------- Project pages ----------
 def project(fname, name, status, paras, bullets=None):
@@ -1664,7 +1662,7 @@ latent_js = "<script>\n" + r'''(function () {
     // quilt (single-column portrait), so size for quilt width x DPR
     // with headroom; the attempt loop still shrinks if the packed
     // atlas would exceed texture limits.
-    var dprNeed = Math.min(window.devicePixelRatio || 1, 2);
+    var dprNeed = Math.min(window.devicePixelRatio || 1, 1.5);
     var need = Math.ceil((quilt.clientWidth || 1200) * dprNeed * 1.1);
     var cellMax = Math.max(1024, Math.min(2048, need));
     var PAD = 16;
@@ -1921,7 +1919,7 @@ latent_js = "<script>\n" + r'''(function () {
 
   // ---- Loop machinery: ported from v4, now singular ------------------
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var dprSteps = [2, 1.75, 1.5], stepIdx = 0;
+  var dprSteps = [1.5, 1.25, 1], stepIdx = 0;
   var inView = true, running = false, raf = 0, lastTs = 0, tSec = 0;
   var lastTickAt = 0, lastRafAt = 0, intervalDriver = null;
   var ftSum = 0, ftCount = 0;
@@ -2659,7 +2657,7 @@ page("photography.html", "Photography — Adam Joseph Laloge",
 page("resume.html", "Resume — Adam Joseph Laloge",
      "Resume of Adam Laloge, design engineer building human-centered AI systems.", "resume.html",
      "  " + resume_body().replace("\n", "\n  ").rstrip(),
-     css_v="122", ambient_tuned=True)
+     css_v="130", ambient_tuned=True)
 
 # ---------- Latent Sitemap ----------
 # The art visualizer, promoted to a real page: a map of the whole site
@@ -4292,6 +4290,6 @@ if CORE_LIVE: page("core.html", "Core \u2014 Adam Joseph Laloge",
 
 page("latent-sitemap.html", "Atlas — Adam Joseph Laloge",
      "A sitemap drawn as a latent space: every photo, book, artwork, and project on Adam Laloge's site as a point in one flowing map.",
-     "latent-sitemap.html", sitemap_body, LATENT_MAP_JS, css_v="121")
+     "latent-sitemap.html", sitemap_body, LATENT_MAP_JS, css_v="130")
 
 print("done")

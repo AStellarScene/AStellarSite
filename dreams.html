@@ -17,15 +17,13 @@
 <meta name="twitter:description" content="AI artwork directed by Adam Laloge. Worlds are quilted into a single grid, with liquid seams between every pair. Open one and it fills the screen while the page takes on its colors.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=119">
+<link rel="stylesheet" href="styles.css?v=130">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html">Resume</a>
@@ -550,7 +548,7 @@ function initDreamQuilt(quilt, canvas) {
     // quilt (single-column portrait), so size for quilt width x DPR
     // with headroom; the attempt loop still shrinks if the packed
     // atlas would exceed texture limits.
-    var dprNeed = Math.min(window.devicePixelRatio || 1, 2);
+    var dprNeed = Math.min(window.devicePixelRatio || 1, 1.5);
     var need = Math.ceil((quilt.clientWidth || 1200) * dprNeed * 1.1);
     var cellMax = Math.max(1024, Math.min(2048, need));
     var PAD = 16;
@@ -807,7 +805,7 @@ function initDreamQuilt(quilt, canvas) {
 
   // ---- Loop machinery: ported from v4, now singular ------------------
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var dprSteps = [2, 1.75, 1.5], stepIdx = 0;
+  var dprSteps = [1.5, 1.25, 1], stepIdx = 0;
   var inView = true, running = false, raf = 0, lastTs = 0, tSec = 0;
   var lastTickAt = 0, lastRafAt = 0, intervalDriver = null;
   var ftSum = 0, ftCount = 0;
