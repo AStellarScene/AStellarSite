@@ -61,7 +61,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
-{schema}<link rel="stylesheet" href="styles.css?v=122">
+{schema}<link rel="stylesheet" href="styles.css?v=123">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -525,7 +525,7 @@ home_body = """  <section class="hero">
       <div class="hero-links">
         <a class="pill pill-primary" href="resume.html">Resume</a>
         <a class="pill" href="work.html">Projects</a>
-        <a class="pill" href="latent-sitemap.html">Atlas</a>
+        <a class="pill pill-ghost" href="latent-sitemap.html">Atlas</a>
       </div>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span></div>
@@ -2527,7 +2527,7 @@ def blog_post_body(p, newer, older):
     if newer:
         nav.append('      <a class="pill" href="%s">Newer</a>' % newer["fname"])
     if older:
-        nav.append('      <a class="pill post-older" href="%s">Older</a>' % older["fname"])
+        nav.append('      <a class="pill pill-ghost post-older" href="%s">Older</a>' % older["fname"])
     nav.append("    </nav>")
     return """  <article class="post read">
     <div class="read-progress" aria-hidden="true"><span id="read-bar"></span></div>
