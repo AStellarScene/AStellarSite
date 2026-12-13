@@ -17,11 +17,12 @@
 <meta name="twitter:description" content="Every page on this site comes out of a single Python program. As of today the blog does too. This post is the proof and the explanation.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="stylesheet" href="styles.css?v=120">
+<link rel="stylesheet" href="styles.css?v=121">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
 <canvas id="ambient" aria-hidden="true"></canvas>
+<div id="nav-scrim" class="nav-scrim" hidden></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
@@ -161,10 +162,15 @@
     dropItem.classList.remove('open');
     dropBtn.setAttribute('aria-expanded', 'false');
   }
-  btn.addEventListener('click', function () {
-    var open = nav.classList.toggle('open');
+  var scrim = document.getElementById('nav-scrim');
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (scrim) scrim.hidden = !open;
     if (!open) closeDrop();
+  }
+  btn.addEventListener('click', function () {
+    setMenu(!nav.classList.contains('open'));
   });
   if (dropBtn) {
     dropBtn.addEventListener('click', function (e) {
