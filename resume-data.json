@@ -5,7 +5,7 @@
  "email": "hello@adamlaloge.com",
  "web": "adamlaloge.com",
  "github": "github.com/AStellarScene",
- "summary": "Design engineer building human-centered AI systems in regulated medical-device environments. Researches users, designs the interface, and writes the code behind it: HMI interfaces, backend services, AI agent workspaces, and embedded test hardware. Moderates usability sessions, translates findings into traceable system specifications, and validates the full stack against them.",
+ "summary": "Design engineer building human-centered AI systems in regulated medical-device environments. Researches users, designs the interface, and writes the code behind it: HMI interfaces, backend services, agent workspaces, and embedded test hardware. Originates product concepts and designs agent systems and test automation kept suitable for validation. Moderates usability sessions, translates findings into traceable system specifications, and validates the full stack against them. The research is why the builds land: systems shaped by observed users and verified against them, never built on assumption. Pushes new technology into real use fast, with the verification discipline to make that speed hold up under review.",
  "skills": [
   {
    "category": "UX Research and HMI Design",
@@ -30,15 +30,11 @@
    "items": [
     "AI software factory design and operation",
     "agentic software development with Muse, GitHub Copilot, Grok Bot, Grok Build, OpenAI, and Claude, including agent sessions",
-    "directing AI agent teams through staged briefs with written acceptance checks, gated review, and independent checker verification under human sign-off",
-    "AI agent workspace design",
-    "open weight models and local AI development: local agent installation and configuration (including OpenClaw), local LLM harness, local AI voice recognition, and local response architectures",
-    "model selection and evaluation",
-    "AI output evaluation and validation",
-    "integrating AI systems into existing engineering tools and workflows",
-    "retrieval-augmented generation (RAG) and MCP tool integration, including CAD and automated test harnesses",
-    "natural language workflow automation",
-    "stakeholder and user feedback turned into design changes in real time"
+    "directing agent teams through staged briefs, acceptance checks, and gated checker review with human sign-off",
+    "open weight models and local AI development: local agent installation (OpenClaw), local LLM harness, local AI voice recognition, and local response architectures",
+    "model selection, evaluation, and output validation",
+    "integrating AI systems into engineering tools and workflows",
+    "RAG and MCP tool integration for CAD and test harnesses"
    ]
   },
   {
@@ -60,7 +56,8 @@
   {
    "category": "Validation and Regulated Systems",
    "items": [
-    "Requirements traceability",
+    "Automation systems designed and kept suitable for validation in regulated environments: traceable, repeatable, and audit-ready, with human sign-off built in",
+    "requirements traceability",
     "systems analysis and technical documentation",
     "medical device verification and validation, including test verification and acceptance checking",
     "failure investigation and regression testing",
@@ -85,13 +82,13 @@
      "web_only": false
     },
     {
-     "lead": "Product concept and high-fidelity prototype",
-     "text": "Originated a product concept that consolidates medical device information into one caregiver interface: brand-new intellectual property, designed from the ground up. Designed and built a high-fidelity functional prototype that is now in usability testing with caregivers.",
+     "lead": "Product concepts and high-fidelity prototype",
+     "text": "Originated two major product concepts, both brand-new intellectual property designed from the ground up. One consolidates medical device information into a single caregiver interface, with a high-fidelity functional prototype now in usability testing with caregivers.",
      "web_only": false
     },
     {
      "lead": "Systems development",
-     "text": "Deliver end-to-end software development from user interface design through backend implementation. Build specialized AI agent workspaces that support automated testing and software development, including natural language protocol ingestion and automated traceability reporting. Turn usability and stakeholder feedback into shipped changes in real time, without a design-to-engineering handoff.",
+     "text": "Deliver end-to-end software development from user interface design through backend implementation. Build specialized AI agent workspaces that support automated testing and software development, and integrate them into the lab's existing tools and workflows, including natural language protocol ingestion and automated traceability reporting. Turn usability and stakeholder feedback into shipped changes in real time, without a design-to-engineering handoff.",
      "web_only": false
     },
     {
@@ -111,7 +108,7 @@
     },
     {
      "lead": "Innovation and communication",
-     "text": "Present lab results and AI work at project reviews and internal showcases. Contribute to invention disclosures.",
+     "text": "Presented to leadership multiple times on innovation work, including lab results and AI systems at project reviews and internal showcases. Contribute to invention disclosures.",
      "web_only": false
     },
     {
@@ -155,7 +152,7 @@
    "title": "**UWB Radar Research** | Ultra-wideband sensing on NXP hardware | In research",
    "lines": [
     {
-     "text": "Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the channel data up. The targets are presence detection, fall detection, and contactless vitals.",
+     "text": "Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the channel data up. The work is detailed scientific research, pushing the limits of algorithm design with novel concepts. The targets are presence detection, fall detection, and contactless vitals.",
      "web_only": false
     },
     {
@@ -178,27 +175,49 @@
    ]
   },
   {
-   "title": "**Atlas** | The site as a living map | Complete",
+   "title": "**Atlas** | My site as a living map | Complete",
    "lines": [
     {
-     "text": "My site drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.",
+     "text": "My site itself, drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.",
      "web_only": false
-    },
-    {
-     "text": "Project page: adamlaloge.com/latent-sitemap.html",
-     "web_only": true
     }
    ]
   },
   {
    "title": "**AI Software Factory** | Two-plant agentic development system | December 2026 – Present",
-   "lines": []
+   "lines": [
+    {
+     "text": "**System design and operation:** Design and operate a two-plant software factory for agentic development: internal projects run on a personal AI agent harness, external projects chiefly on GitHub Copilot. The agent harnesses in use are advanced-stage project automation systems. Direct agent teams through staged briefs with written acceptance checks and independent checker verification, and hold the spec approval, quality, budget, and publish gates. Deploy and maintain the software the factory produces, including the adamlaloge.com site.",
+     "web_only": false
+    },
+    {
+     "text": "**Agent sessions:** Run and steer GitHub Copilot agent sessions, including remote sessions hosted on a personal Mac, alongside Copilot CLI sessions. Recent builds run this way include the adamlaloge.com portfolio site and a Godot game project, each under staged, gated briefs with separate checker passes.",
+     "web_only": false
+    },
+    {
+     "text": "**Agentic development research:** Researched current multi-agent development methods, including orchestration patterns, verification and checker gates, and model selection and evaluation; codified the findings into the factory's canonical design spec.",
+     "web_only": false
+    },
+    {
+     "text": "**Rapid deployment and test suite design:** Deploy in small staged increments behind acceptance gates. Test suites are designed up front from traceable requirements, with regression coverage and independent verification, so releases stay fast, evidenced, and reversible.",
+     "web_only": false
+    }
+   ]
   },
   {
    "title": "**Longwire** | Secure remote desktop, iPhone to Mac | Built",
    "lines": [
     {
      "text": "Built to a tight requirement set: super secure, lean, lightweight, and easy to use, with nothing extra. A Rust agent on the Mac streams the desktop to an iPhone web app over modern encryption, with no port forwarding. H.265 video with H.264 fallback keeps latency at game-streaming levels. The control surface is first-class: easy mouse cursor control and zooming, designed for touch from the start. It is being developed into the remote harness for my local agents and the gating engine for their approvals, so agent work can be steered and signed off from anywhere.",
+     "web_only": false
+    }
+   ]
+  },
+  {
+   "title": "**Caisson** | Local AI agent gateway | Built",
+   "lines": [
+    {
+     "text": "The sealed crossing between my local agents and the cloud, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. All agent traffic crosses one local gateway, where policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all. Every crossing is logged with its cost, latency, and policy decision. If the cloud side is unreachable, local work continues on local models alone.",
      "web_only": false
     }
    ]
