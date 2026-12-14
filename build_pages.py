@@ -31,6 +31,16 @@ def section(html, sid):
 # Verbatim blocks live on their own pages since the multi-page split.
 gallery_js = script_with(read_page("photography.html"), "var PHOTOS")
 photo_section = section(read_page("photography.html"), "photography")
+# The photography page() call re-indents this section by 2 spaces per
+# line; without normalization every build added another 2, so the file
+# grew whitespace on each rebuild and was never byte-stable. Strip the
+# accumulated common indent at extraction so builds are idempotent.
+_lines = photo_section.split("\n")
+_ind = [len(l) - len(l.lstrip()) for l in _lines[1:] if l.strip()]
+if _ind:
+    _cut = min(_ind)
+    photo_section = "\n".join([_lines[0]] + [(l[_cut:] if l.strip() else "")
+                                            for l in _lines[1:]])
 # The photography section is stored verbatim in its own generated page
 # (see above), so its page title is promoted here at extraction time:
 # the section's h2 becomes the page's h1 (redesign Stage 1, 2026-12-13).
@@ -60,7 +70,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
-{schema}<link rel="stylesheet" href="styles.css?v=127">
+{schema}<link rel="stylesheet" href="styles.css?v=128">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>

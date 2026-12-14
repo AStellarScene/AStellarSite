@@ -17,8 +17,7 @@
 <meta name="twitter:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP RW612 and SR250: presence detection, fall detection, and contactless vitals built from raw channel data.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=121">
+<link rel="stylesheet" href="styles.css?v=128">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -26,7 +25,6 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html">Resume</a>
@@ -49,8 +47,7 @@
 <main class="wrap">
   <section>
     <div class="panel">
-    <p class="label">Projects</p>
-    <h2>UWB Radar Research</h2>
+    <h1>UWB Radar Research</h1>
     <p class="status">Now: In research</p>
     <p>Ultra-wideband radar sensing built on NXP hardware: an FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and a stream of raw channel impulse response data. There is no library above that layer: everything from the raw channel data to a detection is mine to design and build.</p>
     <p>The design problem: the sensor returns a one-dimensional range profile, energy against distance, with no angle and roughly thirty centimetres of range resolution. The algorithm work the problem requires is separating a person from the room's clutter in that profile, confirming events over time instead of trusting any single frame, and reading contactless vitals out of the same stream. The targets are presence detection, fall detection, and vitals.</p>
@@ -165,7 +162,13 @@
       if (dropItem && !dropItem.contains(e.target)) closeDrop();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeDrop();
+      if (e.key !== 'Escape') return;
+      closeDrop();
+      if (nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
     });
   }
 })();
@@ -287,36 +290,6 @@
   } else {
     counters.forEach(runCount);
   }
-})();
-</script>
-<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
 })();
 </script>
 

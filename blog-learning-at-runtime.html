@@ -17,8 +17,7 @@
 <meta name="twitter:description" content="I learned radar signal processing by building a radar device and asking questions at the moment each problem appeared. It is the opposite of studying first, and it is much faster.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=119">
+<link rel="stylesheet" href="styles.css?v=128">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -26,7 +25,6 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       <a href="resume.html">Resume</a>
@@ -47,9 +45,12 @@
 </header>
 
 <main class="wrap">
+  <div class="post-progress" aria-hidden="true"><span class="post-progress-fill"></span></div>
   <article class="post">
-    <p class="post-meta">November 15, 2026 &middot; 5 min read</p>
-    <h1>Learning at Runtime</h1>
+    <header class="post-head">
+      <h1>Learning at Runtime</h1>
+      <p class="post-meta">November 15, 2026 &middot; 5 min read</p>
+    </header>
     <div class="post-body">
 <p class="lede">I started building a radar device knowing almost nothing about radar. The job I gave it was simple to say: tell me whether someone is in the room, where they are, and whether they are breathing. No camera, no wearable, just radio energy and whatever I could pull back out of it. I assumed I would have to study the field first and build second. That is not what happened.</p>
 <h2>Blocked, in order</h2>
@@ -75,6 +76,13 @@
 <p>Their method can tell you precisely what you don't know before you start. Mine tells me as I go. I have made my peace with that trade, because everything mine knows has already been used for something real.</p>
 <p>I wonder what to point it at next.</p>
     </div>
+    <nav class="post-nav" aria-label="More posts">
+      <a class="post-nav-card post-nav-older" href="blog-memory-with-the-door-open.html">
+        <span class="post-nav-k">&larr; Older post</span>
+        <span class="post-nav-t">Memory with the Door Open</span>
+      </a>
+      <span class="post-nav-empty"></span>
+    </nav>
     <p class="post-foot"><a href="blog.html">&larr; All posts</a></p>
   </article>
 </main>
@@ -87,6 +95,26 @@
 </footer>
 <script>
 (function () {
+  var fill = document.querySelector('.post-progress-fill');
+  if (!fill) return;
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var f = max > 0 ? window.scrollY / max : 0;
+    if (f < 0) f = 0;
+    if (f > 1) f = 1;
+    fill.style.transform = 'scaleX(' + f + ')';
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+<script>
+(function () {
   var canvas = document.getElementById('ambient');
   if (!canvas) return;
   var ctx = canvas.getContext('2d');
@@ -95,12 +123,12 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 1.25);
   var W = 0, H = 0, specks = [], raf = 0, running = true;
   function seed() {
-    var n = Math.round(Math.min(90, Math.max(36, W * H / 26000)));
+    var n = Math.round(Math.min(64, Math.max(28, W * H / 34000)));
     specks = [];
     for (var i = 0; i < n; i++) {
       specks.push({
         x: Math.random() * W, y: Math.random() * H,
-        r: Math.random() * 1.4 + 0.4, s: Math.random() * 0.14 + 0.05,
+        r: Math.random() * 1.1 + 0.4, s: Math.random() * 0.14 + 0.05,
         p: Math.random() * Math.PI * 2
       });
     }
@@ -118,10 +146,12 @@
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
-    var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
-    var a = 0.045 + breath * 0.05;
+    var grad = ctx.createLinearGradient(bx - W * 0.44, 0, bx + W * 0.44, H * 0.9);
+    var a = 0.034 + breath * 0.034;
     grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
+    grad.addColorStop(0.3, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
     grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
+    grad.addColorStop(0.7, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
     grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
@@ -134,7 +164,7 @@
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.5).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.34).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -175,7 +205,13 @@
       if (dropItem && !dropItem.contains(e.target)) closeDrop();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeDrop();
+      if (e.key !== 'Escape') return;
+      closeDrop();
+      if (nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
     });
   }
 })();
@@ -297,36 +333,6 @@
   } else {
     counters.forEach(runCount);
   }
-})();
-</script>
-<script>
-/* Light/dark toggle: flips data-theme on <html>, persists the choice.
-   Dark is the default; the head script applies a stored light choice
-   before first paint. */
-(function () {
-  var btn = document.querySelector('.theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function sync() {
-    var light = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-  }
-  btn.addEventListener('click', function () {
-    var light = root.getAttribute('data-theme') === 'light';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (light) {
-      root.removeAttribute('data-theme');
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      if (m) m.setAttribute('content', '#0A0A0A');
-    } else {
-      root.setAttribute('data-theme', 'light');
-      try { localStorage.setItem('theme', 'light'); } catch (e) {}
-      if (m) m.setAttribute('content', '#F2F1EC');
-    }
-    sync();
-  });
-  sync();
 })();
 </script>
 
