@@ -5,12 +5,12 @@
  "email": "hello@adamlaloge.com",
  "web": "adamlaloge.com",
  "github": "github.com/AStellarScene",
- "summary": "Design engineer and UI/UX software engineer building human-centered AI systems in regulated medical-device environments. Researches users, designs the interface, and writes the code behind it: HMI interfaces, backend services, AI agent workspaces, and embedded test hardware. Moderates usability sessions, translates findings into traceable system specifications, and validates the full stack against them.",
+ "summary": "Design engineer building human-centered AI systems in regulated medical-device environments. Researches users, designs the interface, and writes the code behind it: HMI interfaces, backend services, AI agent workspaces, and embedded test hardware. Moderates usability sessions, translates findings into traceable system specifications, and validates the full stack against them.",
  "skills": [
   {
    "category": "UX Research and HMI Design",
    "items": [
-    "Research planning and user data collection strategies, including micro surveys",
+    "Research planning and user data collection",
     "moderated usability testing with end users",
     "user research, requirements, personas, and journey maps",
     "workflow design for adoption",
@@ -28,11 +28,15 @@
   {
    "category": "AI Systems Design",
    "items": [
+    "AI software factory design and operation",
+    "agentic software development with Muse, GitHub Copilot, Grok Bot, Grok Build, OpenAI, and Claude, including agent sessions",
+    "directing AI agent teams through staged briefs with written acceptance checks, gated review, and independent checker verification under human sign-off",
     "AI agent workspace design",
-    "multi-agent team orchestration with gated review and human sign-off",
-    "agentic software development with Muse, Copilot, and Claude",
-    "retrieval-augmented generation (RAG) and MCP tool integration, including CAD and automated test harnesses",
+    "open weight models and local AI development: local agent installation and configuration (including OpenClaw), local LLM harness, local AI voice recognition, and local response architectures",
+    "model selection and evaluation",
     "AI output evaluation and validation",
+    "integrating AI systems into existing engineering tools and workflows",
+    "retrieval-augmented generation (RAG) and MCP tool integration, including CAD and automated test harnesses",
     "natural language workflow automation",
     "stakeholder and user feedback turned into design changes in real time"
    ]
@@ -40,15 +44,16 @@
   {
    "category": "Software Development",
    "items": [
-    "Python, C#/.NET, C++, JavaScript, Node.js, and Rust",
-    "full-stack web development: frontend and backend architecture design, SvelteKit, FastAPI, WebSockets, and WebSerial",
-    "HTML/CSS and responsive web development",
-    "WordPress (degree coursework)",
-    "SQL and database design",
-    "MQTT broker development",
+    "Python, C#/.NET, C++, JavaScript, and Rust",
+    "test automation and test software development",
+    "lab and instrument automation",
+    "full-stack web development and frontend/backend architecture",
+    "rapid prototyping and quick build-test iteration loops",
     "embedded programming and firmware development, microcontrollers, and sensor integration",
-    "embedded networking research (BLE, Thread, Bluetooth channel sounding, UWB radar)",
-    "Git/GitHub, Docker and Docker Compose, and Linux",
+    "embedded networking research (BLE, Thread, UWB radar)",
+    "SQL and database design",
+    "Git/GitHub, Docker, and Linux",
+    "WordPress (degree coursework)",
     "parametric CAD modeling"
    ]
   },
@@ -57,7 +62,7 @@
    "items": [
     "Requirements traceability",
     "systems analysis and technical documentation",
-    "medical device verification and validation",
+    "medical device verification and validation, including test verification and acceptance checking",
     "failure investigation and regression testing",
     "automated test equipment and calibration methods",
     "test data analysis and validation documentation"
@@ -71,42 +76,47 @@
    "bullets": [
     {
      "lead": "Usability research",
-     "text": "Moderate usability test sessions with end users of lab test software. Gather requirements and needs directly from users. Translate findings into formal traceable system specifications for internal tools developed full stack.",
+     "text": "Moderate usability test sessions with end users of lab test software. Gather requirements directly from users. Translate findings into formal traceable system specifications for internal tools developed full stack.",
      "web_only": false
     },
     {
      "lead": "Interface design",
-     "text": "Design user interfaces and human machine interfaces (HMI) for automated test equipment and test software used daily by lab technicians.",
+     "text": "Design user interfaces and human-machine interfaces (HMI) for automated test equipment and test software used daily by lab technicians.",
      "web_only": false
     },
     {
-     "lead": "Full-stack application development",
-     "text": "Designed and built a full-stack web application from scratch in two days: it consolidates medical device information into an easy-to-use caregiver interface. SvelteKit frontend, FastAPI backend, Docker Compose deployment, and WebSockets and WebSerial integration.",
+     "lead": "Product concept and high-fidelity prototype",
+     "text": "Originated a product concept that consolidates medical device information into one caregiver interface: brand-new intellectual property, designed from the ground up. Designed and built a high-fidelity functional prototype that is now in usability testing with caregivers.",
      "web_only": false
     },
     {
-     "lead": "AI systems development",
-     "text": "Deliver end to end software development from user interface design through backend implementation. Build specialized AI agent workspaces that support automated testing and software development. Includes natural language protocol ingestion and automated traceability reporting. Turn usability and stakeholder feedback into shipped changes in real time, without a design-to-engineering handoff.",
+     "lead": "Systems development",
+     "text": "Deliver end-to-end software development from user interface design through backend implementation. Build specialized AI agent workspaces that support automated testing and software development, including natural language protocol ingestion and automated traceability reporting. Turn usability and stakeholder feedback into shipped changes in real time, without a design-to-engineering handoff.",
      "web_only": false
     },
     {
      "lead": "Automated test equipment",
-     "text": "Design and build automated test equipment for medical device testing. Design, build, and validate test equipment with embedded controllers.",
+     "text": "Design, build, and validate automated test equipment for medical device testing, including test equipment with embedded controllers.",
+     "web_only": false
+    },
+    {
+     "lead": "Design and fabrication",
+     "text": "Mechanical design and parametric CAD modeling of custom fixtures, enclosures, and test hardware; 3D printing of prototypes and working parts; embedded electronics programming and assembly, from firmware to wiring, for test equipment and prototypes.",
      "web_only": false
     },
     {
      "lead": "Medical device verification",
-     "text": "Perform verification testing of medical devices to rigorous compliance standards, maintaining requirements traceability throughout.",
+     "text": "Perform verification testing of medical devices to compliance standards, maintaining requirements traceability throughout.",
      "web_only": false
     },
     {
      "lead": "Innovation and communication",
-     "text": "Present lab results and AI work at project reviews and internal showcases. Contribute to multiple invention disclosures.",
+     "text": "Present lab results and AI work at project reviews and internal showcases. Contribute to invention disclosures.",
      "web_only": false
     },
     {
      "lead": "PLM and issue management",
-     "text": "Manage document control and validation data in enterprise PLM systems. Document product issues and escalate them to Engineering.",
+     "text": "Manage document control and validation data in enterprise PLM systems. Document product issues and escalate to Engineering.",
      "web_only": true
     },
     {
@@ -145,7 +155,7 @@
    "title": "**UWB Radar Research** | Ultra-wideband sensing on NXP hardware | In research",
    "lines": [
     {
-     "text": "Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the raw channel data up. The targets are presence detection, fall detection, and contactless vitals.",
+     "text": "Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the channel data up. The targets are presence detection, fall detection, and contactless vitals.",
      "web_only": false
     },
     {
@@ -155,10 +165,10 @@
    ]
   },
   {
-   "title": "**Progressive Disclosure UI System** | Medical device information interface | Complete",
+   "title": "**Progressive Disclosure UI System** | Medical device information interface | Prototype, in usability testing",
    "lines": [
     {
-     "text": "A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down. Designed and built end to end, from research through code, and demonstrated live to executive leadership.",
+     "text": "A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down. Designed and built end-to-end, from research through code, and demonstrated live to executive leadership.",
      "web_only": false
     },
     {
@@ -179,6 +189,19 @@
      "web_only": true
     }
    ]
+  },
+  {
+   "title": "**AI Software Factory** | Two-plant agentic development system | December 2026 – Present",
+   "lines": []
+  },
+  {
+   "title": "**Longwire** | Secure remote desktop, iPhone to Mac | Built",
+   "lines": [
+    {
+     "text": "Built to a tight requirement set: super secure, lean, lightweight, and easy to use, with nothing extra. A Rust agent on the Mac streams the desktop to an iPhone web app over modern encryption, with no port forwarding. H.265 video with H.264 fallback keeps latency at game-streaming levels. The control surface is first-class: easy mouse cursor control and zooming, designed for touch from the start. It is being developed into the remote harness for my local agents and the gating engine for their approvals, so agent work can be steered and signed off from anywhere.",
+     "web_only": false
+    }
+   ]
   }
  ],
  "education": [
@@ -197,6 +220,15 @@
   }
  ],
  "certifications": [
+  {
+   "title": "**AWS Certified Cloud Practitioner** | Amazon Web Services | Certified 2023",
+   "lines": [
+    {
+     "text": "Foundational knowledge of AWS cloud services, architecture, and security.",
+     "web_only": false
+    }
+   ]
+  },
   {
    "title": "**CompTIA Project+** | CompTIA | Certified 2024",
    "lines": [
