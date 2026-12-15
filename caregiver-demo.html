@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=136">
+<link rel="stylesheet" href="styles.css?v=137">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -144,8 +144,14 @@
   var dropItem = dropBtn ? dropBtn.parentNode : null;
   function closeDrop() {
     if (!dropItem) return;
+    cancelClose();
     dropItem.classList.remove('open');
+    dropItem.removeAttribute('data-hover-open');
     dropBtn.setAttribute('aria-expanded', 'false');
+  }
+  var closeTimer = null;
+  function cancelClose() {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
   }
   btn.addEventListener('click', function () {
     var open = nav.classList.toggle('open');
@@ -155,9 +161,36 @@
   if (dropBtn) {
     dropBtn.addEventListener('click', function (e) {
       e.stopPropagation();
+      cancelClose();
       var open = dropItem.classList.toggle('open');
+      dropItem.removeAttribute('data-hover-open');
       dropBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    /* Hover intent (desktop pointer only): CSS :hover alone dropped
+       the menu mid-trip, because the pointer can leave the item's
+       hover path on the way to a link and the unroll animation clips
+       hit-testing while it plays. JS owns hover now: entering opens,
+       leaving starts a 400ms grace timer that re-entering cancels,
+       so the menu survives the trip to an item. A click pins it. */
+    if (window.matchMedia('(hover: hover) and (min-width: 761px)').matches) {
+      dropItem.addEventListener('mouseenter', function () {
+        cancelClose();
+        if (!dropItem.classList.contains('open')) {
+          dropItem.classList.add('open');
+          dropItem.setAttribute('data-hover-open', '1');
+          dropBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+      dropItem.addEventListener('mouseleave', function () {
+        if (!dropItem.hasAttribute('data-hover-open')) return;
+        cancelClose();
+        closeTimer = setTimeout(function () {
+          dropItem.classList.remove('open');
+          dropItem.removeAttribute('data-hover-open');
+          dropBtn.setAttribute('aria-expanded', 'false');
+        }, 400);
+      });
+    }
     document.addEventListener('click', function (e) {
       if (dropItem && !dropItem.contains(e.target)) closeDrop();
     });
