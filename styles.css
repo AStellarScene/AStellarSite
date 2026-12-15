@@ -270,6 +270,69 @@ main:has(> .world-ambient) { padding-top: 0; }
   white-space: nowrap;
 }
 .site-header nav .nav-dropdown a:hover { background: rgba(255, 255, 255, 0.05); }
+/* Personal menu on desktop: the pill itself grows. The menu links live
+   in a second row inside .header-inner (flex-wrap), so the open menu is
+   an animated extension of the bar's own surface rather than a detached
+   card: the pill's radius settles from 999px to 34px as the row expands.
+   The detached .nav-dropdown is mobile-only now (the hamburger sheet's
+   accordion); it is display:none at desktop widths. */
+@media (min-width: 761px) {
+  .site-header nav .nav-dropdown { display: none; }
+  .header-inner { flex-wrap: wrap; }
+  .nav-grow {
+    flex: 0 0 100%;
+    order: 5;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-grow-in {
+    overflow: hidden;
+    min-height: 0;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.28s ease 0.05s, transform 0.32s ease 0.05s;
+    box-shadow: inset 0 1px 0 var(--hairline);
+  }
+  .nav-grow a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    color: var(--body);
+    text-decoration: none;
+  }
+  .nav-grow a:first-child { margin-top: 10px; }
+  .nav-grow a:last-child { margin-bottom: 6px; }
+  .nav-grow a:hover { background: rgba(255, 255, 255, 0.05); color: var(--heading); }
+  .nav-grow a.active { color: var(--accent); }
+  .site-header.drop-open .header-inner,
+  .site-header:has(.nav-item:focus-within) .header-inner,
+  .site-header:has(.nav-grow:focus-within) .header-inner { border-radius: 34px; }
+  .site-header.drop-open .nav-grow,
+  .site-header:has(.nav-item:focus-within) .nav-grow,
+  .site-header:has(.nav-grow:focus-within) .nav-grow { grid-template-rows: 1fr; }
+  .site-header.drop-open .nav-grow-in,
+  .site-header:has(.nav-item:focus-within) .nav-grow-in,
+  .site-header:has(.nav-grow:focus-within) .nav-grow-in { opacity: 1; transform: none; }
+  .site-header.drop-open .nav-caret,
+  .site-header:has(.nav-item:focus-within) .nav-caret { transform: rotate(180deg); }
+}
+@media (hover: hover) and (min-width: 761px) {
+  .site-header:has(.nav-item:hover) .header-inner,
+  .site-header:has(.nav-grow:hover) .header-inner { border-radius: 34px; }
+  .site-header:has(.nav-item:hover) .nav-grow,
+  .site-header:has(.nav-grow:hover) .nav-grow { grid-template-rows: 1fr; }
+  .site-header:has(.nav-item:hover) .nav-grow-in,
+  .site-header:has(.nav-grow:hover) .nav-grow-in { opacity: 1; transform: none; }
+  .site-header:has(.nav-item:hover) .nav-caret { transform: rotate(180deg); }
+}
+@media (max-width: 760px) {
+  .nav-grow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-grow, .nav-grow-in { transition: none; }
+}
 .nav-toggle {
   display: none;
   background: none;
