@@ -5,156 +5,125 @@
  "email": "hello@adamlaloge.com",
  "web": "adamlaloge.com",
  "github": "github.com/AStellarScene",
- "summary": "Design engineer building human-centered AI systems in regulated medical-device environments. Researches users, designs the interface, and writes the code behind it: HMI interfaces, backend services, agent workspaces, and embedded test hardware. Originated two product concepts and presented innovation work to leadership. Builds agent systems and test automation kept suitable for validation, with usability findings translated into traceable specifications and the full stack validated against them. Systems are shaped by observed users and verified against them, not built on assumption. Adopts new technology early and moves it into real use fast, with verification at every step.",
+ "summary": "I build the software and hardware that test medical devices. As an engineering test technician, I build those systems end to end, covering C++ and Python software, embedded electronics, and 3D printed fixtures. I originated two product concepts, one now in usability testing. I build agent systems for staged, verified development. I am finishing a B.S. in UX Design at WGU.",
  "skills": [
   {
    "category": "UX Research and HMI Design",
    "items": [
-    "Research planning and user data collection",
-    "moderated usability testing with end users",
-    "user research, requirements, personas, and journey maps",
-    "workflow design for adoption",
+    "Research planning",
+    "moderated usability testing",
+    "requirements, personas, and journey maps",
     "HMI design for complex technical systems",
-    "wireframes, user flows, and prototypes in Figma, Illustrator, Affinity, and Miro",
+    "wireframes and prototypes in Figma, Illustrator, and Affinity",
     "functional coded prototypes",
-    "design systems and reusable component patterns",
-    "animated UI and motion research",
-    "stakeholder review and feedback sessions",
-    "graphic design and visual composition",
-    "heuristic evaluation and calibration procedure UX",
+    "design systems",
     "accessible design, ADA and Section 508 compliance"
    ]
   },
   {
    "category": "AI Systems Design",
-   "items": [
-    "AI software factory design and operation",
-    "agentic software development with Muse, GitHub Copilot, Grok Bot, Grok Build, OpenAI, and Claude, including agent sessions",
-    "directing agent teams through staged briefs, acceptance checks, and gated checker review with human sign-off",
-    "open weight models and local AI development: local agent installation (OpenClaw), local LLM harness, local AI voice recognition, and local response architectures",
-    "model selection, evaluation, and output validation",
-    "integrating AI systems into engineering tools and workflows",
-    "RAG and MCP tool integration for CAD and test harnesses",
-    "rapid self-directed learning of new technical domains in real time, with personal agent systems used to research, prototype, and verify concepts as they are learned"
-   ]
+   "items": []
   },
   {
    "category": "Software Development",
    "items": [
-    "Python, C#/.NET, C++, JavaScript, and Rust",
-    "test automation and test software development",
-    "lab and instrument automation",
-    "full-stack web development and frontend/backend architecture",
-    "rapid prototyping and quick build-test iteration loops",
-    "embedded programming and firmware development, microcontrollers, and sensor integration",
-    "embedded networking research (BLE, Thread, UWB radar)",
-    "SQL and database design",
-    "Git/GitHub, Docker, and Linux",
-    "WordPress (degree coursework)",
-    "parametric CAD modeling"
+    "Python, C# and .NET, C++, JavaScript, and Rust",
+    "test automation and test software",
+    "full stack web development",
+    "SQL",
+    "Git and GitHub, Docker, and Linux"
    ]
   },
   {
    "category": "Embedded Systems and Industrial Control",
    "items": [
-    "Embedded electronics design, programming, and assembly for test equipment and prototypes",
-    "embedded C/C++ firmware development for microcontrollers",
-    "hardware-software integration and board bring-up",
-    "real-time embedded systems and sensor integration",
-    "embedded computing platforms and edge devices",
-    "motor control, drives, and motion systems",
-    "robotics control system design and sensor-driven automation",
-    "HMI device programming and operator interface design for equipment and control systems"
+    "Embedded electronics design, programming, and assembly",
+    "embedded C and C++ firmware for microcontrollers",
+    "board bring up and hardware integration",
+    "real time systems and sensor integration",
+    "robotics control"
    ]
   },
   {
    "category": "Validation and Regulated Systems",
    "items": [
-    "Automation systems designed and kept suitable for validation in regulated environments: traceable, repeatable, and audit-ready, with human sign-off built in",
+    "Validation ready automation for regulated environments, traceable, repeatable, and audit ready",
     "requirements traceability",
-    "systems analysis and technical documentation",
-    "medical device verification and validation, including test verification and acceptance checking",
-    "failure investigation and regression testing",
-    "automated test equipment and calibration methods",
-    "test data analysis and validation documentation"
+    "medical device verification and validation",
+    "failure investigation and regression testing"
    ]
   }
  ],
  "experience": [
   {
-   "org": "**Baxter International, Inc.** | 2025 – Present | Batesville, IN",
-   "role": "**Engineering Test Technician** (Full-Time Work While Completing B.S. Degree)",
+   "org": "**Baxter International, Inc.** | 2025 to Present | Batesville, IN",
+   "role": "**Engineering Test Technician** (Full Time Work While Completing B.S. Degree)",
    "bullets": [
     {
      "lead": "Usability research",
-     "text": "Moderate usability test sessions with end users of lab test software. Gather requirements directly from users. Translate findings into formal traceable system specifications for internal tools developed full stack.",
+     "text": "I moderate usability sessions with users of lab test software and turn their requirements and feedback into traceable specifications.",
      "web_only": false
     },
     {
      "lead": "Interface design",
-     "text": "Design user interfaces and human-machine interfaces (HMI) for automated test equipment and test software used daily by lab technicians.",
+     "text": "I design user interfaces and human machine interfaces (HMI) for automated test equipment and test software used daily by lab technicians.",
      "web_only": false
     },
     {
-     "lead": "Product concepts and high-fidelity prototype",
-     "text": "Originated two major product concepts, both brand-new intellectual property designed from the ground up. One consolidates medical device information into a single caregiver interface, with a high-fidelity functional prototype now in usability testing with caregivers.",
+     "lead": "Product concepts",
+     "text": "I originated two product concepts, both new intellectual property. One consolidates medical device information into a single caregiver interface, and its high fidelity functional prototype is now in usability testing with caregivers.",
      "web_only": false
     },
     {
      "lead": "Systems development",
-     "text": "Deliver end-to-end software development from user interface design through backend implementation. Build specialized AI agent workspaces that support automated testing and software development, and integrate them into the lab's existing tools and workflows, including natural language protocol ingestion and automated traceability reporting. Turn usability and stakeholder feedback into shipped changes in real time, without a design-to-engineering handoff.",
+     "text": "I build end to end, from interface design through backend implementation, and turn user feedback into shipped changes in real time. I build AI agent workspaces for automated testing and software development inside the lab's tools and workflows, including natural language protocol ingestion and automated traceability reporting.",
      "web_only": false
     },
     {
      "lead": "Automated test equipment",
-     "text": "Design, build, and validate automated test equipment for medical device testing, including test equipment with embedded controllers.",
+     "text": "I design, build, and validate automated test equipment for medical device testing.",
      "web_only": false
     },
     {
      "lead": "Design and fabrication",
-     "text": "Mechanical design and parametric CAD modeling of custom fixtures, enclosures, and test hardware; 3D printing of prototypes and working parts; embedded electronics programming and assembly, from firmware to wiring, for test equipment and prototypes.",
+     "text": "I design custom fixtures and test hardware in parametric CAD, 3D print prototypes and working parts, and program and assemble embedded electronics from firmware to wiring.",
      "web_only": false
     },
     {
      "lead": "Medical device verification",
-     "text": "Perform verification testing of medical devices to compliance standards, maintaining requirements traceability throughout.",
+     "text": "I verify medical devices against compliance standards and maintain requirements traceability.",
      "web_only": false
     },
     {
      "lead": "Innovation and communication",
-     "text": "Presented to leadership multiple times on innovation work, including lab results and AI systems at project reviews and internal showcases. Contribute to invention disclosures.",
+     "text": "I have presented innovation work to leadership multiple times at project reviews and internal showcases, and I contribute to invention disclosures.",
      "web_only": false
     },
     {
      "lead": "PLM and issue management",
-     "text": "Manage document control and validation data in enterprise PLM systems. Document product issues and escalate to Engineering.",
+     "text": "I manage document control and validation data in enterprise PLM systems, document product issues, and escalate them to Engineering.",
      "web_only": true
     },
     {
      "lead": "Electrical and mechanical assembly",
-     "text": "Perform electrical and mechanical assembly of projects from engineering documentation.",
+     "text": "I perform electrical and mechanical assembly of projects from engineering documentation.",
      "web_only": true
     }
    ],
    "lines": []
   },
   {
-   "org": "**Computer Solutions and Innovations, LLC.** | 2023 – 2024 | Versailles, IN",
-   "role": "**On-Site IT Support** (Part-Time Work While Completing A.A.S. Degree)",
+   "org": "**Computer Solutions and Innovations, LLC.** | 2023 to 2024 | Versailles, IN",
+   "role": "**On Site IT Support** (Part Time Work While Completing A.A.S. Degree)",
    "bullets": [
     {
-     "lead": "Technical Support",
-     "text": "Delivered in-person and remote support for hardware and software issues.",
+     "lead": "Technical support",
+     "text": "I delivered in person and remote support for hardware and software issues.",
      "web_only": false
     },
     {
-     "lead": "IT Operations",
-     "text": "Assisted with infrastructure planning and hardware asset management.",
-     "web_only": false
-    },
-    {
-     "lead": "Procurement and Upgrades",
-     "text": "Handled purchasing, planned system upgrades, and configured equipment.",
+     "lead": "IT operations and procurement",
+     "text": "I assisted with infrastructure planning and hardware asset management, handled purchasing, planned system upgrades, and configured equipment.",
      "web_only": false
     }
    ],
@@ -163,10 +132,10 @@
  ],
  "projects": [
   {
-   "title": "**UWB Radar Research** | Ultra-wideband sensing on NXP hardware | Prototype",
+   "title": "**UWB Radar Research** | Ultra wideband sensing on NXP hardware | Prototype",
    "lines": [
     {
-     "text": "Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the channel data up. The work is detailed scientific research, pushing the limits of algorithm design with novel concepts. The targets are presence detection, fall detection, and contactless vitals.",
+     "text": "I built ultra wideband radar sensing on an NXP FRDM RW612 host with an SR250 shield, starting from raw channel impulse response data. The targets are presence detection, fall detection, and contactless vitals.",
      "web_only": false
     },
     {
@@ -179,7 +148,7 @@
    "title": "**Progressive Disclosure UI System** | Medical device information interface | Prototype, in usability testing",
    "lines": [
     {
-     "text": "A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down. Designed and built end-to-end, from research through code, and demonstrated live to executive leadership.",
+     "text": "This system consolidates medical device information into one interface, with the essentials on the surface, readable at a glance under time pressure, and depth one layer down. I designed and built it end to end, from research through code, and it is in usability testing and was demonstrated live to executive leadership.",
      "web_only": false
     },
     {
@@ -192,28 +161,16 @@
    "title": "**Atlas** | My site as a living map | Complete",
    "lines": [
     {
-     "text": "My site itself, drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.",
+     "text": "My site is drawn as a galaxy instead of a list of pages, and the map generates itself from the site's content, placing every project, photo, book, and post near related work and redrawing as the site grows, with nothing placed by hand.",
      "web_only": false
     }
    ]
   },
   {
-   "title": "**AI Software Factory** | Two-plant agentic development system | December 2026 – Present",
+   "title": "**AI Software Factory** | Agentic development system with two plants | December 2026 to Present",
    "lines": [
     {
-     "text": "**System design and operation:** Design and operate a two-plant software factory for agentic development, built on a custom process of my own design: internal projects run on one agent harness, external projects chiefly on a second harness. The agent harnesses in use are advanced-stage project automation systems. Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates. Deploy and maintain the software the factory produces.",
-     "web_only": false
-    },
-    {
-     "text": "**Agent sessions:** Development runs in directed agent sessions: each session works from a written brief with defined acceptance checks, in stages, and its output is verified by a separate checker before it is accepted.",
-     "web_only": false
-    },
-    {
-     "text": "**Agentic development research:** Researched current multi-agent development methods across the industry, including orchestration patterns, verification and checker gates, and model selection and evaluation, and codified the findings into an original process design: the factory's canonical design spec.",
-     "web_only": false
-    },
-    {
-     "text": "**Rapid deployment and test suite design:** Deploy in small staged increments behind acceptance gates. Test suites are designed up front from traceable requirements, with regression coverage and independent verification, so releases stay fast, evidenced, and reversible.",
+     "text": "I run a software factory for agentic development with two plants, one for internal projects and one chiefly for external projects. Agent teams work from staged briefs and acceptance checks, a separate checker verifies output before acceptance, and I hold the quality, budget, and publish gates.",
      "web_only": false
     }
    ]
@@ -222,7 +179,7 @@
    "title": "**Longwire** | Secure remote desktop, iPhone to Mac | Built",
    "lines": [
     {
-     "text": "Built to a tight requirement set: super secure, lean, lightweight, and easy to use, with nothing extra. It is a progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding. H.265 video with H.264 fallback keeps latency at game-streaming levels. The control surface is first-class: easy mouse cursor control and zooming, designed for touch from the start. It is being developed into the remote harness for my local agents and the gating engine for their approvals, so agent work can be steered and signed off from anywhere.",
+     "text": "A Rust agent on the Mac streams the desktop to my iPhone as a progressive web app, with no port forwarding and H.265 video with H.264 fallback. I am developing Longwire into the remote harness for my local agents and the gating engine for their approvals.",
      "web_only": false
     }
    ]
@@ -231,16 +188,16 @@
    "title": "**Caisson** | Local AI agent gateway | Built",
    "lines": [
     {
-     "text": "The sealed crossing between my local agents and the cloud, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. All agent traffic crosses one local gateway, where policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all. Every crossing is logged with its cost, latency, and policy decision. If the cloud side is unreachable, local work continues on local models alone.",
+     "text": "All my agent traffic crosses one local gateway, where policy decides what runs on local open weight models, what may go to cloud agents, and what never leaves. Every crossing is logged with cost, latency, and policy decision, and local work continues alone if the cloud side is unreachable.",
      "web_only": false
     }
    ]
   },
   {
-   "title": "**Manifest** | Run-record and evidence store for agent systems | Built",
+   "title": "**Manifest** | Records and evidence store for agent systems | Built",
    "lines": [
     {
-     "text": "The record of the system, and the third piece alongside Longwire and Caisson: every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, and Caisson's crossing log lands in the same record. Longwire assembles its gate evidence packets from it, so any agent action can be traced to what was asked, what was verified, and who signed off. The record is tamper-evident and never quietly rewritten: a correction is a new entry, not an edit.",
+     "text": "Every agent run writes its brief, checks, verdicts, gate decisions, and costs to one local store that only accepts new entries. The record uses hash chaining to stay tamper evident, and a correction is a new entry, not an edit.",
      "web_only": false
     }
    ]
@@ -248,14 +205,14 @@
  ],
  "education": [
   {
-   "school": "**WGU School of Business (Online)** | B.S. User Experience Design | August 2024 – Expected January 2027",
+   "school": "**WGU School of Business (Online)** | B.S. User Experience Design | August 2024 to Expected January 2027",
    "lines": []
   },
   {
    "school": "**Ivy Tech Community College (Columbus, IN)** | A.A.S. Software Development | Graduated May 2024",
    "lines": [
     {
-     "text": "Additional completed coursework: marketing, customer contact, art theory and design principles, database design",
+     "text": "Additional coursework: marketing, customer contact, art theory and design principles, database design",
      "web_only": false
     }
    ]
@@ -264,30 +221,15 @@
  "certifications": [
   {
    "title": "**AWS Certified Cloud Practitioner** | Amazon Web Services | Certified 2023",
-   "lines": [
-    {
-     "text": "Foundational knowledge of AWS cloud services, architecture, and security.",
-     "web_only": false
-    }
-   ]
+   "lines": []
   },
   {
    "title": "**CompTIA Project+** | CompTIA | Certified 2024",
-   "lines": [
-    {
-     "text": "Planning, executing, and delivering projects on time and within scope.",
-     "web_only": false
-    }
-   ]
+   "lines": []
   },
   {
    "title": "**Google UX Design Certificate** | Google | In Progress (Expected 2027)",
-   "lines": [
-    {
-     "text": "UX research, wireframing, and prototyping fundamentals, through the WGU B.S. UX Design program.",
-     "web_only": false
-    }
-   ]
+   "lines": []
   }
  ]
 }
