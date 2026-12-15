@@ -260,7 +260,7 @@ main:has(> .world-ambient) { padding-top: 0; }
   display: block;
   margin-left: 0;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 18px;
   font-size: 14.5px;
   white-space: nowrap;
 }
@@ -271,6 +271,13 @@ main:has(> .world-ambient) { padding-top: 0; }
    edge, right-aligned with the pill's border, sized to its links. */
 @media (min-width: 761px) {
   .nav-item { position: static; }
+}
+@media (min-width: 761px) {
+  .header-inner:has(.nav-item.open) { border-bottom-right-radius: 0; }
+}
+@media (hover: hover) and (min-width: 761px) {
+  .header-inner:has(.nav-item:hover),
+  .header-inner:has(.nav-item:focus-within) { border-bottom-right-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-dropdown { transition: none; }
