@@ -1168,6 +1168,9 @@ section.hero {
   font-weight: 600;
   margin: 2px 0 8px;
 }
+@media (max-width: 760px) {
+  .resume-headline .hl-sub { display: block; }
+}
 
 /* ---------- Resume ---------- */
 #resume { max-width: 840px; }

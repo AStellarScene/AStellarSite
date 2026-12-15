@@ -76,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=131">
+{schema}<link rel="stylesheet" href="styles.css?v=132">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -2627,7 +2627,11 @@ def resume_body():
     out = ['<section id="resume">']
     out.append('  <p class="label">Resume</p>')
     out.append('  <h1>%s</h1>' % _md(data["name"]))
-    out.append('  <p class="resume-headline">%s</p>' % _md(data["headline"]))
+    _hl = data["headline"].split(" | ")
+    if len(_hl) == 2:
+        out.append('  <p class="resume-headline">%s | <span class="hl-sub">%s</span></p>' % (_md(_hl[0]), _md(_hl[1])))
+    else:
+        out.append('  <p class="resume-headline">%s</p>' % _md(data["headline"]))
     contact = [("Location", data["location"], None),
                ("Web", data["web"], "https://" + data["web"]),
                ("GitHub", data["github"], "https://" + data["github"]),
