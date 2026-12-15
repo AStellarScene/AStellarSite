@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "Person", "name": "Adam Laloge", "url": "https://adamlaloge.com/", "image": "https://adamlaloge.com/art/hero-card.jpg", "email": "mailto:hello@adamlaloge.com", "jobTitle": "Engineering Test Technician", "worksFor": {"@type": "Organization", "name": "Baxter International"}, "sameAs": ["https://github.com/AStellarScene"]}
 </script>
-<link rel="stylesheet" href="styles.css?v=130">
+<link rel="stylesheet" href="styles.css?v=131">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -73,14 +73,6 @@
       <p class="degree-line"><span class="degree-num" data-count="58">58</span> <span class="degree-of">of 88 CUs complete</span></p>
       <div class="segbar" aria-hidden="true"><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="current"></span><span></span><span></span><span></span><span></span><span></span></div>
       <p class="degree-meta"><span>58 of 88 CUs</span><span>30 remaining &middot; Target Jan 31, 2027</span></p>
-    </div>
-  </section>
-
-  <section id="machine-time">
-    <div class="panel">
-      <h2>Work in machine time. Sign in human time.</h2>
-      <p>Machine Time is my development method. Agents do the parallel production: research, drafts, code, and test runs. I do the serial work: set the intent, check the output against it, and sign the change before it ships.</p>
-      <p><a href="machine-time.html">The workflow, the review process, and the receipts &#8599;</a></p>
     </div>
   </section>
 
@@ -645,7 +637,7 @@
           io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
     sections.forEach(function (s) { io.observe(s); });
   } else {
     sections.forEach(function (s) { s.classList.add('in'); });

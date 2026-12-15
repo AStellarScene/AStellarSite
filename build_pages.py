@@ -76,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=130">
+{schema}<link rel="stylesheet" href="styles.css?v=131">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -177,7 +177,7 @@ NAV_JS = """<script>
           io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
     sections.forEach(function (s) { io.observe(s); });
   } else {
     sections.forEach(function (s) { s.classList.add('in'); });
@@ -817,14 +817,6 @@ home_body = """  <section class="hero">
       <p class="degree-line"><span class="degree-num" data-count="58">58</span> <span class="degree-of">of 88 CUs complete</span></p>
       <div class="segbar" aria-hidden="true"><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="filled"></span><span class="current"></span><span></span><span></span><span></span><span></span><span></span></div>
       <p class="degree-meta"><span>58 of 88 CUs</span><span>30 remaining &middot; Target Jan 31, 2027</span></p>
-    </div>
-  </section>
-
-  <section id="machine-time">
-    <div class="panel">
-      <h2>Work in machine time. Sign in human time.</h2>
-      <p>Machine Time is my development method. Agents do the parallel production: research, drafts, code, and test runs. I do the serial work: set the intent, check the output against it, and sign the change before it ships.</p>
-      <p><a href="machine-time.html">The workflow, the review process, and the receipts &#8599;</a></p>
     </div>
   </section>
 
