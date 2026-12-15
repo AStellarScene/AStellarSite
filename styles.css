@@ -218,46 +218,40 @@ main:has(> .world-ambient) { padding-top: 0; }
 .nav-item.open .nav-caret { transform: rotate(180deg); }
 .nav-dropdown {
   position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  min-width: 212px;
-  padding: 8px 0;
-  border-radius: var(--r-lg);
-  background: rgba(17, 17, 17, 0.88);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  top: calc(100% - 1px);
+  right: -1px;
+  width: max-content;
+  min-width: 216px;
+  padding: 10px 8px 8px;
+  border-radius: 0 0 26px 26px;
+  background: rgba(15, 15, 15, 0.85);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
   border: 1px solid var(--panel-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 44px rgba(0, 0, 0, 0.5);
+  border-top: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 44px rgba(0, 0, 0, 0.5);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(6px);
+  clip-path: inset(-40px -40px 100% -40px);
   pointer-events: none;
-  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0s linear 0.34s;
   z-index: 60;
-}
-/* Invisible bridge across the 12px gap so hover survives the trip
-   from the button down into the panel. */
-.nav-dropdown::before {
-  content: "";
-  position: absolute;
-  top: -12px;
-  left: 0;
-  right: 0;
-  height: 12px;
 }
 .nav-item.open .nav-dropdown {
   opacity: 1;
   visibility: visible;
-  transform: none;
+  clip-path: inset(-40px -40px -60px -40px);
   pointer-events: auto;
+  transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0s;
 }
 @media (hover: hover) and (min-width: 761px) {
   .nav-item:hover .nav-dropdown,
   .nav-item:focus-within .nav-dropdown {
     opacity: 1;
     visibility: visible;
-    transform: none;
+    clip-path: inset(-40px -40px -60px -40px);
     pointer-events: auto;
+    transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0s;
   }
   .nav-item:hover .nav-caret,
   .nav-item:focus-within .nav-caret { transform: rotate(180deg); }
@@ -265,73 +259,21 @@ main:has(> .world-ambient) { padding-top: 0; }
 .site-header nav .nav-dropdown a {
   display: block;
   margin-left: 0;
-  padding: 10px 18px;
+  padding: 10px 14px;
+  border-radius: 10px;
   font-size: 14.5px;
   white-space: nowrap;
 }
 .site-header nav .nav-dropdown a:hover { background: rgba(255, 255, 255, 0.05); }
-/* Personal menu on desktop: the pill itself grows. The menu links live
-   in a second row inside .header-inner (flex-wrap), so the open menu is
-   an animated extension of the bar's own surface rather than a detached
-   card: the pill's radius settles from 999px to 34px as the row expands.
-   The detached .nav-dropdown is mobile-only now (the hamburger sheet's
-   accordion); it is display:none at desktop widths. */
+/* The panel anchors to the pill, not the button: on desktop the item
+   wrapper goes static so the dropdown's containing block is
+   .header-inner, and the panel hangs flush from the pill's bottom
+   edge, right-aligned with the pill's border, sized to its links. */
 @media (min-width: 761px) {
-  .site-header nav .nav-dropdown { display: none; }
-  .header-inner { flex-wrap: wrap; }
-  .nav-grow {
-    flex: 0 0 100%;
-    order: 5;
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .nav-grow-in {
-    overflow: hidden;
-    min-height: 0;
-    opacity: 0;
-    transform: translateY(-4px);
-    transition: opacity 0.28s ease 0.05s, transform 0.32s ease 0.05s;
-    box-shadow: inset 0 1px 0 var(--hairline);
-  }
-  .nav-grow a {
-    display: block;
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-size: 14.5px;
-    color: var(--body);
-    text-decoration: none;
-  }
-  .nav-grow a:first-child { margin-top: 10px; }
-  .nav-grow a:last-child { margin-bottom: 6px; }
-  .nav-grow a:hover { background: rgba(255, 255, 255, 0.05); color: var(--heading); }
-  .nav-grow a.active { color: var(--accent); }
-  .site-header.drop-open .header-inner,
-  .site-header:has(.nav-item:focus-within) .header-inner,
-  .site-header:has(.nav-grow:focus-within) .header-inner { border-radius: 34px; }
-  .site-header.drop-open .nav-grow,
-  .site-header:has(.nav-item:focus-within) .nav-grow,
-  .site-header:has(.nav-grow:focus-within) .nav-grow { grid-template-rows: 1fr; }
-  .site-header.drop-open .nav-grow-in,
-  .site-header:has(.nav-item:focus-within) .nav-grow-in,
-  .site-header:has(.nav-grow:focus-within) .nav-grow-in { opacity: 1; transform: none; }
-  .site-header.drop-open .nav-caret,
-  .site-header:has(.nav-item:focus-within) .nav-caret { transform: rotate(180deg); }
-}
-@media (hover: hover) and (min-width: 761px) {
-  .site-header:has(.nav-item:hover) .header-inner,
-  .site-header:has(.nav-grow:hover) .header-inner { border-radius: 34px; }
-  .site-header:has(.nav-item:hover) .nav-grow,
-  .site-header:has(.nav-grow:hover) .nav-grow { grid-template-rows: 1fr; }
-  .site-header:has(.nav-item:hover) .nav-grow-in,
-  .site-header:has(.nav-grow:hover) .nav-grow-in { opacity: 1; transform: none; }
-  .site-header:has(.nav-item:hover) .nav-caret { transform: rotate(180deg); }
-}
-@media (max-width: 760px) {
-  .nav-grow { display: none; }
+  .nav-item { position: static; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-grow, .nav-grow-in { transition: none; }
+  .nav-dropdown { transition: none; }
 }
 .nav-toggle {
   display: none;
@@ -1435,6 +1377,8 @@ ul.plain { list-style: none; padding-left: 0; }
     opacity: 1;
     visibility: visible;
     transform: none;
+    clip-path: none;
+    width: auto;
     pointer-events: auto;
     background: none;
     border: 0;

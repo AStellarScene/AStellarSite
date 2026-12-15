@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "Person", "name": "Adam Laloge", "url": "https://adamlaloge.com/", "image": "https://adamlaloge.com/art/hero-card.jpg", "email": "mailto:hello@adamlaloge.com", "jobTitle": "Engineering Test Technician", "worksFor": {"@type": "Organization", "name": "Baxter International"}, "sameAs": ["https://github.com/AStellarScene"]}
 </script>
-<link rel="stylesheet" href="styles.css?v=134">
+<link rel="stylesheet" href="styles.css?v=135">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -46,12 +46,6 @@
         </div>
       </div>
     </nav>
-    <div class="nav-grow"><div class="nav-grow-in">
-          <a href="photography.html">Photography</a>
-          <a href="bookshelf.html">Bookshelf</a>
-          <a href="blog.html">Blog</a>
-          <a href="dreams.html">Dreamscape</a>
-    </div></div>
   </div>
 </header>
 
@@ -603,11 +597,9 @@
   if (!btn || !nav) return;
   var dropBtn = nav.querySelector('.nav-drop-btn');
   var dropItem = dropBtn ? dropBtn.parentNode : null;
-  var header = document.querySelector('.site-header');
   function closeDrop() {
     if (!dropItem) return;
     dropItem.classList.remove('open');
-    if (header) header.classList.remove('drop-open');
     dropBtn.setAttribute('aria-expanded', 'false');
   }
   btn.addEventListener('click', function () {
@@ -619,11 +611,10 @@
     dropBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       var open = dropItem.classList.toggle('open');
-      if (header) header.classList.toggle('drop-open', open);
       dropBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     document.addEventListener('click', function (e) {
-      if (header && !header.contains(e.target)) closeDrop();
+      if (dropItem && !dropItem.contains(e.target)) closeDrop();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeDrop();

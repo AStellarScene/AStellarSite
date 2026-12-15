@@ -76,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=134">
+{schema}<link rel="stylesheet" href="styles.css?v=135">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -117,12 +117,9 @@ def header(active):
         </div>
       </div>
     </nav>
-    <div class="nav-grow"><div class="nav-grow-in">
-          %s
-    </div></div>
   </div>
 </header>
-""" % (main, " active" if personal_active else "", personal, personal)
+""" % (main, " active" if personal_active else "", personal)
 
 FOOTER = """
 <footer class="site-footer">
@@ -140,11 +137,9 @@ NAV_JS = """<script>
   if (!btn || !nav) return;
   var dropBtn = nav.querySelector('.nav-drop-btn');
   var dropItem = dropBtn ? dropBtn.parentNode : null;
-  var header = document.querySelector('.site-header');
   function closeDrop() {
     if (!dropItem) return;
     dropItem.classList.remove('open');
-    if (header) header.classList.remove('drop-open');
     dropBtn.setAttribute('aria-expanded', 'false');
   }
   btn.addEventListener('click', function () {
@@ -156,11 +151,10 @@ NAV_JS = """<script>
     dropBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       var open = dropItem.classList.toggle('open');
-      if (header) header.classList.toggle('drop-open', open);
       dropBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     document.addEventListener('click', function (e) {
-      if (header && !header.contains(e.target)) closeDrop();
+      if (dropItem && !dropItem.contains(e.target)) closeDrop();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeDrop();
