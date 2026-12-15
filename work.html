@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Projects — Adam Joseph Laloge</title>
-<meta name="description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, and Longwire. Work projects, with an honest status line on each.">
+<meta name="description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, Longwire, Caisson, and Manifest. Work projects, with an honest status line on each.">
 <link rel="canonical" href="https://adamlaloge.com/work.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Adam Joseph Laloge">
 <meta property="og:title" content="Projects — Adam Joseph Laloge">
-<meta property="og:description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, and Longwire. Work projects, with an honest status line on each.">
+<meta property="og:description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, Longwire, Caisson, and Manifest. Work projects, with an honest status line on each.">
 <meta property="og:url" content="https://adamlaloge.com/work.html">
 <meta property="og:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Projects — Adam Joseph Laloge">
-<meta name="twitter:description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, and Longwire. Work projects, with an honest status line on each.">
+<meta name="twitter:description" content="Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, Longwire, Caisson, and Manifest. Work projects, with an honest status line on each.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="stylesheet" href="styles.css?v=128">
+<link rel="stylesheet" href="styles.css?v=129">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -46,38 +46,51 @@
 
 <main class="wrap">
   <section id="work">
+    <p class="label">Projects</p>
     <h1>Things I'm building</h1>
     <p class="section-note">The status line is the part to trust. Descriptions say what each project is meant to do.</p>
     <div class="cards">
       <article class="card">
         <p class="label card-label">UWB Radar Research</p>
-        <p class="status">Now: In research</p>
-        <p>Ultra-wideband radar sensing on an NXP RW612 with an SR250: presence detection, fall detection, and contactless vitals, designed and built from the raw channel data up.</p>
+        <p class="status">Now: Prototype</p>
+        <p>Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. Everything above the vendor layer is designed and built from the channel data up: presence detection, fall detection, and contactless vitals.</p>
         <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Caregiver Demo</p>
-        <p class="status">Now: Complete</p>
-        <p>A progressive disclosure UI system that consolidates medical device information: what matters most at a glance, the rest one layer down, built to make it easier to care for patients.</p>
+        <p class="status">Now: Prototype, in usability testing</p>
+        <p>A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down.</p>
         <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Atlas</p>
         <p class="status">Now: Complete</p>
-        <p>The site drawn as a galaxy instead of listed as pages. Every project, photo, book, world, and post is a point of light set near the things it belongs with, and points connect when you probe them. A list shows pages. A map shows how the work connects. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
+        <p>My site itself, drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
         <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">AI Software Factory</p>
         <p class="status">Now: Running</p>
-        <p>A two-plant software factory for agentic development. I direct agent teams through staged briefs with written acceptance checks and independent checker verification, and hold the spec approval, quality, budget, and publish gates.</p>
+        <p>A two-plant software factory for agentic development, built on a custom process of my own design. Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates.</p>
         <p><a class="card-link" href="factory.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Longwire</p>
         <p class="status">Now: Built</p>
-        <p>A lean, secure remote desktop: a Rust agent on my Mac streams the desktop to an iPhone web app, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.</p>
+        <p>Built to a tight requirement set: super secure, lean, lightweight, and easy to use. A progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.</p>
         <p><a class="card-link" href="longwire.html">View project &#8599;</a></p>
+      </article>
+      <article class="card">
+        <p class="label card-label">Caisson</p>
+        <p class="status">Now: Built</p>
+        <p>The local AI agent gateway, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. Policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.</p>
+        <p><a class="card-link" href="caisson.html">View project &#8599;</a></p>
+      </article>
+      <article class="card">
+        <p class="label card-label">Manifest</p>
+        <p class="status">Now: Built</p>
+        <p>The run-record and evidence store for my agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, so any action can be traced to what was asked, what was verified, and who signed off.</p>
+        <p><a class="card-link" href="manifest.html">View project &#8599;</a></p>
       </article>
     </div>
   </section>
