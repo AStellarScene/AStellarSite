@@ -402,7 +402,7 @@ PERSON_LD = """<script type="application/ld+json">
 """
 
 WORK_DESC = "Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, Longwire, Caisson, and Manifest. Work projects, with an honest status line on each."
-ABOUT_DESC = "About Adam Laloge: a design engineer in a medical-device test lab, finishing a UX degree at WGU. Builds test software and AI systems; reads dark fantasy."
+ABOUT_DESC = "About Adam Laloge: a design technologist in a medical-device test lab, finishing a UX degree at WGU. Builds test software and AI systems; reads dark fantasy."
 PROJ_DESCS = {
     "lucent.html": "Lucent Launcher, by Adam Laloge: a native Minecraft launcher in Rust and GTK4, with a vendored core that installs Vanilla, Fabric, Quilt, Forge, and NeoForge.",
     "radar.html": "UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.",
@@ -1207,12 +1207,11 @@ about_body = """  <section id="about">
     <div class="panel">
     <p class="label">About</p>
     <h2>About</h2>
-    <p>I'm Adam Laloge, 23. I work as an engineering test technician at a medical-device lab in Batesville, Indiana. Most of my time goes to building test software: the programs that run the tests, the interfaces technicians use, and the agent workflows that help build both.</p>
-    <p>I call myself a design engineer. I research the people a system serves, design the interface, and write the code behind it. I started in software development and moved to a UX degree because the design questions were the interesting ones. The longer version of that is <a href="blog-the-title-is-splitting.html">here</a>.</p>
-    <p>I'm finishing a B.S. in UX Design at WGU, done by the end of January. Some projects here started as coursework. I would rather ship the working version than leave it sitting in a course document.</p>
+    <p>I'm Adam Laloge, 23, an engineering test technician at a medical-device lab in Batesville, Indiana. Most of my time at work goes to building test software: the programs that run the tests, the interfaces the technicians use, and the agent workflows that help build both.</p>
+    <p>I'm a design technologist. I research the people a system serves, design the interface, and write the code behind it. I started in software development and moved to a UX degree because the design questions were the interesting ones. The longer version of that is <a href="blog-the-title-is-splitting.html">here</a>.</p>
+    <p>I'm finishing a B.S. in UX Design at WGU, done by the end of January. Some projects here started as coursework, and I kept building on them until there was a working version, not just a course document. Everything on this site is labeled with where it actually stands.</p>
+    <p>Most of the building here is done by AI agents under my direction. I decide what gets built, check the output, and sign off before anything ships. The agents write most of the code.</p>
     <p>Outside work and school, I photograph landscapes when I get out. I read dark fantasy and historical horror. I train, and I build side projects, one of them a Minecraft launcher written in Rust, on GitHub.</p>
-    <p>One habit the lab burned in: I don't trust a claim I can't measure, including my own. That's why everything on this site is labeled with where it actually stands.</p>
-    <p>Most of the building here is done by AI agents under my direction. I decide what gets built and whether it's good enough, and I verify it against the real thing. The agents do the implementation.</p>
     </div>
   </section>
 
