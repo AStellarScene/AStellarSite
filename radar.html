@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UWB Radar Research — Adam Joseph Laloge</title>
-<meta name="description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP RW612 and SR250: presence detection, fall detection, and contactless vitals built from raw channel data.">
+<meta name="description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.">
 <link rel="canonical" href="https://adamlaloge.com/radar.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Adam Joseph Laloge">
 <meta property="og:title" content="UWB Radar Research — Adam Joseph Laloge">
-<meta property="og:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP RW612 and SR250: presence detection, fall detection, and contactless vitals built from raw channel data.">
+<meta property="og:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.">
 <meta property="og:url" content="https://adamlaloge.com/radar.html">
 <meta property="og:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="UWB Radar Research — Adam Joseph Laloge">
-<meta name="twitter:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP RW612 and SR250: presence detection, fall detection, and contactless vitals built from raw channel data.">
+<meta name="twitter:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="stylesheet" href="styles.css?v=128">
+<link rel="stylesheet" href="styles.css?v=129">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -47,17 +47,17 @@
 <main class="wrap">
   <section>
     <div class="panel">
+    <p class="label">Project</p>
     <h1>UWB Radar Research</h1>
-    <p class="status">Now: In research</p>
-    <p>Ultra-wideband radar sensing built on NXP hardware: an FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and a stream of raw channel impulse response data. There is no library above that layer: everything from the raw channel data to a detection is mine to design and build.</p>
-    <p>The design problem: the sensor returns a one-dimensional range profile, energy against distance, with no angle and roughly thirty centimetres of range resolution. The algorithm work the problem requires is separating a person from the room's clutter in that profile, confirming events over time instead of trusting any single frame, and reading contactless vitals out of the same stream. The targets are presence detection, fall detection, and vitals.</p>
-    <p>Where it stands: active research. The hardware work runs alongside it: an enclosure and mounting designed around the board's constraints, WiFi and a single USB-C connection, and nothing near the antennas that would block the signal.</p>
+    <p class="status">Now: Prototype</p>
+    <p>Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the channel data up.</p>
+    <p>The work is detailed scientific research, pushing the limits of algorithm design with novel concepts. The targets are presence detection, fall detection, and contactless vitals.</p>
     <h3>What it does</h3>
     <ul>
-      <li>NXP FRDM-RW612 host with an SR250 UWB shield</li>
-      <li>Presence and fall detection designed from raw CIR</li>
-      <li>Contactless vitals from the same stream</li>
-      <li>Enclosure and mounting in design</li>
+      <li>NXP FRDM-RW612 host with an SR250 shield</li>
+      <li>Everything above the vendor layer designed and built from the channel data up</li>
+      <li>Presence detection, fall detection, and contactless vitals</li>
+      <li>Detailed scientific research: novel algorithm concepts</li>
     </ul>
     <p><a href="work.html">&#8592; All projects</a></p>
     </div>
