@@ -2279,26 +2279,8 @@ html[data-theme="light"] section.hero .pill { background: rgba(255, 255, 255, 0.
 /* Light-mode fixes from the first render pass (2026-11-17):
    - Hero copy inherits its color from body, so the token rescope
      alone left the intro paragraph dark on the dark liquid. Set the
-     inherited color on .hero-content itself.
-   - Core's brain map is a dark-painted canvas (content, like the
-     hero): its panel stays dark in light mode so the map reads as
-     designed, and the feed-index buttons take graphite glass. */
+     inherited color on .hero-content itself. */
 html[data-theme="light"] section.hero .hero-content { color: #C9C9C9; }
-html[data-theme="light"] .core-root .brainmap {
-  background:
-    linear-gradient(rgba(35, 37, 41, 0.050) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(35, 37, 41, 0.050) 1px, transparent 1px),
-    linear-gradient(rgba(35, 37, 41, 0.085) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(35, 37, 41, 0.085) 1px, transparent 1px),
-    #F2F1EC;
-  background-size: 26px 26px, 26px 26px, 130px 130px, 130px 130px;
-  border-color: rgba(19, 20, 26, 0.20);
-}
-html[data-theme="light"] .core-root .map-index button {
-  background: rgba(19, 20, 26, 0.05);
-  border-color: rgba(19, 20, 26, 0.20);
-  color: #34363C;
-}
 /* Active filter chip in light: the dark recipe (paper token text on a
    white chip) inverts to white-on-white; use a graphite chip instead. */
 html[data-theme="light"] .chip.active {
