@@ -46,10 +46,15 @@ if _ind:
 # the section's h2 becomes the page's h1 (redesign Stage 1, 2026-12-13).
 # Idempotent: once the regenerated page carries the h1, this is a no-op.
 photo_section = photo_section.replace("<h2>Off the clock</h2>", "<h1>Off the clock</h1>", 1)
-# The eyebrow label above the title is stripped at extraction too
-# (DESIGN.md dead list; redesign Stage 1 rework, 2026-12-13). Also
-# idempotent: once the regenerated page drops the label, this is a no-op.
-photo_section = re.sub(r'\s*<p class="label">Photography</p>', '', photo_section, count=1)
+# The eyebrow label above the title is restored at extraction
+# (Adam, 2026-12-14: header eyebrow site-wide, canonical .label
+# pattern). Idempotent: once the regenerated page carries the label,
+# the guard makes this a no-op. The label takes the h1 line's own
+# indentation so the indent normalization above is undisturbed.
+if '<p class="label">Photography</p>' not in photo_section:
+    photo_section = re.sub(r'^([ \t]*)<h1>Off the clock</h1>',
+                           r'\1<p class="label">Photography</p>\n\1<h1>Off the clock</h1>',
+                           photo_section, count=1, flags=re.M)
 
 HEAD = """<!DOCTYPE html>
 <html lang="en">
@@ -70,7 +75,8 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
-{schema}<link rel="stylesheet" href="styles.css?v=128">
+<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
+{schema}<link rel="stylesheet" href="styles.css?v=130">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -100,6 +106,7 @@ def header(active):
     return """<header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html">Adam Joseph Laloge</a>
+    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
       %s
@@ -150,13 +157,7 @@ NAV_JS = """<script>
       if (dropItem && !dropItem.contains(e.target)) closeDrop();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
-      closeDrop();
-      if (nav.classList.contains('open')) {
-        nav.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        btn.focus();
-      }
+      if (e.key === 'Escape') closeDrop();
     });
   }
 })();
@@ -282,6 +283,38 @@ NAV_JS = """<script>
 </script>
 """
 
+THEME_JS = """<script>
+/* Light/dark toggle: flips data-theme on <html>, persists the choice.
+   Dark is the default; the head script applies a stored light choice
+   before first paint. */
+(function () {
+  var btn = document.querySelector('.theme-toggle');
+  if (!btn) return;
+  var root = document.documentElement;
+  function sync() {
+    var light = root.getAttribute('data-theme') === 'light';
+    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+  }
+  btn.addEventListener('click', function () {
+    var light = root.getAttribute('data-theme') === 'light';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (light) {
+      root.removeAttribute('data-theme');
+      try { localStorage.removeItem('theme'); } catch (e) {}
+      if (m) m.setAttribute('content', '#0A0A0A');
+    } else {
+      root.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      if (m) m.setAttribute('content', '#F2F1EC');
+    }
+    sync();
+  });
+  sync();
+})();
+</script>
+"""
+
 AMBIENT_JS = """<script>
 (function () {
   var canvas = document.getElementById('ambient');
@@ -292,12 +325,12 @@ AMBIENT_JS = """<script>
   var DPR = Math.min(window.devicePixelRatio || 1, 1.25);
   var W = 0, H = 0, specks = [], raf = 0, running = true;
   function seed() {
-    var n = Math.round(Math.min(64, Math.max(28, W * H / 34000)));
+    var n = Math.round(Math.min(90, Math.max(36, W * H / 26000)));
     specks = [];
     for (var i = 0; i < n; i++) {
       specks.push({
         x: Math.random() * W, y: Math.random() * H,
-        r: Math.random() * 1.1 + 0.4, s: Math.random() * 0.14 + 0.05,
+        r: Math.random() * 1.4 + 0.4, s: Math.random() * 0.14 + 0.05,
         p: Math.random() * Math.PI * 2
       });
     }
@@ -315,12 +348,10 @@ AMBIENT_JS = """<script>
        on a slow sine and wandering a few percent of the width. */
     var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
     var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
-    var grad = ctx.createLinearGradient(bx - W * 0.44, 0, bx + W * 0.44, H * 0.9);
-    var a = 0.034 + breath * 0.034;
+    var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
+    var a = 0.045 + breath * 0.05;
     grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
-    grad.addColorStop(0.3, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
     grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
-    grad.addColorStop(0.7, 'rgba(190, 215, 255, ' + (a * 0.62).toFixed(3) + ')');
     grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
@@ -333,7 +364,7 @@ AMBIENT_JS = """<script>
       var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.34).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.5).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduce && running) raf = requestAnimationFrame(frame);
@@ -359,7 +390,7 @@ def page(fname, title, desc, active, body, extra_js="", schema="", og_image="htt
             + ('<canvas id="ambient" aria-hidden="true"></canvas>\n' if ambient else "")
             + header(active)
             + '\n<main class="wrap">\n' + body + '\n</main>\n' + FOOTER
-            + extra_js + (AMBIENT_JS if ambient else "") + NAV_JS + "\n</body>\n</html>\n")
+            + extra_js + (AMBIENT_JS if ambient else "") + NAV_JS + THEME_JS + "\n</body>\n</html>\n")
     open(os.path.join(SITE, fname), "w").write(html)
     print("wrote", fname, len(html))
 
@@ -370,364 +401,405 @@ PERSON_LD = """<script type="application/ld+json">
 </script>
 """
 
-WORK_DESC = "Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, and Longwire. Work projects, with an honest status line on each."
+WORK_DESC = "Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, Longwire, Caisson, and Manifest. Work projects, with an honest status line on each."
 ABOUT_DESC = "About Adam Laloge: a design engineer in a medical-device test lab, finishing a UX degree at WGU. Builds test software and AI systems; reads dark fantasy."
 PROJ_DESCS = {
-    "benchlab.html": "BenchLab, a testing simulator by Adam Laloge: a visual test builder, an in-browser simulated device, and traceability reports generated from the tests themselves.",
-    "pace.html": "Pace, by Adam Laloge: a planner for self-paced degree programs. Enter your courses and a target finish date; get a week-by-week plan with an ahead-or-behind readout.",
-    "rotation.html": "Rotation, by Adam Laloge: a five-day packed-lunch rotation as a tool \u2014 pick the week's meals and get the grocery list, checked against what you already have at home.",
-    "slip.html": "Slip, by Adam Laloge: a pause before small purchases. Enter a price and how often it recurs; Slip translates it into days of delay on your savings targets. Local data only.",
     "lucent.html": "Lucent Launcher, by Adam Laloge: a native Minecraft launcher in Rust and GTK4, with a vendored core that installs Vanilla, Fabric, Quilt, Forge, and NeoForge.",
-    "radar.html": "UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP RW612 and SR250: presence detection, fall detection, and contactless vitals built from raw channel data.",
+    "radar.html": "UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.",
     "caregiver-demo.html": "A progressive disclosure UI system by Adam Laloge that consolidates medical device information, built to make it easier to care for patients.",
     "factory.html": "The AI Software Factory, by Adam Laloge: a two-plant agentic development system. Agent teams work from staged briefs with written acceptance checks and independent checker verification; the gates stay human.",
-    "longwire.html": "Longwire, by Adam Laloge: a lean, secure remote desktop. A Rust agent on the Mac streams the desktop to an iPhone web app over modern encryption, with no port forwarding.",
+    "longwire.html": "Longwire, by Adam Laloge: a lean, secure remote desktop, progressive web app first. A Rust agent on the Mac streams the desktop to an iPhone over the latest web technology and encryption, with no port forwarding.",
+    "caisson.html": "Caisson, by Adam Laloge: a local AI agent gateway. All agent traffic crosses one local gateway, where policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.",
+    "manifest.html": "Manifest, by Adam Laloge: a run-record and evidence store for agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store.",
 }
 
-# ---------- Anchor (homepage hero) ----------
-# Stage 4 (redesign 2027): the liquid volume is retired. The hero's
-# anchor is a singularity — analytic accretion disk + photon ring +
-# Keplerian particles in one bounded square canvas, raw WebGL1, no
-# dependencies — emitted as a self-contained module file (anchor.js)
-# and loaded only by the home page. The module's own header carries
-# its budgets and performance law. The static CSS still on
-# .hero-anchor::before is the no-WebGL / no-JS fallback.
-ANCHOR_JS_FILE = r"""/* ============================================================
-   THE ANCHOR — a singularity for the home hero.
-   Raw WebGL1, no dependencies, one bounded square canvas.
 
-   Look, assembled from cheap layers (never a raymarch):
-   - an analytic accretion disk: a fragment shader over one
-     quad, fragment cost paid only on this canvas, Keplerian
-     differential rotation (inner orbits faster, w ~ r^-1.5),
-     Doppler-style asymmetry (the approaching side brighter),
-     colour ramp in the site accent #8593C7, the disk's light.
-   - a true-black horizon disc with a hairline photon ring.
-   - a faked lensed arc: the disk sampled mirrored above the
-     horizon, attenuated — the classic cheat, at anchor size.
-   - particles on Keplerian orbits (one draw call, positions
-     computed in the vertex shader), recycled by construction
-     (fixed radii, continuous angles — nothing is spawned).
-
-   Performance law (DESIGN.md): bounded region, never
-   fullscreen; DPR capped (1.5 desktop / 1.25 small screens,
-   re-applied on every resize); internal render scale below
-   1.0; 30 fps cap; paused off-screen and when the page is
-   hidden; a single static frame for reduced motion; the CSS
-   still (on .hero-anchor::before) is the no-WebGL fallback.
-   ============================================================ */
+# ---------- Hero liquid (restored 2026-12-14) ----------
+# The previously-live hero engine: a WebGL liquid canvas, emitted
+# inline on the home page exactly as the pre-redesign build had it.
+# The Stage 4 anchor module above is NOT the live hero; it was
+# uncommitted redesign work that a later build swept in. Adam
+# directed the hero restored to the previously-live state.
+LIQUID_JS_FILE = r"""
 (function () {
-  "use strict";
-  var canvas = document.getElementById("anchor");
-  if (!canvas) return;
-  var hero = document.querySelector(".hero");
-  if (!hero) return;
-
-  var probe = { mode: "fallback", frames: 0, running: false, particles: 0, width: 0, height: 0, dprCap: 0, renderScale: 0 };
-  window.__anchor = probe;
-
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var smallScreen = window.innerWidth <= 760;
-  var cores = navigator.hardwareConcurrency || 4;
-  var mem = navigator.deviceMemory || 4;
-  var weak = cores <= 4 || mem <= 2;
+  /* =====================================================
+     THE LIQUID FIELD: an original engine, built straight
+     ahead (motion-design skill: fluid / generative /
+     ambient work is never keyframed — it is simulated
+     continuously, so no loop ever visibly repeats).
 
-  /* Budgets, fixed before any visual tuning:
-     particles 2600 desktop / 1100 small screen / 700 weak;
-     DPR cap 1.5 / 1.25 (small); render scale 0.85 / 0.75 /
-     0.6 (weak); frame cap 30 fps; zero post-processing. */
-  var DPR_CAP = smallScreen ? 1.25 : 1.5;
-  var RENDER_SCALE = weak ? 0.6 : (smallScreen ? 0.75 : 0.85);
-  var N_PARTICLES = weak ? 700 : (smallScreen ? 1100 : 2600);
-  var FRAME_MS = 1000 / 30;
-  probe.dprCap = DPR_CAP;
-  probe.renderScale = RENDER_SCALE;
+     A dark volume of luminous liquid light. Three layers,
+     staged: PRIMARY — one main current, a domain-warped
+     fbm flow (warp of a warp of a warp) streaming blue
+     into violet across the whole hero; SECONDARY — a
+     brightness shimmer riding the current at ~40%
+     amplitude, phase-offset, on its own slower rate;
+     AMBIENT — deeper, dimmer warp strata moving slower
+     still. Layer rates use irrational ratios (1 / 0.83 /
+     0.61 / 0.37) with 50-150ms-class phase offsets, so
+     the layers never sync and never repeat together.
 
+     There is no core, no center object, no radial front.
+     The old pulse survives only as a TIDE: two detuned
+     sines swell the flow speed and brightness globally,
+     like weather, never a shape. Currents split around
+     three invisible obstacles that drift on their own
+     detuned cycles. Brightness concentrates where the
+     warp converges; white appears only at the tightest
+     convergence crests.
+
+     Timing for weight (Premium archetype, 0%
+     exaggeration, no squash/stretch): everything is
+     heavy. Pointer position, velocity, wake, pool, and
+     scroll fade are all exponential smoothers — sine-
+     class ease-in-out, never linear. The hand STIRS:
+     moving drags a wake (follow-through: a lagged ghost
+     of the hand keeps displacing the liquid after the
+     hand has moved on, overshoots a breath, and is
+     absorbed over ~1.5s); holding still lets a pool of
+     light gather slowly through the current's own
+     pattern; a tap drops energy in — a ripple that
+     expands ease-out, distorts the flow, and is carried
+     downstream as it dies. Entrances ease out, exits
+     ease in. On scroll the whole volume dims and slows
+     as you leave it behind.
+  ===================================================== */
+  var canvas = document.getElementById("liquid");
+  var heroEl = document.querySelector(".hero");
   var gl = null;
   try {
-    gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "low-power" })
+    gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, stencil: false })
       || canvas.getContext("experimental-webgl", { antialias: false, alpha: false, depth: false, stencil: false });
   } catch (e) { gl = null; }
-  if (!gl) { hero.classList.add("no-webgl"); return; }
 
-  var VERT_QUAD = [
-    "attribute vec2 a_pos;",
-    "void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }"
-  ].join("\n");
+  if (!gl) {
+    heroEl.classList.add("no-webgl");
+  } else {
+    var VERT = [
+      "attribute vec2 a_pos;",
+      "void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }"
+    ].join("\n");
 
-  var FRAG_QUAD = [
-    "precision highp float;",
-    "uniform vec2 uRes;",
-    "uniform float uTime;",
-    "const vec3 ACCENT = vec3(0.522, 0.576, 0.780);", /* #8593C7 */
-    "const float TILT = -0.30;",
-    "const float COSI = 0.40;",
-    "const float RH = 0.205;",
-    "const float RIN = 0.27;",
-    "const float ROUT = 1.04;",
-    "float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }",
-    "float noise(vec2 p){",
-    "  vec2 i = floor(p); vec2 f = fract(p);",
-    "  vec2 u = f * f * (3.0 - 2.0 * f);",
-    "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),",
-    "             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);",
-    "}",
-    "float fbm(vec2 p){",
-    "  float v = 0.0; float a = 0.5;",
-    "  for (int i = 0; i < 3; i++){ v += a * noise(p); p = p * 2.03 + vec2(17.3, 9.1); a *= 0.5; }",
-    "  return v * 1.07;",
-    "}",
-    "mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }",
-    "",
-    /* Disk light at screen point p: colour in rgb, coverage in a. */
-    "vec4 diskLight(vec2 p){",
-    "  vec2 d = rot(-TILT) * p;",
-    "  d.y /= COSI;",
-    "  float r = length(d);",
-    "  if (r < RIN * 0.92 || r > ROUT) return vec4(0.0);",
-    "  float omega = 0.22 * pow(RIN / r, 1.5);",
-    "  vec2 ds = rot(omega * uTime) * d;",
-    "  float streak = fbm(ds * 2.4 + vec2(r * 6.0, -r * 3.0));",
-    "  float streak2 = fbm(ds * 5.2 - vec2(r * 9.0, 0.0));",
-    "  float fil = smoothstep(0.35, 0.85, streak * 0.72 + streak2 * 0.42);",
-    "  float radial = smoothstep(RIN, RIN + 0.055, r) * (1.0 - smoothstep(ROUT * 0.55, ROUT, r));",
-    "  float heat = pow(RIN / r, 1.35);",
-    "  float dop = 0.72 + 0.55 * clamp(-d.x / max(r, 0.0001), -1.0, 1.0);",
-    "  float bright = radial * (0.25 + 1.15 * fil) * heat * dop;",
-    "  vec3 col = mix(ACCENT * 0.38, ACCENT, clamp(heat * 0.55, 0.0, 1.0));",
-    "  col = mix(col, vec3(1.0), clamp(pow(max(heat - 0.55, 0.0), 2.0) * fil, 0.0, 0.75));",
-    "  return vec4(col * bright, clamp(bright, 0.0, 1.0));",
-    "}",
-    "",
-    "void main(){",
-    "  vec2 p = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;",
-    "  float len = length(p);",
-    "  vec3 col = vec3(0.039, 0.039, 0.039);", /* site black #0A0A0A */
-    "  /* Distant specks, monochrome, rationed to the outer field. */",
-    "  vec2 cell = floor((p * 0.5 + 0.5) * 90.0);",
-    "  float sh = hash(cell);",
-    "  float star = step(0.997, sh) * (0.10 + 0.08 * sin(uTime * 0.7 + sh * 40.0));",
-    "  col += vec3(0.55) * star * smoothstep(0.30, 0.65, len);",
-    "  /* Glow: the disk's light, pooled around the object. */",
-    "  col += ACCENT * 0.14 * exp(-len * 3.0);",
-    "  col += vec3(1.0) * 0.05 * exp(-len * 6.0);",
-    "  /* The disk itself. */",
-    "  vec4 disk = diskLight(p);",
-    "  col = mix(col, disk.rgb, disk.a * 0.95);",
-    "  /* Lensed arc: the disk mirrored above the horizon, quiet. */",
-    "  if (p.y > 0.02 && len < 0.62) {",
-    "    vec2 pm = vec2(p.x, -p.y * 1.12 - 0.012);",
-    "    vec4 arc = diskLight(pm);",
-    "    float arcMask = smoothstep(0.60, 0.30, len) * smoothstep(0.02, 0.14, p.y);",
-    "    col = mix(col, arc.rgb * 0.8, arc.a * arcMask * 0.5);",
-    "  }",
-    "  /* Gravitational shadow: a soft darkening just off the horizon. */",
-    "  col *= 1.0 - 0.25 * exp(-pow((len - RH * 1.12) / 0.05, 2.0));",
-    "  /* Horizon: true black. The front of the disk crosses below centre. */",
-    "  vec2 rp = rot(-TILT) * p;",
-    "  float front = smoothstep(0.012, -0.05, rp.y);",
-    "  float horiz = 1.0 - smoothstep(RH - 0.004, RH + 0.002, len);",
-    "  col = mix(col, vec3(0.0), horiz * (1.0 - front * disk.a));",
-    "  /* Photon ring: a hairline, brighter on the approaching side. */",
-    "  float ring = exp(-pow((len - RH * 1.045) / 0.006, 2.0));",
-    "  float ringSide = 0.75 + 0.5 * clamp(-p.x, -1.0, 1.0);",
-    "  col += mix(ACCENT, vec3(1.0), 0.55) * ring * 0.85 * ringSide;",
-    "  col = col / (1.0 + col * 0.32);", /* gentle filmic roll-off */
-    "  gl_FragColor = vec4(col, 1.0);",
-    "}"
-  ].join("\n");
+    var FRAG = [
+      "precision highp float;",
+      "uniform vec2 uRes;",
+      "uniform float uFlow;",      // accumulated eased flow phase (never resets, never loops)",
+      "uniform float uTime;",      // simulation seconds, for ripples",
+      "uniform float uTide;",      // global brightness swell 0.8..1.2",
+      "uniform float uFade;",      // scroll recession 0..1",
+      "uniform vec2 uMouse;",      // hand, in flow coords",
+      "uniform vec2 uVel;",        // smoothed hand velocity, flow coords / sec",
+      "uniform float uOn;",        // hand presence, eased",
+      "uniform vec2 uWake;",       // lagged follow-through ghost of the hand",
+      "uniform float uWakeStr;",   // wake strength, absorbed slowly",
+      "uniform float uPool;",      // gathered pool, builds / drains slowly",
+      "uniform vec4 uRipples[6];", // xy: drop point (flow coords), z: birth time, w: live",
+      "",
+      "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
+      "float noise(vec2 p){",
+      "  vec2 i = floor(p); vec2 f = fract(p);",
+      "  vec2 u = f * f * (3.0 - 2.0 * f);", // smoothstep interpolation: sine-class ease, never linear",
+      "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),",
+      "             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);",
+      "}",
+      "float fbm(vec2 p){",
+      "  float v = 0.0; float a = 0.5;",
+      "  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);",
+      "  for (int i = 0; i < 5; i++){ v += a * noise(p); p = m * p; a *= 0.5; }",
+      "  return v;",
+      "}",
+      "mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }",
+      "",
+      "void main(){",
+      "  vec2 uv = gl_FragCoord.xy / uRes;",
+      "  float aspect = uRes.x / max(uRes.y, 1.0);",
+      "  vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 2.6;",
+      "  float t = uFlow;",
+      "",
+      "  // The whole domain slowly veers: current direction changes",
+      "  // gradually on two detuned sines, never snapping, never cycling in step.",
+      "  float veer = 0.38 * sin(t * 0.21) + 0.22 * sin(t * 0.083 + 2.0);",
+      "  vec2 sp = rot(veer) * p;",
+      "",
+      "  // Invisible obstacles: three slow drifters the current bends around.",
+      "  // The diversion is built from the raw offset vector, never a normalized",
+      "  // direction: displacement is offset * gaussian, so its magnitude is ZERO",
+      "  // at the center, swells to a soft maximum on a wide ring, and falls off",
+      "  // well outside it. No singularity, no focal point, no radiating folds.",
+      "  // A tangential component (each obstacle with its own handedness and",
+      "  // strength) curves the flow AROUND the drifter instead of pushing it",
+      "  // straight out, so nothing in the bend is radially symmetric.",
+      "  vec2 ob1 = vec2(-0.85 + 0.55 * sin(t * 0.11 + 0.7),  0.30 * sin(t * 0.073 + 1.9));",
+      "  vec2 ob2 = vec2( 0.95 + 0.45 * sin(t * 0.089 + 3.4), -0.35 + 0.30 * cos(t * 0.061));",
+      "  vec2 ob3 = vec2( 0.05 + 0.70 * cos(t * 0.052 + 5.1),  0.62 + 0.22 * sin(t * 0.131 + 0.3));",
+      "  vec2 d1 = sp - ob1; sp += (d1 * 1.15 + vec2(-d1.y, d1.x) * 0.85) * exp(-dot(d1, d1) / 0.55);",
+      "  vec2 d2 = sp - ob2; sp += (d2 * 1.05 + vec2(d2.y, -d2.x) * 0.70) * exp(-dot(d2, d2) / 0.46);",
+      "  vec2 d3 = sp - ob3; sp += (d3 * 0.95 + vec2(-d3.y, d3.x) * 1.05) * exp(-dot(d3, d3) / 0.40);",
+      "",
+      "  // The hand stirs. Drag: the sampling point is pulled against the",
+      "  // hand's velocity near the hand, so the pattern smears along the stroke.",
+      "  float rippleGlow = 0.0;",
+      "  if (uOn > 0.003) {",
+      "    vec2 dm = sp - uMouse;",
+      "    float fall = exp(-dot(dm, dm) / 0.16) * uOn;",
+      "    sp -= uVel * fall * 0.20;",
+      "    sp += vec2(-dm.y, dm.x) * fall * uWakeStr * 0.10;", // curl of the stroke",
+      "    // Follow-through ghost: trails the hand at ~40% amplitude, still",
+      "    // displacing liquid after the hand itself has moved on.",
+      "    vec2 dw = sp - uWake;",
+      "    float fallW = exp(-dot(dw, dw) / 0.22) * uWakeStr;",
+      "    sp -= uVel * fallW * 0.09;",
+      "    sp += vec2(-dw.y, dw.x) * fallW * 0.06;",
+      "    // Pool: the domain is drawn gently toward a still hand, so light",
+      "    // gathers THROUGH the current's own folds, not as a pasted glow.",
+      "    float fallP = exp(-dot(dm, dm) / 0.55) * uOn * uPool;",
+      "    sp -= dm * fallP * 0.16;",
+      "  }",
+      "",
+      "  // Tap ripples: expand ease-out (sine), displace the domain as they",
+      "  // pass, and drift downstream with the current while they die.",
+      "  for (int i = 0; i < 6; i++) {",
+      "    vec4 rp = uRipples[i];",
+      "    if (rp.w > 0.5) {",
+      "      float age = uTime - rp.z;",
+      "      if (age > 0.0 && age < 5.0) {",
+      "        vec2 c = rp.xy + vec2(age * 0.055, age * 0.021);", // carried away by the current",
+      "        vec2 dr = sp - c;",
+      "        float dist = length(dr);",
+      "        float rad = 0.95 * sin(min(age / 2.9, 1.0) * 1.5707963);", // ease-out expansion",
+      "        float q = (dist - rad) / 0.15;",
+      "        float ring = exp(-q * q);",
+      "        float fade = 1.0 - age / 5.0; fade = fade * fade * (3.0 - 2.0 * fade);",
+      "        sp += dr * ring * 0.11 * fade;", // raw offset, not normalized: displacement vanishes at the drop point, no radial pinch",
+      "        rippleGlow += ring * fade;",
+      "      }",
+      "    }",
+      "  }",
+      "",
+      "  // Domain warp, three deep: warp of a warp of a warp. Each level",
+      "  // advects at its own rate — overlapping action, layers never in step.",
+      "  vec2 qq = vec2(",
+      "    fbm(sp + vec2(0.0, 0.0) + vec2(t * 0.100, t * 0.061)),",
+      "    fbm(sp + vec2(5.2, 1.3) + vec2(-t * 0.083, t * 0.097)));",
+      "  vec2 rr = vec2(",
+      "    fbm(sp + 2.8 * qq + vec2(1.7, 9.2) + vec2(t * 0.061 + 0.11, -t * 0.047)),",
+      "    fbm(sp + 2.8 * qq + vec2(8.3, 2.8) + vec2(-t * 0.052, t * 0.068 + 0.14)));",
+      "  float f = fbm(sp + 3.2 * rr + vec2(t * 0.034, -t * 0.023));",
+      "",
+      "  // Secondary action: a faint shimmer riding the current at ~40%",
+      "  // amplitude, phase-offset (+3.1), on a different rate and easing path.",
+      "  float shimmer = fbm(sp * 2.3 - rr * 1.4 + vec2(-t * 0.13 + 3.1, t * 0.089 + 1.2));",
+      "",
+      "  // Convergence: where the warp folds tight, light piles up.",
+      "  float conv = pow(clamp(1.0 - abs(f - 0.50) * 1.7, 0.0, 1.0), 3.0);",
+      "  float crest = pow(clamp(1.0 - abs(f - 0.52) * 4.6, 0.0, 1.0), 8.0);",
+      "",
+      "  // Color ramp: deep blue -> cyan -> violet -> deep purple, by warp depth.",
+      "  vec3 ramp = mix(vec3(0.05, 0.16, 0.80), vec3(0.16, 0.68, 0.94), clamp(f * 1.6 - 0.25, 0.0, 1.0));",
+      "  ramp = mix(ramp, vec3(0.47, 0.36, 1.00), clamp(length(qq) * 0.85 - 0.25, 0.0, 1.0));",
+      "  ramp = mix(ramp, vec3(0.34, 0.13, 0.78), clamp(length(rr) * 0.55 - 0.30, 0.0, 1.0) * 0.7);",
+      "",
+      "  float body = smoothstep(0.16, 0.88, f) * 0.34;",
+      "  float stream = pow(clamp(1.0 - abs(f - 0.58) * 2.1, 0.0, 1.0), 2.0) * 0.85;",
+      "  float inten = body + stream * (0.45 + 0.75 * conv);",
+      "  inten += (shimmer - 0.5) * 0.38 * stream;", // secondary shimmer, subordinate",
+      "  inten += rippleGlow * 0.45 * (0.3 + stream);",
+      "",
+      "  // Pool light: amplifies the local current where the hand rests.",
+      "  float poolGlow = 0.0;",
+      "  if (uOn > 0.003) {",
+      "    vec2 dm2 = p - uMouse;",
+      "    poolGlow = exp(-dot(dm2, dm2) / 0.55) * uOn * uPool;",
+      "    inten *= 1.0 + poolGlow * 1.1;",
+      "  }",
+      "",
+      "  vec3 col = vec3(0.039, 0.039, 0.039);", // site black #0A0A0A",
+      "  col += ramp * inten * 1.25;",
+      "  col += vec3(0.55, 0.62, 1.00) * poolGlow * stream * 0.35;",
+      "  col += vec3(1.0) * crest * conv * 0.85;", // white only at the tightest crests",
+      "",
+      "  // Soft edge falloff so the volume breathes against the black.",
+      "  col *= 1.0 - 0.38 * smoothstep(0.85, 2.0, length(p * vec2(0.72, 1.0)));",
+      "  col = col / (1.0 + col * 0.30);", // gentle filmic roll-off, no blow-out strobing",
+      "  col *= uTide * uFade;",
+      "  col = mix(vec3(0.039, 0.039, 0.039), col, uFade * 0.92 + 0.08);",
+      "  gl_FragColor = vec4(col, 1.0);",
+      "}"
+    ].join("\n");
 
-  var VERT_POINTS = [
-    "attribute vec4 a_seed;", /* r, angle0, size, brightness */
-    "uniform float uTime;",
-    "uniform float uPx;",
-    "varying vec3 v_c;",
-    "varying float v_a;",
-    "const vec3 ACCENT = vec3(0.522, 0.576, 0.780);",
-    "mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }",
-    "void main(){",
-    "  float r = a_seed.x;",
-    "  float omega = 0.22 * pow(0.27 / r, 1.5);",
-    "  float a = a_seed.y + uTime * omega;",
-    "  vec2 d = vec2(cos(a), sin(a)) * r;",
-    "  vec2 pp = rot(-0.30) * vec2(d.x, d.y * 0.40);",
-    "  float dop = 0.72 + 0.55 * clamp(-d.x / max(r, 0.0001), -1.0, 1.0);",
-    "  v_c = mix(ACCENT * 0.55, vec3(1.0), a_seed.w * 0.55);",
-    "  v_a = a_seed.w * dop;",
-    "  /* Back-side particles inside the horizon are occluded. */",
-    "  if (d.y > 0.0 && length(pp) < 0.205) {",
-    "    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);",
-    "    gl_PointSize = 0.0;",
-    "    v_a = 0.0;",
-    "    return;",
-    "  }",
-    "  gl_Position = vec4(pp, 0.0, 1.0);",
-    "  gl_PointSize = a_seed.z * uPx * (1.15 - 0.35 * r);",
-    "}"
-  ].join("\n");
-
-  var FRAG_POINTS = [
-    "precision highp float;",
-    "varying vec3 v_c;",
-    "varying float v_a;",
-    "void main(){",
-    "  float dist = length(gl_PointCoord - vec2(0.5));",
-    "  float a = smoothstep(0.5, 0.06, dist) * v_a;",
-    "  gl_FragColor = vec4(v_c, a);",
-    "}"
-  ].join("\n");
-
-  function compile(type, src) {
-    var sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      if (window.console) console.error("Anchor shader:", gl.getShaderInfoLog(sh));
-      gl.deleteShader(sh);
-      return null;
+    function compile(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        if (window.console) console.error("Liquid shader:", gl.getShaderInfoLog(sh));
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
     }
-    return sh;
+    var vs = compile(gl.VERTEX_SHADER, VERT);
+    var fs = compile(gl.FRAGMENT_SHADER, FRAG);
+    var prog = null;
+    if (vs && fs) {
+      prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
+    }
+
+    if (!prog) {
+      heroEl.classList.add("no-webgl");
+    } else {
+      gl.useProgram(prog);
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      var posLoc = gl.getAttribLocation(prog, "a_pos");
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      var U = {};
+      ["uRes", "uFlow", "uTime", "uTide", "uFade", "uMouse", "uVel", "uOn", "uWake", "uWakeStr", "uPool"]
+        .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      var rippleLocs = [];
+      for (var ri = 0; ri < 6; ri++) rippleLocs.push(gl.getUniformLocation(prog, "uRipples[" + ri + "]"));
+
+      var W = 0, H = 0;
+      var SCALE = 2.6;
+      function toFlowX(px) { return (px / (W || 1) - 0.5) * (W / Math.max(H, 1)) * SCALE; }
+      function toFlowY(py) { return (0.5 - py / (H || 1)) * SCALE; }
+
+      var simT = 0, flowT = 0, lastTs = -1;
+      var heroVisible = true;
+      var ptr = { tx: 0, ty: 0, x: 0, y: 0, seen: false, active: false };
+      var vel = { x: 0, y: 0 };
+      var wake = { x: 0, y: 0, str: 0 };
+      var presence = 0, pool = 0;
+      var scrollFade = 1;
+      var ripples = [];
+      for (var rj = 0; rj < 6; rj++) ripples.push({ x: 0, y: 0, t0: -100, live: 0 });
+      var rippleIdx = 0;
+
+      function resize() {
+        var r = heroEl.getBoundingClientRect();
+        W = Math.max(1, Math.floor(r.width)); H = Math.max(1, Math.floor(r.height));
+        var rs = Math.min(window.devicePixelRatio || 1, 1.25) * 0.72; // soft liquid upscales cleanly; keeps 60fps",
+        canvas.width = Math.max(2, Math.floor(W * rs));
+        canvas.height = Math.max(2, Math.floor(H * rs));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+
+      heroEl.addEventListener("pointermove", function (e) {
+        var r = canvas.getBoundingClientRect();
+        ptr.tx = e.clientX - r.left; ptr.ty = e.clientY - r.top;
+        if (!ptr.seen) { ptr.x = ptr.tx; ptr.y = ptr.ty; wake.x = ptr.tx; wake.y = ptr.ty; ptr.seen = true; }
+        ptr.active = true;
+      });
+      heroEl.addEventListener("pointerleave", function () { ptr.active = false; });
+      heroEl.addEventListener("pointerdown", function (e) {
+        var r = canvas.getBoundingClientRect();
+        var x = e.clientX - r.left, y = e.clientY - r.top;
+        ptr.tx = x; ptr.ty = y; ptr.active = true;
+        if (!ptr.seen) { ptr.x = x; ptr.y = y; wake.x = x; wake.y = y; ptr.seen = true; }
+        var rp = ripples[rippleIdx]; rippleIdx = (rippleIdx + 1) % 6;
+        rp.x = toFlowX(x); rp.y = toFlowY(y); rp.t0 = simT; rp.live = 1;
+      });
+
+      new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; }, { threshold: 0.02 }).observe(heroEl);
+
+      function frame(now) {
+        requestAnimationFrame(frame);
+        var dt = lastTs < 0 ? 0.016 : Math.min((now - lastTs) / 1000, 0.05);
+        lastTs = now;
+        if (!heroVisible || dt <= 0) return;
+        var speedScale = reduceMotion ? 0.3 : 1;
+        simT += dt * speedScale;
+
+        /* Tide: two detuned sines — the pulse as weather, not a front. */
+        var tide01 = 0.5 + 0.30 * Math.sin(simT * 0.52) + 0.20 * Math.sin(simT * 0.31 + 1.7);
+        tide01 = tide01 < 0 ? 0 : tide01 > 1 ? 1 : tide01;
+        flowT += dt * speedScale * (0.45 + 0.60 * tide01);
+        var tideGain = 0.84 + 0.34 * tide01;
+
+        /* Hand: heavy exponential smoothing (sine-class ease-in-out).
+           Position settles over ~500ms; velocity is the smoothed
+           derivative; the wake ghost lags further (~800ms class) and
+           its strength absorbs over ~1.5s after the stroke ends. */
+        var kPos = 1 - Math.exp(-dt * 3.4);
+        var prevX = ptr.x, prevY = ptr.y;
+        ptr.x += (ptr.tx - ptr.x) * kPos;
+        ptr.y += (ptr.ty - ptr.y) * kPos;
+        var kVel = 1 - Math.exp(-dt * 2.3);
+        vel.x += ((ptr.x - prevX) / dt - vel.x) * kVel;
+        vel.y += ((ptr.y - prevY) / dt - vel.y) * kVel;
+        var kWake = 1 - Math.exp(-dt * 1.7);
+        wake.x += (ptr.x - wake.x) * kWake;
+        wake.y += (ptr.y - wake.y) * kWake;
+        var speedPx = Math.sqrt(vel.x * vel.x + vel.y * vel.y);
+        var wakeTarget = ptr.active ? Math.min(speedPx / 320, 1) : 0;
+        wake.str += (wakeTarget - wake.str) * (1 - Math.exp(-dt * (wakeTarget > wake.str ? 1.9 : 0.75)));
+        presence += ((ptr.active ? 1 : 0) - presence) * (1 - Math.exp(-dt * (ptr.active ? 3.2 : 1.5)));
+
+        /* Pool: gathers only under a near-still hand, over ~2s;
+           drains slowly when the hand moves off or leaves. */
+        if (ptr.active && speedPx < 42) pool += (1 - pool) * (1 - Math.exp(-dt * 0.85));
+        else pool *= Math.exp(-dt * 0.65);
+
+        /* Scroll recession: the volume dims as you descend past it. */
+        var sTarget = 1 - Math.min(Math.max(window.scrollY / (H * 0.95 || 1), 0), 1);
+        scrollFade += (sTarget - scrollFade) * (1 - Math.exp(-dt * 3.0));
+        var fade = 0.16 + 0.84 * scrollFade;
+
+        /* Velocity into flow coords, clamped so a flick can't tear the liquid. */
+        var aspect = W / Math.max(H, 1);
+        var vx = vel.x / Math.max(W, 1) * aspect * SCALE;
+        var vy = -vel.y / Math.max(H, 1) * SCALE;
+        var vLen = Math.sqrt(vx * vx + vy * vy), vMax = 1.6;
+        if (vLen > vMax) { vx *= vMax / vLen; vy *= vMax / vLen; }
+
+        gl.uniform2f(U.uRes, canvas.width, canvas.height);
+        gl.uniform1f(U.uFlow, flowT);
+        gl.uniform1f(U.uTime, simT);
+        gl.uniform1f(U.uTide, tideGain);
+        gl.uniform1f(U.uFade, fade);
+        gl.uniform2f(U.uMouse, toFlowX(ptr.x), toFlowY(ptr.y));
+        gl.uniform2f(U.uVel, vx, vy);
+        gl.uniform1f(U.uOn, presence);
+        gl.uniform2f(U.uWake, toFlowX(wake.x), toFlowY(wake.y));
+        gl.uniform1f(U.uWakeStr, wake.str);
+        gl.uniform1f(U.uPool, pool);
+        for (var k = 0; k < 6; k++) {
+          var r2 = ripples[k];
+          if (r2.live && simT - r2.t0 > 5.2) r2.live = 0;
+          gl.uniform4f(rippleLocs[k], r2.x, r2.y, r2.t0, r2.live);
+        }
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      resize();
+      requestAnimationFrame(frame);
+      var rzTimer3;
+      window.addEventListener("resize", function () {
+        clearTimeout(rzTimer3);
+        rzTimer3 = setTimeout(resize, 180);
+      });
+    }
   }
-  function program(vsSrc, fsSrc) {
-    var vs = compile(gl.VERTEX_SHADER, vsSrc);
-    var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
-    if (!vs || !fs) return null;
-    var pr = gl.createProgram();
-    gl.attachShader(pr, vs);
-    gl.attachShader(pr, fs);
-    gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-    return pr;
-  }
 
-  var quadProg = program(VERT_QUAD, FRAG_QUAD);
-  var pointsProg = program(VERT_POINTS, FRAG_POINTS);
-  if (!quadProg || !pointsProg) { hero.classList.add("no-webgl"); gl = null; return; }
-
-  var quadBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-
-  /* Particle seeds: radii concentrated inward (pow 1.6), fixed
-     for the life of the page — orbits are continuous, nothing
-     is spawned or recycled at runtime. */
-  var seeds = new Float32Array(N_PARTICLES * 4);
-  for (var i = 0; i < N_PARTICLES; i++) {
-    var rr = 0.29 + Math.pow(Math.random(), 1.6) * (1.02 - 0.29);
-    seeds[i * 4] = rr;
-    seeds[i * 4 + 1] = Math.random() * Math.PI * 2;
-    seeds[i * 4 + 2] = 1.0 + Math.random() * 1.7;
-    seeds[i * 4 + 3] = 0.30 + Math.random() * 0.70;
-  }
-  var pointsBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, pointsBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
-  probe.particles = N_PARTICLES;
-
-  var qRes = gl.getUniformLocation(quadProg, "uRes");
-  var qTime = gl.getUniformLocation(quadProg, "uTime");
-  var qPos = gl.getAttribLocation(quadProg, "a_pos");
-  var pTime = gl.getUniformLocation(pointsProg, "uTime");
-  var pPx = gl.getUniformLocation(pointsProg, "uPx");
-  var pSeed = gl.getAttribLocation(pointsProg, "a_seed");
-
-  function resize() {
-    var rect = canvas.getBoundingClientRect();
-    var css = Math.max(2, Math.round(rect.width));
-    var dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
-    var scale = dpr * RENDER_SCALE;
-    canvas.width = Math.max(2, Math.round(css * scale));
-    canvas.height = canvas.width;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    probe.width = canvas.width;
-    probe.height = canvas.height;
-  }
-
-  function draw(t) {
-    gl.clearColor(0.039, 0.039, 0.039, 1.0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.disable(gl.BLEND);
-    gl.useProgram(quadProg);
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-    gl.enableVertexAttribArray(qPos);
-    gl.vertexAttribPointer(qPos, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(qRes, canvas.width, canvas.height);
-    gl.uniform1f(qTime, t);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    gl.useProgram(pointsProg);
-    gl.bindBuffer(gl.ARRAY_BUFFER, pointsBuf);
-    gl.enableVertexAttribArray(pSeed);
-    gl.vertexAttribPointer(pSeed, 4, gl.FLOAT, false, 0, 0);
-    gl.uniform1f(pTime, t);
-    gl.uniform1f(pPx, canvas.height / 340.0);
-    gl.drawArrays(gl.POINTS, 0, N_PARTICLES);
-    probe.frames++;
-  }
-
-  resize();
-
-  if (reduceMotion) {
-    /* One static frame of the same composition; no loop. */
-    draw(26.0);
-    probe.mode = "static";
-    hero.classList.add("anchor-live");
-    return;
-  }
-
-  probe.mode = "live";
-  var raf = 0, running = false, heroVisible = true, lastDraw = -1e9, t0 = -1;
-
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    if (t0 < 0) t0 = now;
-    if (now - lastDraw < FRAME_MS) return;
-    lastDraw = now;
-    draw((now - t0) / 1000);
-    if (!hero.classList.contains("anchor-live")) hero.classList.add("anchor-live");
-  }
-  function start() {
-    if (running || document.hidden || !heroVisible) return;
-    running = true;
-    probe.running = true;
-    t0 = -1; lastDraw = -1e9;
-    raf = requestAnimationFrame(frame);
-  }
-  function stop() {
-    running = false;
-    probe.running = false;
-    cancelAnimationFrame(raf);
-  }
-  new IntersectionObserver(function (en) {
-    heroVisible = en[0].isIntersecting;
-    if (heroVisible) start(); else stop();
-  }, { threshold: 0.02 }).observe(hero);
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) stop(); else start();
-  });
-  var rzTimer;
-  window.addEventListener("resize", function () {
-    clearTimeout(rzTimer);
-    rzTimer = setTimeout(resize, 180);
-  });
-  window.addEventListener("pagehide", function () {
-    stop();
-    var ext = gl.getExtension("WEBGL_lose_context");
-    if (ext) ext.loseContext();
-  });
-  start();
 })();
 """
-
-ANCHOR_TAG = '<script src="anchor.js" defer></script>'
+LIQUID_TAG = "<script>" + LIQUID_JS_FILE + "</script>"
 
 # ---------- Home ----------
 home_body = """  <section class="hero">
-    <div class="hero-anchor" aria-hidden="true"><canvas id="anchor"></canvas></div>
+    <canvas id="liquid" aria-hidden="true"></canvas>
     <div class="hero-vignette" aria-hidden="true"></div>
     <div class="hero-gloss" aria-hidden="true"></div>
     <div class="hero-content">
+      <p class="label">Adam Laloge</p>
       <h1>Design engineer</h1>
       <p class="intro">I build the software that tests medical devices, and I design how it feels to use. I'm finishing a B.S. in UX Design at WGU. Most of my work is internal and can't be shown, so I build in the open here, with an honest status line on everything.</p>
       <div class="hero-links">
@@ -762,33 +834,45 @@ home_body = """  <section class="hero">
     <div class="cards">
       <article class="card">
         <p class="label card-label">UWB Radar Research</p>
-        <p class="status">Now: In research</p>
-        <p>Ultra-wideband radar sensing on an NXP RW612 with an SR250: presence detection, fall detection, and contactless vitals, designed and built from the raw channel data up.</p>
+        <p class="status">Now: Prototype</p>
+        <p>Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. Everything above the vendor layer is designed and built from the channel data up: presence detection, fall detection, and contactless vitals.</p>
         <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Caregiver Demo</p>
-        <p class="status">Now: Complete</p>
-        <p>A progressive disclosure UI system that consolidates medical device information: what matters most at a glance, the rest one layer down, built to make it easier to care for patients.</p>
+        <p class="status">Now: Prototype, in usability testing</p>
+        <p>A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down.</p>
         <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Atlas</p>
         <p class="status">Now: Complete</p>
-        <p>A living map of this site. Every project, photo, book, and post is a point of light placed near the things it belongs with. A list shows pages. A map shows how the work connects. It is generated from the site itself, so it redraws as the site grows.</p>
+        <p>My site itself, drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
         <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">AI Software Factory</p>
         <p class="status">Now: Running</p>
-        <p>A two-plant software factory for agentic development. I direct agent teams through staged briefs with written acceptance checks and independent checker verification, and hold the spec approval, quality, budget, and publish gates.</p>
+        <p>A two-plant software factory for agentic development, built on a custom process of my own design. Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates.</p>
         <p><a class="card-link" href="factory.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Longwire</p>
         <p class="status">Now: Built</p>
-        <p>A lean, secure remote desktop: a Rust agent on my Mac streams the desktop to an iPhone web app, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.</p>
+        <p>Built to a tight requirement set: super secure, lean, lightweight, and easy to use. A progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.</p>
         <p><a class="card-link" href="longwire.html">View project &#8599;</a></p>
+      </article>
+      <article class="card">
+        <p class="label card-label">Caisson</p>
+        <p class="status">Now: Built</p>
+        <p>The local AI agent gateway, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. Policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.</p>
+        <p><a class="card-link" href="caisson.html">View project &#8599;</a></p>
+      </article>
+      <article class="card">
+        <p class="label card-label">Manifest</p>
+        <p class="status">Now: Built</p>
+        <p>The run-record and evidence store for my agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, so any action can be traced to what was asked, what was verified, and who signed off.</p>
+        <p><a class="card-link" href="manifest.html">View project &#8599;</a></p>
       </article>
     </div>
   </section>
@@ -803,6 +887,7 @@ home_body = """  <section class="hero">
 
   <section id="photography">
     <div class="panel">
+      <p class="label">Photography</p>
       <h2>Off the clock</h2>
       <p><a href="photography.html"><img class="teaser-img" src="photos/sunset-grass.jpg" alt="Sunset over calm water, seen through silhouetted beach grass"></a></p>
       <p><a href="photography.html">See the photography &#8599;</a></p>
@@ -811,49 +896,61 @@ home_body = """  <section class="hero">
 
   <section id="contact">
     <div class="panel">
+      <p class="label">Contact</p>
       <h2>Get in touch</h2>
       <p>Code and public projects live on GitHub: <a href="https://github.com/AStellarScene">github.com/AStellarScene</a>. Email: <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a>.</p>
     </div>
   </section>"""
 page("index.html", "Adam Joseph Laloge", DESC, "index.html",
-     home_body, ANCHOR_TAG, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg")
-open(os.path.join(SITE, "anchor.js"), "w").write(ANCHOR_JS_FILE)
-print("wrote anchor.js", len(ANCHOR_JS_FILE))
+     home_body, LIQUID_TAG, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg")
 
 # ---------- Work index ----------
 work_body = """  <section id="work">
+    <p class="label">Projects</p>
     <h1>Things I'm building</h1>
     <p class="section-note">The status line is the part to trust. Descriptions say what each project is meant to do.</p>
     <div class="cards">
       <article class="card">
         <p class="label card-label">UWB Radar Research</p>
-        <p class="status">Now: In research</p>
-        <p>Ultra-wideband radar sensing on an NXP RW612 with an SR250: presence detection, fall detection, and contactless vitals, designed and built from the raw channel data up.</p>
+        <p class="status">Now: Prototype</p>
+        <p>Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. Everything above the vendor layer is designed and built from the channel data up: presence detection, fall detection, and contactless vitals.</p>
         <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Caregiver Demo</p>
-        <p class="status">Now: Complete</p>
-        <p>A progressive disclosure UI system that consolidates medical device information: what matters most at a glance, the rest one layer down, built to make it easier to care for patients.</p>
+        <p class="status">Now: Prototype, in usability testing</p>
+        <p>A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down.</p>
         <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Atlas</p>
         <p class="status">Now: Complete</p>
-        <p>The site drawn as a galaxy instead of listed as pages. Every project, photo, book, world, and post is a point of light set near the things it belongs with, and points connect when you probe them. A list shows pages. A map shows how the work connects. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
+        <p>My site itself, drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
         <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">AI Software Factory</p>
         <p class="status">Now: Running</p>
-        <p>A two-plant software factory for agentic development. I direct agent teams through staged briefs with written acceptance checks and independent checker verification, and hold the spec approval, quality, budget, and publish gates.</p>
+        <p>A two-plant software factory for agentic development, built on a custom process of my own design. Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates.</p>
         <p><a class="card-link" href="factory.html">View project &#8599;</a></p>
       </article>
       <article class="card">
         <p class="label card-label">Longwire</p>
         <p class="status">Now: Built</p>
-        <p>A lean, secure remote desktop: a Rust agent on my Mac streams the desktop to an iPhone web app, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.</p>
+        <p>Built to a tight requirement set: super secure, lean, lightweight, and easy to use. A progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.</p>
         <p><a class="card-link" href="longwire.html">View project &#8599;</a></p>
+      </article>
+      <article class="card">
+        <p class="label card-label">Caisson</p>
+        <p class="status">Now: Built</p>
+        <p>The local AI agent gateway, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. Policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.</p>
+        <p><a class="card-link" href="caisson.html">View project &#8599;</a></p>
+      </article>
+      <article class="card">
+        <p class="label card-label">Manifest</p>
+        <p class="status">Now: Built</p>
+        <p>The run-record and evidence store for my agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, so any action can be traced to what was asked, what was verified, and who signed off.</p>
+        <p><a class="card-link" href="manifest.html">View project &#8599;</a></p>
       </article>
     </div>
   </section>"""
@@ -867,6 +964,7 @@ def project(fname, name, status, paras, bullets=None):
             "      <li>%s</li>" % b for b in bullets) + "\n    </ul>"
     body = """  <section>
     <div class="panel">
+    <p class="label">Project</p>
     <h1>%s</h1>
     <p class="status">Now: %s</p>
 %s%s
@@ -874,35 +972,6 @@ def project(fname, name, status, paras, bullets=None):
     </div>
   </section>""" % (name, status, "\n".join("    <p>%s</p>" % p for p in paras), bl)
     page(fname, "%s — Adam Joseph Laloge" % name, PROJ_DESCS.get(fname, DESC), "work.html", body)
-
-project("benchlab.html", "BenchLab", "In planning",
-    ["A testing simulator that runs in the browser. It's the public twin of the test-platform work I do at my job, rebuilt from scratch with nothing proprietary: the workflow is real, the device under test is simulated.",
-     "I'm building it alongside my WGU prototyping courses. It isn't in testing yet: the first usability test comes once there's a prototype to put in front of people, and what it turns up will decide what the next version changes."],
-    ["Build a test in a visual editor, step by step",
-     "Run it against a simulated device and watch it execute",
-     "Get a traceability report tying each step to its requirement",
-     "An agent layer turns plain-English protocols into executable test steps"])
-
-project("pace.html", "Pace", "In development",
-    ["A planner for self-paced degree programs. Enter your courses and a target finish date and get a week-by-week plan with an ahead-or-behind readout.",
-     "Pace is generalized from the system I run my own WGU degree on: a fixed finish date, a weekly pace that has to hold, and no credit for work that hasn't happened yet."],
-    ["Week-by-week plan from your course list and target date",
-     "Ahead-or-behind readout based on what you have actually finished",
-     "Replans when a course slips, instead of pretending it didn't"])
-
-project("rotation.html", "Rotation", "In development",
-    ["A five-day packed-lunch rotation, turned into a tool anyone can use. It's the rotation I'm adopting myself; Rotation is the version that doesn't live in my head.",
-     "Pick the week's meals and get the grocery list for them, checked against what you already have at home so you don't buy a second bag of rice."],
-    ["A five-day lunch rotation you can change to your own meals",
-     "Grocery list generated from the week's picks",
-     "Pantry check against what you already have"])
-
-project("slip.html", "Slip", "Planned, not started",
-    ["A pause before small purchases. Enter a price and how often it recurs, and Slip translates it into days of delay on your savings targets: not what it costs, but what it pushes back.",
-     "Local data only. No bank connection, no account."],
-    ["Price and frequency in, days of delay out",
-     "A 48-hour park-it hold list for undecided purchases",
-     "A running total of delay avoided"])
 
 project("lucent.html", "Lucent Launcher", "In development",
     ["A native Minecraft launcher written in Rust with GTK4 and Libadwaita. The interface is declared in GtkBuilder XML; installation, metadata handling, launch-command construction, and process prep run in Rust worker code, off the UI thread.",
@@ -913,41 +982,58 @@ project("lucent.html", "Lucent Launcher", "In development",
      "Modrinth discovery and profile-scoped content, including resource packs",
      "Microsoft sign-in held in the system keyring"])
 
-project("radar.html", "UWB Radar Research", "In research",
-    ["Ultra-wideband radar sensing built on NXP hardware: an FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and a stream of raw channel impulse response data. There is no library above that layer: everything from the raw channel data to a detection is mine to design and build.",
-     "The design problem: the sensor returns a one-dimensional range profile, energy against distance, with no angle and roughly thirty centimetres of range resolution. The algorithm work the problem requires is separating a person from the room's clutter in that profile, confirming events over time instead of trusting any single frame, and reading contactless vitals out of the same stream. The targets are presence detection, fall detection, and vitals.",
-     "Where it stands: active research. The hardware work runs alongside it: an enclosure and mounting designed around the board's constraints, WiFi and a single USB-C connection, and nothing near the antennas that would block the signal."],
-    ["NXP FRDM-RW612 host with an SR250 UWB shield",
-     "Presence and fall detection designed from raw CIR",
-     "Contactless vitals from the same stream",
-     "Enclosure and mounting in design"])
+project("radar.html", "UWB Radar Research", "Prototype",
+    ["Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the channel data up.",
+     "The work is detailed scientific research, pushing the limits of algorithm design with novel concepts. The targets are presence detection, fall detection, and contactless vitals."],
+    ["NXP FRDM-RW612 host with an SR250 shield",
+     "Everything above the vendor layer designed and built from the channel data up",
+     "Presence detection, fall detection, and contactless vitals",
+     "Detailed scientific research: novel algorithm concepts"])
 
-project("caregiver-demo.html", "Caregiver Demo", "Complete",
-    ["A progressive disclosure UI system for medical device information. The information was scattered across systems; this consolidates it into one interface organized by what care needs first: the essentials sit on the surface, readable at a glance under time pressure, and the depth sits one layer down, reachable without hunting. The point of the layering is simple: make it easier to care for patients.",
-     "I built it from the ground up: the research, the interface, and the code behind it. It was also built to survive a live room. When the connection dropped during a demonstration, it recovered on its own in seconds, because recovery was designed in rather than improvised.",
-     "Where it stands: complete. It was demonstrated live to company leadership, and the people who used it found it easy to use."],
-    ["Medical device information consolidated into one system",
-     "Progressive disclosure: glance first, depth one layer down",
+project("caregiver-demo.html", "Caregiver Demo", "Prototype, in usability testing",
+    ["A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down.",
+     "Designed and built end-to-end, from research through code, and demonstrated live to executive leadership."],
+    ["Medical device information consolidated into one interface",
+     "Progressive disclosure: essentials on the surface, depth one layer down",
      "Designed and built end to end, research through code",
-     "Self-recovering connection, designed in"])
+     "Demonstrated live to executive leadership"])
 
 project("factory.html", "AI Software Factory", "Running",
-    ["A two-plant software factory for agentic development. Internal projects run on a personal AI agent harness; external projects run chiefly on GitHub Copilot. The agent harnesses in use are advanced-stage project automation systems.",
-     "I direct agent teams through staged briefs with written acceptance checks and independent checker verification, and I hold the spec approval, quality, budget, and publish gates. The work runs through agent sessions, including remote sessions hosted on my own Mac, alongside Copilot CLI sessions. Recent builds run this way include this site and a Godot game project.",
-     "The design comes out of research into current multi-agent development methods: orchestration patterns, verification and checker gates, and model selection and evaluation, codified into the factory's canonical design spec."],
-    ["Two plants: a personal agent harness inside, GitHub Copilot outside",
+    ["A two-plant software factory for agentic development, built on a custom process of my own design: internal projects run on one agent harness, external projects chiefly on a second harness. The agent harnesses in use are advanced-stage project automation systems.",
+     "Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates. Development runs in directed agent sessions: each session works from a written brief with defined acceptance checks, in stages, and its output is verified by a separate checker before it is accepted.",
+     "The process comes out of research into current multi-agent development methods across the industry: orchestration patterns, verification and checker gates, and model selection and evaluation, codified into an original process design, the factory's canonical design spec. Deployment runs in small staged increments behind acceptance gates, with test suites designed up front from traceable requirements, so releases stay fast, evidenced, and reversible."],
+    ["Two plants: internal projects on one agent harness, external chiefly on a second",
      "Staged briefs with written acceptance checks",
      "Independent checker verification before anything ships",
      "Spec approval, quality, budget, and publish gates held by me"])
 
 project("longwire.html", "Longwire", "Built",
-    ["A remote desktop built to a tight requirement set: super secure, lean, lightweight, and easy to use, with nothing extra. A Rust agent on my Mac streams the desktop to an iPhone web app over modern encryption, with no port forwarding.",
-     "H.265 video with an H.264 fallback keeps latency at game-streaming levels. The control surface is first-class: easy mouse cursor control and zooming, designed for touch from the start.",
-     "Where it is going: Longwire is being developed into the remote harness for my local agents and the gating engine for their approvals, so agent work can be steered and signed off from anywhere."],
-    ["Rust agent on the Mac, iPhone web app as the client",
-     "Modern encryption, no port forwarding",
+    ["Built to a tight requirement set: super secure, lean, lightweight, and easy to use, with nothing extra. It is a progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding.",
+     "H.265 video with H.264 fallback keeps latency at game-streaming levels. The control surface is first-class: easy mouse cursor control and zooming, designed for touch from the start.",
+     "It is being developed into the remote harness for my local agents and the gating engine for their approvals, so agent work can be steered and signed off from anywhere."],
+    ["Progressive web app first, latest web technology and encryption",
+     "Rust agent on the Mac, no port forwarding",
      "H.265 video with H.264 fallback",
      "Touch-first control surface: cursor control and zooming"])
+
+project("caisson.html", "Caisson", "Built",
+    ["The sealed crossing between my local agents and the cloud, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. All agent traffic crosses one local gateway, where policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.",
+     "Every crossing is logged with its cost, latency, and policy decision.",
+     "Where it stands: built. If the cloud side is unreachable, local work continues on local models alone."],
+    ["One crossing point: all agent traffic crosses one local gateway",
+     "Policy decides: local open-weight model, cloud agent, or never leaves",
+     "Every crossing logged with cost, latency, and policy decision",
+     "Local work continues on local models if the cloud is unreachable"])
+
+project("manifest.html", "Manifest", "Built",
+    ["The record of the system, and the third piece alongside Longwire and Caisson: every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, and Caisson's crossing log lands in the same record.",
+     "Longwire assembles its gate evidence packets from it, so any agent action can be traced to what was asked, what was verified, and who signed off.",
+     "Where it stands: built. The record is tamper-evident and never quietly rewritten: a correction is a new entry, not an edit."],
+    ["Every run recorded: brief, acceptance checks, checker verdicts, gate decisions, costs",
+     "Caisson's crossing log lands in the same record",
+     "Gate evidence packets assembled for Longwire from the record",
+     "Append-only and tamper-evident: corrections are new entries, never edits",
+     "Full trace: what was asked, what was verified, who signed off"])
 
 # ---------- Machine Time ----------
 # Adam's working method, developed 2026-11-16: agents supply parallel
@@ -956,7 +1042,8 @@ project("longwire.html", "Longwire", "Built",
 MT_DESC = "Machine Time is Adam Laloge's development method: parallel agent production, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time."
 mt_body = """  <section>
     <div class="panel">
-      <h1>Work in machine time. Sign in human time.</h1>
+      <p class="label">Machine Time</p>
+      <h2>Work in machine time. Sign in human time.</h2>
       <p>Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs side by side inside the same day.</p>
       <p>The point is not raw speed. The point is control at production speed. Agents can expand the amount of work in motion. They cannot expand the amount of work I can honestly verify. The method keeps those two numbers from pretending to be the same.</p>
       <div class="mt-lanes" id="mt-clocks">
@@ -979,6 +1066,7 @@ mt_body = """  <section>
   </section>
 
   <section>
+    <p class="label">Limits</p>
     <h2>Three things cap machine time</h2>
     <p class="section-note">Machine time has three hard limits. They decide how much of it is usable.</p>
     <div class="cards">
@@ -1011,6 +1099,7 @@ mt_body = """  <section>
 
   <section>
     <div class="panel">
+      <p class="label">Economics</p>
       <h2>The scarce part moved</h2>
       <p>Skilled human time used to be spent producing the work, so it was rationed with long plans and few attempts. Agent production changes where the ration sits. Drafts, research, and code are cheap to generate. Judgment is not. I spend human time before production on intent and after production on verification. Everything between those points has to earn its place by being checkable.</p>
       <div class="mt-stats">
@@ -1033,6 +1122,7 @@ mt_body = """  <section>
 
   <section>
     <div class="panel">
+      <p class="label">Workflow</p>
       <h2>The machine-time workflow</h2>
       <p>I run the same sequence each time. The order matters: intent before production, evidence before review, signature before release.</p>
       <ol class="mt-steps mt-flow">
@@ -1040,7 +1130,7 @@ mt_body = """  <section>
         <li><span class="mt-step-head"><strong>Split by clock.</strong><span class="mt-clock">Human time</span></span> Separate production from judgment. Agents take research, drafting, implementation, and test execution. I keep scope decisions, tradeoffs, and anything that changes the intent.</li>
         <li><span class="mt-step-head"><strong>Assign lanes with boundaries.</strong><span class="mt-clock">Human time</span></span> Each agent gets a bounded task, the files or sources it may touch, and the output I expect back. Parallel work without boundaries creates collisions and a larger mess to review.</li>
         <li><span class="mt-step-head"><strong>Produce in checkpoints.</strong><span class="mt-clock machine">Machine time</span></span> Work comes back in small pieces, with notes: what changed, what was assumed, and what still needs checking. A large silent dump is not accepted.</li>
-        <li><span class="mt-step-head"><strong>Run the machine gates.</strong><span class="mt-clock machine">Machine time</span></span> Builds, tests, static analysis, and security checks run before human review, and the unit's stated invariants are checked alongside them. If a machine can settle a question, a machine settles it. Failures go back with the output attached.</li>
+        <li><span class="mt-step-head"><strong>Run the machine gates.</strong><span class="mt-clock machine">Machine time</span></span> Builds, tests, static analysis, and security checks run before human review. If a machine can settle a question, a machine settles it. Failures go back with the output attached.</li>
         <li><span class="mt-step-head"><strong>Review against the intent.</strong><span class="mt-clock machine">Machine time</span></span> A fresh-context reviewer compares the result with the intent and looks for mismatches: extra behavior, missing edge cases, weak tests, and claims the evidence does not support.</li>
         <li><span class="mt-step-head"><strong>Verify and sign.</strong><span class="mt-clock">Human time</span></span> I check the failure paths, confirm the tests prove the claim, and sign the specific change. If I cannot explain why it is safe to ship, it goes back.</li>
         <li><span class="mt-step-head"><strong>Ship contained and record it.</strong><span class="mt-clock both">Human + machine</span></span> Release in small increments, behind a flag when the change calls for it, with monitoring and a rollback path. The record keeps the intent, the diff, the test output, the decision, and the known limits.</li>
@@ -1049,26 +1139,7 @@ mt_body = """  <section>
   </section>
 
   <section>
-    <h2>The shape of the machine side</h2>
-    <p class="section-note">The workflow is the sequence. This is the shape of the production side that runs inside it.</p>
-    <ul class="mt-shape">
-      <li><strong>Specialists, not generalists.</strong> Each agent holds one role: test writer, reviewer, migrations, documentation. A narrow role with named exclusions beats a capable agent with a vague one.</li>
-      <li><strong>Units, not assignments.</strong> The job is cut into units before production starts. Each unit names its inputs, its outputs, and what it may not touch. The quality of the cut decides the quality of everything after it.</li>
-      <li><strong>Loops are capped.</strong> An agent gets a fixed number of passes to satisfy its checks. Past the cap it stops and escalates, with the failure attached. Wandering is not persistence.</li>
-      <li><strong>The gate is the merge.</strong> Nothing joins the main line on anyone's say-so. Tests pass, the stated invariants hold, and a rollback path exists, or the unit goes back.</li>
-      <li><strong>Every action is logged.</strong> Each agent action is timestamped: what changed, what check ran, what came back. The log is the traceability record, written while the work happens instead of reconstructed after it.</li>
-    </ul>
-    <div class="panel mt-ends-panel">
-      <p class="label">The gate</p>
-      <ul class="mt-ends">
-        <li><strong>Merged.</strong> Tests pass, the stated invariants hold, and a rollback path exists. The unit joins the main line.</li>
-        <li><strong>Returned.</strong> A check fails, and the unit goes back with the output attached. Second loop of three.</li>
-        <li><strong>Escalated.</strong> The third loop fails too. The unit stops there, and a human decides what happens to it.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section>
+    <p class="label">Verification</p>
     <h2>Reviewing at machine time: the human in the loop</h2>
     <p class="section-note">Review is the control point. I do not read every generated line, and I do not approve work I have not checked. The review follows a fixed order, so attention goes to fit, proof, and failure paths before style.</p>
     <ol class="mt-steps mt-checks">
@@ -1083,6 +1154,7 @@ mt_body = """  <section>
   </section>
 
   <section>
+    <p class="label">Receipts</p>
     <h2>The receipts</h2>
     <p class="section-note">The method leaves records that can be inspected after the fact. These are not testimonials. They are live work, build history, and dated entries.</p>
     <div class="cards">
@@ -1142,7 +1214,8 @@ page("machine-time.html", "Machine Time · Adam Joseph Laloge", MT_DESC,
 # ---------- About ----------
 about_body = """  <section id="about">
     <div class="panel">
-    <h1>About</h1>
+    <p class="label">About</p>
+    <h2>About</h2>
     <p>I'm Adam Laloge, 23. I work as an engineering test technician at a medical-device lab in Batesville, Indiana. Most of my time goes to building test software: the programs that run the tests, the interfaces technicians use, and the agent workflows that help build both.</p>
     <p>I call myself a design engineer. I research the people a system serves, design the interface, and write the code behind it. I started in software development and moved to a UX degree because the design questions were the interesting ones. The longer version of that is <a href="blog-the-title-is-splitting.html">here</a>.</p>
     <p>I'm finishing a B.S. in UX Design at WGU, done by the end of January. Some projects here started as coursework. I would rather ship the working version than leave it sitting in a course document.</p>
@@ -1154,6 +1227,7 @@ about_body = """  <section id="about">
 
   <section id="contact">
     <div class="panel">
+    <p class="label">Contact</p>
     <h2>Get in touch</h2>
     <p>Code and public projects live on GitHub: <a href="https://github.com/AStellarScene">github.com/AStellarScene</a>. Email: <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a>.</p>
     </div>
@@ -1166,7 +1240,8 @@ page("about.html", "About — Adam Joseph Laloge", ABOUT_DESC, "about.html", abo
 # Do not add a third or fourth slice to an existing band.
 latent_body = """  <div class="world-ambient" aria-hidden="true"></div>
   <section class="latent-head">
-    <h1>Worlds imagined by computers</h1>
+    <p class="label">Dreamscape</p>
+    <h2>Worlds imagined by computers</h2>
     <p class="section-note">I simply directed them.</p>
   </section>
 
@@ -2339,7 +2414,8 @@ for _label, _statuses in FLOWS:
         _flow_blocks.append(flow_block(_label, _group))
 
 bookshelf_body = """  <section id="bookshelf">
-    <h1>The bookshelf</h1>
+    <p class="label">Bookshelf</p>
+    <h2>The bookshelf</h2>
     <p>My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting. Drag or swipe through the covers. Tap one to bring it to the front.</p>
 %s
     <p class="section-note">The to-read shelf is the shortlist I'm picking between. I haven't started one yet; when I do, it moves to the top shelf.</p>
@@ -2557,6 +2633,7 @@ def _cap(item):
 def resume_body():
     data = json.load(open(os.path.join(SITE, "resume-data.json"), encoding="utf-8"))
     out = ['<section id="resume">']
+    out.append('  <p class="label">Resume</p>')
     out.append('  <h1>%s</h1>' % _md(data["name"]))
     out.append('  <p class="resume-headline">%s</p>' % _md(data["headline"]))
     contact = [("Location", data["location"], None),
@@ -2769,33 +2846,6 @@ def load_posts():
 POSTS = load_posts()
 
 
-# Reading progress hairline for post pages (Stage 3): a fixed accent
-# hairline at the top of the viewport whose fill tracks how far the
-# reader has scrolled. Post pages only — page() receives it as
-# extra_js and blog_post_body() emits the element.
-PROGRESS_JS = """<script>
-(function () {
-  var fill = document.querySelector('.post-progress-fill');
-  if (!fill) return;
-  var ticking = false;
-  function update() {
-    ticking = false;
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    var f = max > 0 ? window.scrollY / max : 0;
-    if (f < 0) f = 0;
-    if (f > 1) f = 1;
-    fill.style.transform = 'scaleX(' + f + ')';
-  }
-  window.addEventListener('scroll', function () {
-    if (!ticking) { ticking = true; requestAnimationFrame(update); }
-  }, { passive: true });
-  window.addEventListener('resize', update);
-  update();
-})();
-</script>
-"""
-
-
 def blog_index_body():
     rows = []
     for p in POSTS:
@@ -2806,6 +2856,7 @@ def blog_index_body():
     </article>""" % (p["fname"], _esc(p["title"]), p["date_long"], p["mins"], _esc(p["desc"])))
     listing = "\n".join(rows) if rows else "    <p>Nothing here yet.</p>"
     return """  <section class="blog-head">
+    <p class="label">Writing</p>
     <h1>Blog</h1>
     <p class="intro">Notes and essays, newest first.</p>
   </section>
@@ -2815,42 +2866,15 @@ def blog_index_body():
 
 
 def blog_post_body(p):
-    # Prev/next are the post's neighbours in POSTS order (newest
-    # first — the same order as the index and the feed): the entry
-    # above this one is the newer post, the entry below is the older.
-    i = next(j for j, q in enumerate(POSTS) if q["slug"] == p["slug"])
-    newer = POSTS[i - 1] if i > 0 else None
-    older = POSTS[i + 1] if i + 1 < len(POSTS) else None
-    cards = []
-    if older:
-        cards.append("""      <a class="post-nav-card post-nav-older" href="%s">
-        <span class="post-nav-k">&larr; Older post</span>
-        <span class="post-nav-t">%s</span>
-      </a>""" % (older["fname"], _esc(older["title"])))
-    else:
-        cards.append('      <span class="post-nav-empty"></span>')
-    if newer:
-        cards.append("""      <a class="post-nav-card post-nav-newer" href="%s">
-        <span class="post-nav-k">Newer post &rarr;</span>
-        <span class="post-nav-t">%s</span>
-      </a>""" % (newer["fname"], _esc(newer["title"])))
-    else:
-        cards.append('      <span class="post-nav-empty"></span>')
-    nav = "\n".join(cards)
-    return """  <div class="post-progress" aria-hidden="true"><span class="post-progress-fill"></span></div>
-  <article class="post">
-    <header class="post-head">
-      <h1>%s</h1>
-      <p class="post-meta">%s &middot; %d min read</p>
-    </header>
+    return """  <article class="post">
+    <p class="label">Blog</p>
+    <p class="post-meta">%s &middot; %d min read</p>
+    <h1>%s</h1>
     <div class="post-body">
 %s
     </div>
-    <nav class="post-nav" aria-label="More posts">
-%s
-    </nav>
     <p class="post-foot"><a href="blog.html">&larr; All posts</a></p>
-  </article>""" % (_esc(p["title"]), p["date_long"], p["mins"], p["html"], nav)
+  </article>""" % (p["date_long"], p["mins"], _esc(p["title"]), p["html"])
 
 
 def write_feed():
@@ -3035,8 +3059,7 @@ def _map_group(heading, page_href, region):
             '        <ul>\n%s\n        </ul>\n'
             '      </div>') % (page_href, heading, lis)
 
-sitemap_body = """  <h1 class="sr-only">Atlas</h1>
-  <canvas id="latent-map" aria-hidden="true"></canvas>
+sitemap_body = """  <canvas id="latent-map" aria-hidden="true"></canvas>
   <div id="latent-hit"></div>
   <div class="latent-glass-layer" aria-hidden="true"></div>
   <script>document.body.classList.add('sitemap-body');</script>
@@ -3140,12 +3163,33 @@ LATENT_MAP_JS = r"""<script>
     projects: [[153, 81, 22], [226, 182, 92], [255, 242, 198]],
     writing: [[48, 34, 119], [150, 130, 255], [226, 218, 255]]
   };
-  // Dark is the only theme (redesign Stage 1, 2026-12-13: the light
-  // theme and its ink mode were deleted site-wide). DARK stays as a
-  // constant so the frame loop's colour decisions read as before;
-  // every ink branch below is unreachable and its palette constants
-  // are gone.
-  var DARK = true;
+  // Ink mode (Adam, 2026-11-17): in the light theme the map is not a
+  // galaxy -- it is ink spilled on graph paper. One graphite ramp for
+  // every region (pale at the thin edges, deep ink at the dense core),
+  // a paper ground, and the grid showing through the dust lanes.
+  // DARK mirrors the visitor's theme; applyTheme() below swaps the
+  // sprite sets when the toggle flips it.
+  var PALS_INK = [[198, 199, 204], [105, 107, 114], [25, 26, 30]];
+  var INK_RGB = [35, 37, 41];
+  var INK_CSS = '#26282D';
+  var PAPER = '#F2F1EC';
+  var DARK = document.documentElement.getAttribute('data-theme') !== 'light';
+  function drawPaperGrid(g) {
+    g.save();
+    g.lineWidth = 1;
+    g.beginPath();
+    g.strokeStyle = 'rgba(35, 37, 41, 0.050)';
+    for (var gx = 13; gx < W; gx += 26) { g.moveTo(gx, 0); g.lineTo(gx, H); }
+    for (var gy = 13; gy < H; gy += 26) { g.moveTo(0, gy); g.lineTo(W, gy); }
+    g.stroke();
+    g.beginPath();
+    g.strokeStyle = 'rgba(35, 37, 41, 0.085)';
+    for (var mx = 65; mx < W; mx += 130) { g.moveTo(mx, 0); g.lineTo(mx, H); }
+    for (var my = 65; my < H; my += 130) { g.moveTo(0, my); g.lineTo(W, my); }
+    g.stroke();
+    g.restore();
+  }
+  var probeSpriteInk = makeGlow(INK_RGB);
   var fbmField = null, ridgeField = null, distArr = null, angBinArr = null;
   var improvedSprites = {}, filamentSprites = {}, dustFieldSprite = null, improvedReady = false;
   function makePeriodicNoise(freq, seed) {
@@ -3404,6 +3448,21 @@ LATENT_MAP_JS = r"""<script>
   });
   generateImproved();
   buildFogStamps();
+
+  // Theme flips rebuild the sprite sets in the other mode: coloured
+  // nebula sprites for dark, graphite ink sprites for light. The
+  // frame loop reads DARK for every colour decision, so a flip is
+  // just new sprites plus the flag.
+  function applyTheme() {
+    DARK = document.documentElement.getAttribute('data-theme') !== 'light';
+    generateImproved();
+    items.forEach(function (p) { p.sprite = makeGlow(DARK ? p.rgb : INK_RGB); });
+    filler.forEach(function (p) { p.sprite = makeGlow(DARK ? p.rgb : INK_RGB); });
+    sparks = [];
+    if (DARK) buildSparks();
+    comets.length = 0;
+  }
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   var filler = [];
   var seed = 987654321;
@@ -4183,7 +4242,7 @@ LATENT_MAP_JS = r"""<script>
 
 page("blog.html", "Blog \u2014 Adam Joseph Laloge", BLOG_DESC, "blog.html", blog_index_body())
 for _p in POSTS:
-    page(_p["fname"], _p["title"] + " \u2014 Adam Joseph Laloge", _p["desc"] or BLOG_DESC, "blog.html", blog_post_body(_p), PROGRESS_JS)
+    page(_p["fname"], _p["title"] + " \u2014 Adam Joseph Laloge", _p["desc"] or BLOG_DESC, "blog.html", blog_post_body(_p))
 write_feed()
 write_sitemap()
 
