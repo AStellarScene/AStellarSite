@@ -991,10 +991,9 @@ project("caregiver-demo.html", "Caregiver Demo", "Prototype, in usability testin
      "Demonstrated live to executive leadership"])
 
 project("factory.html", "AI Software Factory", "Running",
-    ["A two-plant software factory for agentic development, built on a custom process of my own design: internal projects run on one agent harness, external projects chiefly on a second harness. The agent harnesses in use are advanced-stage project automation systems.",
-     "Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates. Development runs in directed agent sessions: each session works from a written brief with defined acceptance checks, in stages, and its output is verified by a separate checker before it is accepted.",
-     "The process comes out of research into current multi-agent development methods across the industry: orchestration patterns, verification and checker gates, and model selection and evaluation, codified into an original process design, the factory's canonical design spec. Deployment runs in small staged increments behind acceptance gates, with test suites designed up front from traceable requirements, so releases stay fast, evidenced, and reversible."],
-    ["Two plants: internal projects on one agent harness, external chiefly on a second",
+    ["A two-plant software factory for agentic development, built on a custom process of my own design: internal projects run on one agent harness, external projects chiefly on a second.",
+     "Agent teams work in stages from written briefs with acceptance checks. A separate checker verifies the output before anything is accepted, and the spec, quality, budget, and publish gates stay with me."],
+    ["Releases in small staged increments, test suites designed up front",
      "Staged briefs with written acceptance checks",
      "Independent checker verification before anything ships",
      "Spec approval, quality, budget, and publish gates held by me"])
