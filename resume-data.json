@@ -27,7 +27,8 @@
   {
    "category": "Software Development",
    "items": [
-    "Python, C# and .NET, C++, JavaScript, and Rust",
+    "Python, C# and .NET, C++, JavaScript, TypeScript, and Rust",
+    "React, Svelte, FastAPI, and Node.js",
     "test automation and test software",
     "full stack web development",
     "SQL",
