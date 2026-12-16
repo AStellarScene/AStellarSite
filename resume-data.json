@@ -22,7 +22,15 @@
   },
   {
    "category": "AI Systems Design",
-   "items": []
+   "items": [
+    "Agent systems: software factory design and operation",
+    "staged briefs, acceptance checks, and checker review with human sign off",
+    "agentic development with Muse, GitHub Copilot, Grok Build, OpenAI, and Claude",
+    "Local AI: open weight models",
+    "agent installation (OpenClaw) and LLM harness work",
+    "model selection, evaluation, and output validation",
+    "Integration: RAG and MCP for CAD and test harnesses"
+   ]
   },
   {
    "category": "Software Development",
