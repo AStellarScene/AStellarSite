@@ -985,7 +985,7 @@ page("work.html", "Projects — Adam Joseph Laloge", WORK_DESC, "work.html", wor
 def project(fname, name, status, paras, bullets=None):
     bl = ""
     if bullets:
-        bl = "\n    <h3>What it does</h3>\n    <ul>\n" + "\n".join(
+        bl = "\n    <h2 class=\"proj-sub\">What it does</h2>\n    <ul>\n" + "\n".join(
             "      <li>%s</li>" % b for b in bullets) + "\n    </ul>"
     body = """  <section>
     <div class="panel">
@@ -2416,7 +2416,7 @@ def flow_block(label, books):
             </div>
           </div>
         </div>
-        <h3 class="fc-title bd-title">%s</h3>
+        <h2 class="fc-title bd-title">%s</h2>
         <p class="fc-meta">by <span class="bd-author">%s</span></p>
         <p class="fc-blurb bd-blurb">%s</p>
         <div class="fc-progress"><span class="fc-bar bd-bar"></span></div>
@@ -2676,9 +2676,9 @@ def resume_body():
             out.append('    <div class="contact-spacer" aria-hidden="true"></div>')
     out.append('  </div>')
     out.append('  <p><a class="pill pill-primary" href="resume.pdf" download>Download PDF &#8599;</a></p>')
-    out.append('  <h3>Summary</h3>')
+    out.append('  <h2>Summary</h2>')
     out.append('  <p class="res-summary">%s</p>' % _md(data["summary"]))
-    out.append('  <h3>Skills</h3>')
+    out.append('  <h2>Skills</h2>')
     out.append('  <div class="skills-ledger">')
     for i, cat in enumerate(data["skills"], 1):
         out.append('    <div class="ledger-row">')
@@ -2690,7 +2690,7 @@ def resume_body():
         out.append('      <p class="ledger-items">%s</p>' % "; ".join(_md(it) for it in cat["items"]))
         out.append('    </div>')
     out.append('  </div>')
-    out.append('  <h3>Experience</h3>')
+    out.append('  <h2>Experience</h2>')
     for job in data["experience"]:
         parts = [p.strip() for p in job["org"].split("|")]
         company = parts[0]
@@ -2708,7 +2708,7 @@ def resume_body():
             lead = '<strong>%s:</strong> ' % _md(b["lead"]) if b["lead"] else ""
             out.append('    <li>%s%s</li>' % (lead, _md(b["text"])))
         out.append('  </ul>')
-    out.append('  <h3>Projects</h3>')
+    out.append('  <h2>Projects</h2>')
     out.append('  <div class="proj-grid">')
     for proj in data["projects"]:
         out.append('    <div class="proj-card">')
@@ -2725,7 +2725,7 @@ def resume_body():
                 out.append('      <p>%s</p>' % _md(text))
         out.append('    </div>')
     out.append('  </div>')
-    out.append('  <h3>Education</h3>')
+    out.append('  <h2>Education</h2>')
     for ed in data["education"]:
         eparts = [p.strip() for p in ed["school"].split("|")]
         eschool = eparts[0]
@@ -2740,7 +2740,7 @@ def resume_body():
         out.append('  </div>')
         for ln in ed["lines"]:
             out.append('  <p class="res-sub">%s</p>' % _md(ln["text"]))
-    out.append('  <h3>Certifications</h3>')
+    out.append('  <h2>Certifications</h2>')
     out.append('  <ul class="plain">')
     for cert in data["certifications"]:
         desc = " ".join(ln["text"] for ln in cert["lines"])

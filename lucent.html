@@ -55,7 +55,7 @@
     <p>A native Minecraft launcher written in Rust with GTK4 and Libadwaita. The interface is declared in GtkBuilder XML; installation, metadata handling, launch-command construction, and process prep run in Rust worker code, off the UI thread.</p>
     <p>The launcher core is vendored in the repo (mc-launcher-core), so backend fixes don't wait on a registry release. It installs Vanilla, Fabric, Quilt, Forge, and NeoForge, merges version metadata and libraries, and constructs the Java launch command. The core's 38 tests pass.</p>
     <p>Where it stands: working in bursts, not released. The most recent work added resource-pack installation and management, Flatpak packaging, and a readiness-aware launch flow. Development happens in the open: <a href="https://github.com/AStellarScene/lucent-launcher">github.com/AStellarScene/lucent-launcher</a>.</p>
-    <h3>What it does</h3>
+    <h2 class="proj-sub">What it does</h2>
     <ul>
       <li>Install and launch Vanilla, Fabric, Quilt, Forge, and NeoForge</li>
       <li>Profiles with stable IDs and atomic saves</li>
