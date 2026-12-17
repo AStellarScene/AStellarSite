@@ -12,7 +12,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
    Stack-glass direction (Adam, 2026-11-14): chrome and content panels
    share one frosted-glass treatment over a living ambient (a breathing
    beam and drifting specks), so the glass always has light to blur.
-   Base #0A0A0A, text #F2F2F2 / #C9C9C9, one hero-hue accent #7886BA.
+   Base #0A0A0A, text #F2F2F2 / #C9C9C9, one hero-hue accent #CE5C69.
    Content itself (photos, covers, Atlas fog, Dreamscape worlds) stays
    unglassed and keeps its own color.
    Tokens: --accent = labels/links/focus. --status = status lines only. */
@@ -25,7 +25,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
   --heading: #F2F2F2;
   --body: #C9C9C9;
   --dim: #9C9C9C;
-  --accent: #7886BA;
+  --accent: #CE5C69;
   --status: #D9D9D9;
   --hairline: rgba(var(--rgb-white), 0.105);
   /* Corner scale, industrial sci-fi: machined and stepped.
@@ -41,6 +41,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
      so the nav pill and the page content share the same edges. */
   --wrap: 1360px;
   --wrap-pad: 28px;
+  /* Nav pill height, measured from the rendered bar (round 2,
+     2026-12-16): on desktop the drop button's line + padding +
+     border sets it; on phones the 48px toggle sets it (the brand's
+     single 24px line sits well inside it). Content offsets below
+     the fixed header are built from these so the gap above the
+     pill (--sp-4) and the gap from the pill to where the content
+     starts are the same value. */
+  --pill-h: 58.75px;
+  --pill-h-m: 66px;
   /* Spacing scale, 4px base: margins, padding and gaps derive from
      these steps. Larger one-off offsets (cover-flow stage geometry)
      stay literal by exception. */
@@ -83,7 +92,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
      written rgba(var(--rgb-x), a), never a new literal triple. */
   --rgb-white: 255, 255, 255;
   --rgb-black: 0, 0, 0;
-  --rgb-accent: 120, 134, 186;
+  --rgb-accent: 206, 92, 105;
   --rgb-base: 10, 10, 10;
   --rgb-raised: 13, 13, 13;
   --rgb-panel-dark: 15, 15, 15;
@@ -182,7 +191,7 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
   /* The pill is the resting geometry too, not just the condensed one:
      the bar's glass and cursor glow are contained in the pill shape
      at all times, never a full-width rectangle. */
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-4);
   padding: var(--sp-2) var(--sp-4);
   border-radius: 999px;
   background: rgba(var(--rgb-base), 0.52);
@@ -209,7 +218,7 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
 .site-header.condensed .header-inner::after,
 .site-header:hover .header-inner::after { opacity: 1; }
 .site-header.condensed .header-inner {
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-4);
   padding: var(--sp-2) var(--sp-4);
   border-radius: 999px;
   background: rgba(var(--rgb-raised), 0.78);
@@ -241,14 +250,17 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
 /* The fixed header overlays the page top, so main carries the offset.
    Pages whose header stays in flow (Atlas, Dreamscape) or whose first
    block is the full-screen hero opt out. */
-main.wrap { padding-top: var(--sp-9); }
+main.wrap { padding-top: calc(var(--sp-4) + var(--pill-h) + var(--sp-4)); }
+@media (max-width: 760px) {
+  main.wrap { padding-top: calc(var(--sp-4) + var(--pill-h-m) + var(--sp-4)); }
+}
 main:has(> .hero),
 main:has(> #latent-map),
 main:has(> .world-ambient) { padding-top: 0; }
 .brand {
   color: var(--heading);
   font-family: "Michroma", var(--sans);
-  font-size: var(--t-ui);
+  font-size: var(--t-intro);
   letter-spacing: 0.02em;
   text-decoration: none;
 }
@@ -468,10 +480,26 @@ section.hero {
 .hero-content::before {
   content: "";
   position: absolute;
-  inset: -35% -25% -12% -14%;
+  inset: -35% -45% -12% -14%;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(120% 95% at 16% 90%, rgba(var(--rgb-scrim), 0.74), rgba(var(--rgb-scrim), 0.30) 55%, transparent 76%);
+  /* Darkening scrim (Adam, 2026-12-16): a black veil (over a
+     softened dark radial) rises from the pane's foot, so the
+     headline and intro sit on a strictly darkened field while the
+     liquid stays visible around the text. An earlier build veiled
+     with the bright token and LIGHTENED the text zone — over the
+     liquid's bright streams the intro's contrast suffered; the
+     veil is black now, so it can only darken. The mask feathers
+     the whole scrim out to the right: it holds full strength
+     across the text zone (which ends at the content box's right
+     padding edge), then falls to zero well inside the pane, so
+     the field dies out instead of ending at the box edge mid-pane
+     (the visible step the checker caught, 2026-12-16). */
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 70%, transparent 88%);
+  mask-image: linear-gradient(to right, #000 0%, #000 70%, transparent 88%);
+  background:
+    linear-gradient(to top, rgba(var(--rgb-black), 0.32), rgba(var(--rgb-black), 0.15) 52%, transparent 80%),
+    radial-gradient(120% 95% at 16% 90%, rgba(var(--rgb-scrim), 0.62), rgba(var(--rgb-scrim), 0.26) 55%, transparent 76%);
 }
 .hero-content h1 { font-size: clamp(34px, 5.2vw, 52px); margin: var(--sp-3) 0 var(--sp-4); }
 .hero-content .label { color: var(--heading); }
@@ -934,9 +962,15 @@ section.hero {
 .fc-meta { font-family: var(--mono); font-size: var(--t-cap); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); margin: var(--sp-2) 0 0; }
 .fc-blurb { color: var(--dim); margin: var(--sp-3) 0 0; max-width: 920px; }
 .fc-progress { height: 2px; background: rgba(var(--rgb-white), 0.10); border-radius: 2px; margin-top: var(--sp-4); overflow: hidden; }
-.fc-bar { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width 0.5s cubic-bezier(0.22, 0.8, 0.3, 1); }
-.flow-cap.swap .fc-title, .flow-cap.swap .fc-meta, .flow-cap.swap .fc-blurb { animation: capRise 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
-@keyframes capRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fc-bar { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width 0.45s cubic-bezier(0.34, 1.3, 0.4, 1); }
+.flow-cap.swap .fc-title { animation: capRise 0.38s cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+.flow-cap.swap .fc-meta { animation: capRise 0.38s cubic-bezier(0.22, 1.2, 0.36, 1) 0.04s both; }
+.flow-cap.swap .fc-blurb { animation: capRise 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) 0.08s both; }
+@keyframes capRise {
+  0% { opacity: 0; transform: translateY(10px) scale(0.995); }
+  55% { opacity: 1; transform: translateY(-2px) scale(1); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   .flow-cap.swap .fc-title, .flow-cap.swap .fc-meta, .flow-cap.swap .fc-blurb { animation: none; }
   .fc-bar { transition: none; }
@@ -1102,14 +1136,14 @@ section.hero {
   top: 0;
   bottom: 0;
   width: 24px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.28) 55%, rgba(255, 255, 255, 0.10) 85%, rgba(0, 0, 0, 0.35));
-  border-right: 1px solid rgba(0, 0, 0, 0.45);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.18) 55%, rgba(255, 255, 255, 0.06) 85%, rgba(0, 0, 0, 0.22));
+  border-right: 1px solid rgba(0, 0, 0, 0.3);
   border-radius: 3px 0 0 3px;
 }
 .cov-front::after {
   content: "";
   position: absolute;
-  inset: 11px;
+  inset: 11px 11px 11px 30px;
   border: 1px solid rgba(217, 179, 106, 0.35);
   border-radius: 4px;
   pointer-events: none;
@@ -1137,15 +1171,23 @@ section.hero {
   text-transform: uppercase;
   color: var(--status);
 }
+/* Spine joint (fixed 2026-12-16): the box geometry was always exact;
+   the "pasted-on slab" read was shading — the cover's near-black hinge
+   band plus the gold frame's left border landing inside it drew a
+   bright line in a black groove beside the spine. The spine now runs
+   full height with the boards' corner radii and shades into the hinge
+   at its front edge, the band is softened, the frame starts past the
+   band, and the reflection sits in the front face's own plane. */
 .cov-spine {
   position: absolute;
-  top: 2px;
+  top: 0;
   left: 0;
   width: var(--bd);
-  height: calc(100% - 4px);
+  height: 100%;
   transform: rotateY(-90deg) translateZ(calc(var(--bd) * 0.5));
   backface-visibility: hidden;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.45)), var(--cov);
+  border-radius: 8px 3px 3px 8px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0) 74%, rgba(0, 0, 0, 0.3)), linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.45)), var(--cov);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
   display: flex;
   align-items: center;
@@ -1192,8 +1234,8 @@ section.hero {
   width: 100%;
   height: 100%;
   transform-origin: 50% 100%;
-  transform: scaleY(-1);
-  opacity: 0.4;
+  transform: translateZ(calc(var(--bd) * 0.5)) scaleY(-1);
+  opacity: var(--refl-o, 0.4);
   filter: brightness(0.8) saturate(0.85);
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.32) 26%, transparent 50%);
@@ -1213,6 +1255,41 @@ section.hero {
   .cov { width: 132px; height: 198px; }
   .cov-title { font-size: var(--t-h3); }
   .flow-track { gap: var(--sp-5); padding: var(--sp-6) calc(50% - 66px) 109px; }
+}
+
+/* Pass B — Fluid Reactive (bookshelf cover flow). A floor glow under
+   the stage answers the centered book: the engine slides it under
+   whichever book is centered and tints it with that book's cover
+   color, over an accent sheen. Cover content parallaxes a few px
+   against its frame via --px, and the mirrored reflection strengthens
+   toward the center via --refl-o; both are written by the engine only
+   when they move. */
+.flow-floor {
+  position: absolute;
+  left: 0;
+  bottom: 10px;
+  width: 340px;
+  height: 116px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  background:
+    radial-gradient(50% 50% at 50% 50%, rgba(var(--rgb-accent), 0.13), transparent 70%),
+    radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--floor-c, transparent) 26%, transparent), transparent 72%);
+  transition: transform 0.6s cubic-bezier(0.3, 1.25, 0.4, 1), opacity 0.5s ease;
+}
+.flow-track { z-index: 1; }
+.flow-hint { position: relative; z-index: 1; }
+.cov-front > span { transform: translateX(var(--px, 0px)); }
+@media (pointer: fine) {
+  .flow-track { cursor: grab; }
+  .flow-track.dragging { cursor: grabbing; }
+}
+@media (max-width: 760px) {
+  .flow-floor { width: 250px; height: 92px; bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-floor { transition: none; }
 }
 
 /* Resume */
@@ -1395,8 +1472,13 @@ ul.plain { list-style: none; padding-left: 0; }
      a border would silently make them 49. The opened menu is an
      absolute frosted-glass sheet hung 8px below the bar (or below
      the condensed pill), inset 12px from the screen edges. */
-  .header-inner { padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
-  .brand { line-height: 24px; }
+  .header-inner { padding-top: var(--sp-2); padding-bottom: var(--sp-2); padding-left: var(--sp-2); padding-right: var(--sp-2); }
+  /* One line, always (Adam, 2026-12-16): at the round-2 size the
+     name wrapped to two lines inside the pill. On phones the brand
+     holds a single line — the pre-round-2 step, tightened tracking
+     and the slimmer pill padding above make the room; the desktop
+     brand keeps the larger --t-intro step. */
+  .brand { line-height: 24px; font-size: var(--t-h3); letter-spacing: -0.06em; white-space: nowrap; }
   .nav-toggle { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; font-size: var(--t-h2); }
   .site-header nav {
     display: none;
@@ -2262,7 +2344,7 @@ html[data-theme="light"] {
   --heading: #131316;
   --body: #34363C;
   --dim: #6A6C73;
-  --accent: #4C5B94;
+  --accent: #9E1B30;
   --status: #4C5B94;
   --hairline: rgba(var(--rgb-ink), 0.13);
   --code-bg: #EAE8E0;
@@ -2423,4 +2505,266 @@ html[data-theme="light"].latent-live[data-world] .site-header.condensed .header-
   background: rgba(var(--rgb-base), 0.52);
   border-color: rgba(var(--rgb-white), 0.07);
   box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.05), 0 10px 30px rgba(var(--rgb-black), 0.35);
+}
+
+/* ============================================================
+   ATLAS — design proof composition (2026-12-16).
+   The site composed as an engineering proof plate: wireframe
+   linework, registration ticks at panel corners, crosshair and
+   section marks on the section rules, spec-sheet bars and plate
+   footers, and mono annotations treated as composition. The
+   vocabulary is the site's own Atlas linework (rings, nodes,
+   links) extended into layout. Chrome only: content keeps its
+   own color, the accent is spent on one node, and no surface
+   gains a texture. Scoped to main.atlas so the Atlas map page
+   and Dreamscape, which run their own full-page canvases, keep
+   their own composition. */
+:root { --tick: rgba(var(--rgb-white), 0.30); --tick-hero: rgba(var(--rgb-white), 0.34); }
+html[data-theme="light"] { --tick: rgba(var(--rgb-ink), 0.32); }
+
+/* Registration ticks: crop-mark corners on the glass plates.
+   Eight hairline segments layered over the panel gradient —
+   two per corner, sitting on the bounding box so the rounded
+   corner curves away beneath them, the way a proof mark sits
+   outside the trim. */
+main.atlas .panel::before,
+main.atlas .card::after,
+main.atlas .post-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick));
+  background-size: 14px 1px, 1px 14px, 14px 1px, 1px 14px,
+    14px 1px, 1px 14px, 14px 1px, 1px 14px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0,
+    0 100%, 0 100%, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+main.atlas .post-card { position: relative; }
+
+/* Section marks: a crosshair on the rule's left end and the
+   section's plate number punched into the rule at the right.
+   The first section of a page carries no rule, so it carries
+   no marks; the counter still counts it, so the homepage's
+   hero is Sec. 01, as its plate bar says. */
+main.atlas { counter-reset: sec; }
+main.atlas > section { position: relative; counter-increment: sec; }
+main.atlas > section:not(:first-of-type)::before {
+  content: "+";
+  position: absolute;
+  top: -8px;
+  left: -3px;
+  font-family: var(--mono);
+  font-size: var(--t-ui);
+  line-height: 1;
+  color: var(--dim);
+}
+main.atlas > section:not(:first-of-type)::after {
+  content: "Sec. " counter(sec, decimal-leading-zero);
+  position: absolute;
+  top: -7px;
+  right: 0;
+  padding: 0 var(--sp-2);
+  background: var(--base);
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* The hero plate: a mono plate bar over the pane, registration
+   ticks on the pane itself, crosshairs inside the gloss, and a
+   wireframe orbit — rings, an inclined ellipse, nodes and link
+   lines in the Atlas linework — turning slowly at the pane's
+   top right. The liquid engine and the copy are untouched; the
+   frame is composition only. */
+.plate-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  margin-top: calc(var(--sp-4) + var(--pill-h) + var(--sp-4));
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.plate-bar + section.hero { margin-top: var(--sp-4); }
+main.atlas section.hero {
+  background-image:
+    linear-gradient(var(--tick-hero), var(--tick-hero)),
+    linear-gradient(var(--tick-hero), var(--tick-hero)),
+    linear-gradient(var(--tick-hero), var(--tick-hero)),
+    linear-gradient(var(--tick-hero), var(--tick-hero)),
+    linear-gradient(var(--tick-hero), var(--tick-hero)),
+    linear-gradient(var(--tick-hero), var(--tick-hero)),
+    linear-gradient(var(--tick-hero), var(--tick-hero)),
+    linear-gradient(var(--tick-hero), var(--tick-hero));
+  background-size: 18px 1px, 1px 18px, 18px 1px, 1px 18px,
+    18px 1px, 1px 18px, 18px 1px, 1px 18px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0,
+    0 100%, 0 100%, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+.hero-gloss::before,
+.hero-gloss::after {
+  font-family: var(--mono);
+  font-size: var(--t-h3);
+  line-height: 1;
+  color: rgba(var(--rgb-white), 0.42);
+  position: absolute;
+}
+.hero-gloss::before { content: "+"; top: var(--sp-5); left: var(--sp-5); }
+.hero-gloss::after { content: "+"; bottom: var(--sp-5); right: var(--sp-5); }
+.hero-orbit {
+  position: absolute;
+  top: var(--sp-6);
+  right: var(--sp-6);
+  width: 148px;
+  height: 148px;
+  z-index: 3;
+  pointer-events: none;
+  color: rgba(var(--rgb-white), 0.40);
+  animation: orbit-spin 90s linear infinite;
+}
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .plate-bar { margin-top: calc(var(--sp-4) + var(--pill-h-m) + var(--sp-4)); }
+  .hero-orbit { width: 104px; height: 104px; top: var(--sp-5); right: var(--sp-5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit { animation: none; }
+}
+
+/* Card spec header: the label and the figure mark on one ruled
+   line — the glyph is the card's own position in the index,
+   drawn as a node on a ring. */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.card-fig {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.card-fig svg { display: block; }
+
+/* Spec-sheet bars and plate footers: the project panel carries
+   a header bar (project name, figure number) and a ruled
+   footer row; blog posts close on the same footer row. */
+.spec-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: var(--sp-3);
+  margin-bottom: var(--sp-5);
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.plate-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--sp-4);
+  margin-top: var(--sp-6);
+}
+.plate-foot span,
+.plate-note {
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.panel.plate ul li::marker { color: var(--accent); }
+.post-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--sp-4);
+}
+
+/* The colophon: the footer's plate line — how the sheet was
+   generated, the type it is set in, and which sheet it is. */
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-5);
+  flex-wrap: wrap;
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* ============================================================
+   HERO GLASS (2026-12-16) — the research prototype's liquid
+   glass on the hero buttons. (The wireframe orbit is the dry
+   etched SVG; the water drives the buttons only.)
+   The glass canvas sits over the links row (positioned by the
+   engine); the pills keep their DOM labels, links and focus
+   states, and their material comes from the canvas beneath
+   them. Without the engine (no WebGL2, reduced motion, compile
+   fail) .glass-on never lands and the flat pills below remain
+   exactly as they were. The ATLAS frame — plate bar, ticks,
+   crosshairs — is untouched by all of this.
+   ============================================================ */
+#hero-glass {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  display: none;
+}
+section.hero.glass-on #hero-glass { display: block; }
+section.hero.glass-on .pill {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  text-shadow: 0 1px 8px rgba(var(--rgb-black), 0.45);
+}
+section.hero.glass-on .pill:hover { border-color: transparent; }
+html[data-theme="light"] section.hero.glass-on .pill {
+  background: transparent;
+  border-color: transparent;
 }

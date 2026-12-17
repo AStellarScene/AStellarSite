@@ -49,3 +49,5 @@ But unmarked is not the same as unreachable. Every gap is just a subject I have 
 Their method can tell you precisely what you don't know before you start. Mine tells me as I go. I have made my peace with that trade, because everything mine knows has already been used for something real.
 
 I wonder what to point it at next.
+
+*Drafted with an AI's help and edited by me, the same way most of this site gets built.*

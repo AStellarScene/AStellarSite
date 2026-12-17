@@ -315,6 +315,6 @@ Strip the specifics away and the day's lessons are not really about shaders:
 6. **Bisect, don't guess** (seven renders convicted one term; two plausible alternatives were innocent).
 7. **Unify duplicate computations of the same quantity** (the last streak was two code paths disagreeing about one number), and price the unification per frame before shipping it (v6.3's corollary).
 
-The effect itself is the site's thesis in miniature: AI imagined the worlds, but the machinery that joins them is hand-built, dependency-free, and, as this post documents at probably excessive length, debugged the slow way, in the open, until the border between two imagined places behaved like the surface of the same water.
+AI imagined the worlds, but the machinery that joins them is hand-built, dependency-free, and, as this post documents, debugged the slow way, in the open, until the border between two imagined places behaved like the surface of the same water.
 
 *Drafted with an AI's help and edited by me, the same way most of this site gets built. The over-shoulder quality catch in the atlas section was mine; so was every screenshot that moved this along.*

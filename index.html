@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "Person", "name": "Adam Laloge", "url": "https://adamlaloge.com/", "image": "https://adamlaloge.com/art/hero-card.jpg", "email": "mailto:hello@adamlaloge.com", "jobTitle": "Design Technologist", "worksFor": {"@type": "Organization", "name": "Baxter International"}, "sameAs": ["https://github.com/AStellarScene"]}
 </script>
-<link rel="stylesheet" href="styles.css?v=137">
+<link rel="stylesheet" href="styles.css?v=144">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -49,11 +49,14 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap atlas">
+  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / Home</span><span>Canvas &mdash; Liquid Field</span></div>
   <section class="hero">
     <canvas id="liquid" aria-hidden="true"></canvas>
     <div class="hero-vignette" aria-hidden="true"></div>
     <div class="hero-gloss" aria-hidden="true"></div>
+    <canvas id="hero-glass" aria-hidden="true"></canvas>
+    <svg class="hero-orbit" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="26"/><ellipse cx="60" cy="60" rx="54" ry="21" transform="rotate(-24 60 60)"/><line x1="98.5" y1="31.4" x2="60" y2="60" opacity="0.6"/><line x1="60" y1="60" x2="29.4" y2="85.7" opacity="0.6"/><line x1="60" y1="54" x2="60" y2="66"/><line x1="54" y1="60" x2="66" y2="60"/></g><circle cx="60" cy="6" r="2.4" fill="currentColor"/><circle cx="29.4" cy="85.7" r="2.2" fill="currentColor"/><circle cx="98.5" cy="31.4" r="3" fill="var(--accent)"/><circle cx="98.5" cy="31.4" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1"/><circle cx="60" cy="60" r="1.6" fill="currentColor"/></svg>
     <div class="hero-content">
       <p class="label">Adam Laloge</p>
       <h1>Design Technologist</h1>
@@ -81,43 +84,64 @@
     <p class="section-note">Each one is labeled with where it actually stands. Nothing here is called finished before it is.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">UWB Radar Research</p>
+        <div class="card-head">
+          <p class="label card-label">UWB Radar Research</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="9" cy="2.5" r="1.8" fill="currentColor"/></svg><span>Fig. 01</span></span>
+        </div>
         <p class="status">Now: Prototype</p>
         <p>Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. Everything above the vendor layer is designed and built from the channel data up: presence detection, fall detection, and contactless vitals.</p>
         <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Caregiver Demo</p>
+        <div class="card-head">
+          <p class="label card-label">Caregiver Demo</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="14.1" cy="4.9" r="1.8" fill="currentColor"/></svg><span>Fig. 02</span></span>
+        </div>
         <p class="status">Now: Prototype, in usability testing</p>
         <p>A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down.</p>
         <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Atlas</p>
+        <div class="card-head">
+          <p class="label card-label">Atlas</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="15.3" cy="10.4" r="1.8" fill="var(--accent)"/></svg><span>Fig. 03</span></span>
+        </div>
         <p class="status">Now: Complete</p>
         <p>My site itself, drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
         <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">AI Software Factory</p>
+        <div class="card-head">
+          <p class="label card-label">AI Software Factory</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="11.8" cy="14.9" r="1.8" fill="currentColor"/></svg><span>Fig. 04</span></span>
+        </div>
         <p class="status">Now: Running</p>
         <p>A two-plant software factory for agentic development, built on a custom process of my own design. Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates.</p>
         <p><a class="card-link" href="factory.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Longwire</p>
+        <div class="card-head">
+          <p class="label card-label">Longwire</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="6.2" cy="14.9" r="1.8" fill="currentColor"/></svg><span>Fig. 05</span></span>
+        </div>
         <p class="status">Now: Built</p>
         <p>Built to a tight requirement set: super secure, lean, lightweight, and easy to use. A progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.</p>
         <p><a class="card-link" href="longwire.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Caisson</p>
+        <div class="card-head">
+          <p class="label card-label">Caisson</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="2.7" cy="10.4" r="1.8" fill="currentColor"/></svg><span>Fig. 06</span></span>
+        </div>
         <p class="status">Now: Built</p>
         <p>The local AI agent gateway, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. Policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.</p>
         <p><a class="card-link" href="caisson.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Manifest</p>
+        <div class="card-head">
+          <p class="label card-label">Manifest</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="3.9" cy="4.9" r="1.8" fill="currentColor"/></svg><span>Fig. 07</span></span>
+        </div>
         <p class="status">Now: Built</p>
         <p>The run-record and evidence store for my agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, so any action can be traced to what was asked, what was verified, and who signed off.</p>
         <p><a class="card-link" href="manifest.html">View project &#8599;</a></p>
@@ -156,6 +180,7 @@
     <span><strong>Adam Laloge</strong></span>
     <span class="footer-links"><a href="https://github.com/AStellarScene">GitHub</a> &middot; <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a></span>
   </div>
+  <div class="wrap colophon"><span>Generated &mdash; build_pages.py</span><span>Set in Michroma / Titillium Web / JetBrains Mono</span><span>INDEX.HTML</span></div>
 </footer>
 <script>
 (function () {
@@ -332,10 +357,14 @@
       "  float conv = pow(clamp(1.0 - abs(f - 0.50) * 1.7, 0.0, 1.0), 3.0);",
       "  float crest = pow(clamp(1.0 - abs(f - 0.52) * 4.6, 0.0, 1.0), 8.0);",
       "",
-      "  // Color ramp: deep blue -> cyan -> violet -> deep purple, by warp depth.",
-      "  vec3 ramp = mix(vec3(0.05, 0.16, 0.80), vec3(0.16, 0.68, 0.94), clamp(f * 1.6 - 0.25, 0.0, 1.0));",
-      "  ramp = mix(ramp, vec3(0.47, 0.36, 1.00), clamp(length(qq) * 0.85 - 0.25, 0.0, 1.0));",
-      "  ramp = mix(ramp, vec3(0.34, 0.13, 0.78), clamp(length(rr) * 0.55 - 0.30, 0.0, 1.0) * 0.7);",
+      "  // Color ramp: deep crimson -> bright red -> hot magenta-red -> deep",
+      "  // crimson, by warp depth (Adam, 2026-12-16: the nebula-planet reds).",
+      "  // Each stop is the red family's hue scaled to the luminance of the",
+      "  // blue stop it replaces, so the field's value structure — what makes",
+      "  // it read as liquid — is unchanged; only the hue moved.",
+      "  vec3 ramp = mix(vec3(0.48, 0.10, 0.17), vec3(1.63, 0.29, 0.48), clamp(f * 1.6 - 0.25, 0.0, 1.0));",
+      "  ramp = mix(ramp, vec3(0.81, 0.32, 0.38), clamp(length(qq) * 0.85 - 0.25, 0.0, 1.0));",
+      "  ramp = mix(ramp, vec3(0.58, 0.12, 0.20), clamp(length(rr) * 0.55 - 0.30, 0.0, 1.0) * 0.7);",
       "",
       "  float body = smoothstep(0.16, 0.88, f) * 0.34;",
       "  float stream = pow(clamp(1.0 - abs(f - 0.58) * 2.1, 0.0, 1.0), 2.0) * 0.85;",
@@ -353,8 +382,8 @@
       "",
       "  vec3 col = vec3(0.039, 0.039, 0.039);", // site black #0A0A0A",
       "  col += ramp * inten * 1.25;",
-      "  col += vec3(0.55, 0.62, 1.00) * poolGlow * stream * 0.35;",
-      "  col += vec3(1.0) * crest * conv * 0.85;", // white only at the tightest crests",
+      "  col += vec3(0.98, 0.53, 0.58) * poolGlow * stream * 0.35;", // hot pink, the ramp highlight
+      "  col += vec3(1.55, 0.84, 0.92) * crest * conv * 0.85;", // hot pink at the tightest crests, white's luminance",
       "",
       "  // Soft edge falloff so the volume breathes against the black.",
       "  col *= 1.0 - 0.38 * smoothstep(0.85, 2.0, length(p * vec2(0.72, 1.0)));",
@@ -513,6 +542,7 @@
           if (r2.live && simT - r2.t0 > 5.2) r2.live = 0;
           gl.uniform4f(rippleLocs[k], r2.x, r2.y, r2.t0, r2.live);
         }
+
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
 
@@ -527,6 +557,672 @@
   }
 
 })();
+</script><script>
+(function () {
+  "use strict";
+  /* ============================================================
+     HERO GLASS — the research prototype's engine, integrated.
+     Transplanted from glass-shader-research/prototype (Stage 3,
+     tuned build): SDF pill normals + ping-pong heightfield ->
+     ONE normal field drives refraction, env-reflection highlights
+     and the liquid behavior. Two adaptations for the hero:
+       1. The backdrop feed is the hero's own liquid canvas (live),
+          uploaded per frame — Stage 2 Route 2 with a moving feed.
+       2. The heightfield covers the whole hero pane: a disturbance
+          anywhere in the pane travels through the buttons' refraction.
+          (Its export canvas is published as window.__heroWater. The
+          wireframe orbit is the dry etched SVG by Adam's ruling,
+          2026-12-16 — the water drives the buttons only.)
+     Fallbacks (Stage 2 ladder): sim float fail -> RGBA8 sim;
+     sim fail -> glass with analytic normals over the same live
+     backdrop; WebGL2 / compile fail or reduced motion -> the
+     engine never starts and the flat CSS pills + SVG orbit,
+     which are the page's default state, simply remain.
+     ============================================================ */
+  var heroEl = document.querySelector(".hero");
+  var glassCv = document.getElementById("hero-glass");
+  var liquidCv = document.getElementById("liquid");
+  var linksEl = heroEl ? heroEl.querySelector(".hero-links") : null;
+  var pills = linksEl ? Array.prototype.slice.call(linksEl.querySelectorAll(".pill")) : [];
+  var verdict = { ok: false, sim: "none", water: false, logs: [] };
+  window.__heroGlass = verdict;
+  window.__heroWater = { canvas: null, ready: false };
+  if (!heroEl || !glassCv || !liquidCv || !linksEl || pills.length === 0) return;
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (REDUCED) { verdict.logs.push("prefers-reduced-motion: engine off, flat pills + SVG orbit"); return; }
+
+  // ---------- constants (prototype tune, pane-adapted where noted) ----------
+  var BTN_N = pills.length;
+  var MARGIN = 46;                 // glass canvas margin around the links row
+  var BAND_BASE = 30;              // refraction band cap, CSS px (K2.1)
+  var THICK = 16;                  // implied glass thickness, px
+  var SIM_MAX = 288;               // sim cells on the long side
+  var SIM_DT = 1000 / 120;         // pane sim runs 120 steps/s (see tuning note)
+  // Pane tuning of the prototype's goo (c2 0.30 / damping 0.988 /
+  // visc 0.015 at 60 steps/s): the pane field is ~4.5px cells, not
+  // 1.5px, so waves need more speed to cross the pane inside their
+  // decay life, and the per-step constants are re-based to 120
+  // steps/s for the same per-second decay (0.994^120 ~= 0.988^60).
+  var GOO_C2 = 0.42, GOO_DAMP = 0.994, GOO_VISC = 0.0075;
+  var STAMP_RAD = 30;              // pane CSS px (prototype: 22 on a button canvas)
+  var DPR_CAP = 2;
+
+  function log(m) { verdict.logs.push(m); if (window.console && console.info) console.info("[hero-glass] " + m); }
+
+  // ---------- shared quad VS ----------
+  var VS = "#version 300 es\n" +
+    "layout(location=0) in vec2 aPos;\n" +
+    "out vec2 vUv;\n" +
+    "void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos, 0.0, 1.0); }\n";
+
+  // ---------- sim FS (transplanted verbatim from the prototype) ----------
+  var SIM_FS = "#version 300 es\n" +
+    "precision highp float;\n" +
+    "uniform highp sampler2D uState;\n" +
+    "uniform vec2 uTexel;\n" +
+    "uniform float uDamping;\n" +
+    "uniform float uC2;\n" +
+    "uniform float uVisc;\n" +
+    "uniform vec4 uSeg[4];\n" +
+    "uniform vec3 uSegDat[4];\n" +
+    "uniform int uSegCount;\n" +
+    "in vec2 vUv;\n" +
+    "out vec4 oState;\n" +
+    "float decH(vec4 t){\n" +
+    "#ifdef SIM8\n" +
+    "  return t.r*2.0-1.0;\n" +
+    "#else\n" +
+    "  return t.r;\n" +
+    "#endif\n" +
+    "}\n" +
+    "float decP(vec4 t){\n" +
+    "#ifdef SIM8\n" +
+    "  return t.g*2.0-1.0;\n" +
+    "#else\n" +
+    "  return t.g;\n" +
+    "#endif\n" +
+    "}\n" +
+    "float H(vec2 uv){ return decH(texture(uState, uv)); }\n" +
+    "void main(){\n" +
+    "  vec4 c = texture(uState, vUv);\n" +
+    "  float cur = decH(c);\n" +
+    "  float prev = decP(c);\n" +
+    "  float l = H(vUv - vec2(uTexel.x, 0.0));\n" +
+    "  float r = H(vUv + vec2(uTexel.x, 0.0));\n" +
+    "  float b = H(vUv - vec2(0.0, uTexel.y));\n" +
+    "  float t = H(vUv + vec2(0.0, uTexel.y));\n" +
+    "  float lap = (l + r + b + t) - 4.0 * cur;\n" +
+    "  float next = 2.0 * cur - prev + uC2 * lap;\n" +
+    "  next = mix(next, (l + r + b + t) * 0.25, uVisc);\n" +
+    "  next *= uDamping;\n" +
+    "  for (int i = 0; i < 4; i++) {\n" +
+    "    if (i >= uSegCount) break;\n" +
+    "    vec2 p0 = uSeg[i].xy;\n" +
+    "    vec2 p1 = uSeg[i].zw;\n" +
+    "    float strength = uSegDat[i].x;\n" +
+    "    float rad = uSegDat[i].y;\n" +
+    "    float aspect = uSegDat[i].z;\n" +
+    "    vec2 pa = (vUv - p0) * vec2(aspect, 1.0);\n" +
+    "    vec2 ba = (p1 - p0) * vec2(aspect, 1.0);\n" +
+    "    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);\n" +
+    "    float dist = length(pa - ba * h);\n" +
+    "    next += strength * exp(-(dist * dist) / (rad * rad));\n" +
+    "  }\n" +
+    "  next = clamp(next, -1.5, 1.5);\n" +
+    "#ifdef SIM8\n" +
+    "  oState = vec4(next*0.5+0.5, cur*0.5+0.5, 0.0, 1.0);\n" +
+    "#else\n" +
+    "  oState = vec4(next, cur, 0.0, 1.0);\n" +
+    "#endif\n" +
+    "}\n";
+
+  var EXPORT_FS = "#version 300 es\n" +
+    "precision highp float;\n" +
+    "uniform highp sampler2D uState;\n" +
+    "in vec2 vUv;\n" +
+    "out vec4 oColor;\n" +
+    "void main(){\n" +
+    "#ifdef SIM8\n" +
+    "  float h = texture(uState, vUv).r * 2.0 - 1.0;\n" +
+    "#else\n" +
+    "  float h = texture(uState, vUv).r;\n" +
+    "#endif\n" +
+    "  float e = clamp(h * 0.5 + 0.5, 0.0, 1.0);\n" +
+    "  oColor = vec4(e, e, e, 1.0);\n" +
+    "}\n";
+
+  // ---------- display FS (prototype shader, pane/button-array adaptation) ----------
+  var DISPLAY_FS = ("#version 300 es\n" +
+    "precision highp float;\n" +
+    "uniform highp sampler2D uBackdrop;\n" +
+    "uniform highp sampler2D uWater;\n" +
+    "uniform vec2 uCanvasCss;\n" +
+    "uniform vec2 uCanvasPane;\n" +
+    "uniform vec2 uPaneCss;\n" +
+    "uniform vec2 uWaterTexel;\n" +
+    "uniform vec2 uSimRes;\n" +
+    "uniform float uRippleAmp;\n" +
+    "uniform vec2 uBtnC[__NB__];\n" +
+    "uniform vec2 uBtnH[__NB__];\n" +
+    "uniform float uBtnR[__NB__];\n" +
+    "uniform float uBtnBand[__NB__];\n" +
+    "uniform vec3 uBtnTint[__NB__];\n" +
+    "uniform float uBtnFill[__NB__];\n" +
+    "uniform float uBtnEdge[__NB__];\n" +
+    "uniform vec2 uBtnKey[__NB__];\n" +
+    "uniform float uBtnLift[__NB__];\n" +
+    "in vec2 vUv;\n" +
+    "out vec4 oColor;\n" +
+    "float sdRoundBox(vec2 p, vec2 b, float r){\n" +
+    "  vec2 q = abs(p) - b + r;\n" +
+    "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n" +
+    "}\n" +
+    "vec3 backdropAt(vec2 paneDom, float lod){\n" +
+    "  vec2 uv = vec2(paneDom.x / uPaneCss.x, 1.0 - paneDom.y / uPaneCss.y);\n" +
+    "  return textureLod(uBackdrop, uv, lod).rgb;\n" +
+    "}\n" +
+    "float waterH(vec2 puvUp){ return texture(uWater, puvUp).r * 2.0 - 1.0; }\n" +
+    // procedural environment — transplanted from the prototype
+    // (dark room, tall key softbox, warm counter at 1/3, ceiling),
+    // with the key source's direction passed per button (keyOff).
+    "vec3 envStrip(vec3 d, vec3 Rax, vec3 Uax, float wA, float wB, vec3 tint, float amp){\n" +
+    "  float a = dot(d, Rax);\n" +
+    "  float b = dot(d, Uax);\n" +
+    "  return tint * (amp * exp(-(a * a) / (wA * wA)) * exp(-(b * b) / (wB * wB)));\n" +
+    "}\n" +
+    "vec3 envMapAt(vec3 d, float blur, vec2 keyOff){\n" +
+    "  vec3 col = vec3(0.0045, 0.005, 0.006);\n" +
+    "  col += vec3(0.007, 0.0065, 0.006) * smoothstep(0.15, -0.65, d.y);\n" +
+    "  col += vec3(0.006, 0.0065, 0.008) * smoothstep(-0.2, 0.9, d.y);\n" +
+    "  float bw = 1.0 + blur * 3.5;\n" +
+    "  vec3 C1 = normalize(vec3(-0.40 + keyOff.x, 0.72 + keyOff.y, 0.55));\n" +
+    "  vec3 R1 = normalize(cross(vec3(0.0, 1.0, 0.0), C1));\n" +
+    "  vec3 U1 = cross(C1, R1);\n" +
+    "  col += envStrip(d, R1, U1, 0.30 * bw, 0.50 * bw, vec3(0.94, 0.97, 1.05), 7.0 / bw);\n" +
+    "  vec3 C2 = normalize(vec3(0.45, -0.55, 0.62));\n" +
+    "  vec3 R2 = normalize(cross(vec3(0.0, 1.0, 0.0), C2));\n" +
+    "  vec3 U2 = cross(C2, R2);\n" +
+    "  col += envStrip(d, R2, U2, 0.30 * bw, 0.26 * bw, vec3(1.05, 0.86, 0.62), 5.33 / bw);\n" +
+    "  vec3 C3 = normalize(vec3(0.10, 0.95, 0.25));\n" +
+    "  vec3 R3 = normalize(cross(vec3(0.0, 1.0, 0.0), C3));\n" +
+    "  vec3 U3 = cross(C3, R3);\n" +
+    "  col += envStrip(d, R3, U3, 0.75 * bw, 0.75 * bw, vec3(0.95, 0.97, 1.0), 1.3 / bw);\n" +
+    "  return col;\n" +
+    "}\n" +
+    "void main(){\n" +
+    "  vec2 pC = vUv * uCanvasCss;\n" +
+    "  vec2 paneDom = uCanvasPane + vec2(pC.x, uCanvasCss.y - pC.y);\n" +
+    "  float bestD = 1e5;\n" +
+    "  vec2 bC = vec2(0.0); vec2 bH = vec2(1.0); float bR = 1.0; float bBand = 24.0;\n" +
+    "  vec3 bTint = vec3(1.0); float bFill = 0.0; float bEdge = 0.0; float bLift = 0.0; vec2 bKey = vec2(0.0);\n" +
+    "  for (int i = 0; i < __NB__; i++) {\n" +
+    "    float d = sdRoundBox(pC - uBtnC[i], uBtnH[i], uBtnR[i]);\n" +
+    "    if (d < bestD) { bestD = d; bC = uBtnC[i]; bH = uBtnH[i]; bR = uBtnR[i]; bBand = uBtnBand[i]; bTint = uBtnTint[i]; bFill = uBtnFill[i]; bEdge = uBtnEdge[i]; bLift = uBtnLift[i]; bKey = uBtnKey[i]; }\n" +
+    "  }\n" +
+    "  float d = bestD;\n" +
+    "  if (d > 1.0) discard;\n" +
+    "  vec2 p = pC - bC;\n" +
+    "  float e = 0.75;\n" +
+    "  float dx = sdRoundBox(p + vec2(e, 0.0), bH, bR) - sdRoundBox(p - vec2(e, 0.0), bH, bR);\n" +
+    "  float dy = sdRoundBox(p + vec2(0.0, e), bH, bR) - sdRoundBox(p - vec2(0.0, e), bH, bR);\n" +
+    "  vec2 gD = vec2(dx, dy) / (2.0 * e);\n" +
+    "  float u = clamp(-d / bBand, 0.0, 1.0);\n" +
+    "  float dprof = 4.0 * pow(1.0 - u, 3.0) / bBand;\n" +
+    "  vec2 gradZ = -gD * dprof;\n" +
+    "  if (uRippleAmp > 0.0) {\n" +
+    "    vec2 puv = vec2(paneDom.x / uPaneCss.x, 1.0 - paneDom.y / uPaneCss.y);\n" +
+    "    float hL = waterH(puv - vec2(uWaterTexel.x, 0.0));\n" +
+    "    float hR = waterH(puv + vec2(uWaterTexel.x, 0.0));\n" +
+    "    float hB = waterH(puv - vec2(0.0, uWaterTexel.y));\n" +
+    "    float hT = waterH(puv + vec2(0.0, uWaterTexel.y));\n" +
+    "    vec2 cellPx = uPaneCss / uSimRes;\n" +
+    "    vec2 slope = vec2(hR - hL, hT - hB) / (2.0 * cellPx);\n" +
+    "    if (length(slope) < 0.004) slope = vec2(0.0);\n" +
+    "    gradZ += slope * uRippleAmp;\n" +
+    "  }\n" +
+    "  vec3 n = normalize(vec3(-gradZ * 16.0, 1.0));\n" +
+    "  vec3 V = vec3(0.0, 0.0, 1.0);\n" +
+    "  vec3 I = vec3(0.0, 0.0, -1.0);\n" +
+    "  vec3 rr = refract(I, n, 1.0 / 1.5);\n" +
+    "  vec2 disp = (rr.z != 0.0) ? (rr.xy / -rr.z) * 16.0 : vec2(0.0);\n" +
+    "  vec2 dispDom = vec2(disp.x, -disp.y);\n" +
+    "  float lod = 0.6 * u * u;\n" +
+    "  vec3 refr;\n" +
+    "  refr.r = backdropAt(paneDom + dispDom * 1.018, lod).r;\n" +
+    "  refr.g = backdropAt(paneDom + dispDom, lod).g;\n" +
+    "  refr.b = backdropAt(paneDom + dispDom * 0.982, lod).b;\n" +
+    // the button's CSS tint, carried as the surface's own color:
+    // a veil of the tint color at the fill's alpha, interior-weighted
+    "  refr = mix(refr, bTint, bFill * (0.45 + 0.55 * (1.0 - pow(1.0 - u, 4.0))));\n" +
+    "  refr *= 1.0 - 0.20 * (1.0 - pow(1.0 - u, 4.0));\n" +
+    "  vec3 col = refr;\n" +
+    "  float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0);\n" +
+    "  vec3 R = reflect(-V, n);\n" +
+    "  vec3 envRef = envMapAt(R, 0.0, bKey) + envMapAt(R, 1.0, bKey) * 0.34;\n" +
+    "  col += fres * envRef * 1.3;\n" +
+    "  float edgeT = clamp(1.0 + d / 2.5, 0.0, 1.0);\n" +
+    "  float rimSlope = (4.0 / bBand) * 16.0;\n" +
+    "  vec3 nRim = normalize(vec3(gD * rimSlope, 1.0));\n" +
+    "  vec3 rimEnv = envMapAt(reflect(-V, nRim), 0.0, bKey);\n" +
+    "  float rimLum = dot(rimEnv, vec3(0.3333));\n" +
+    "  float edge = edgeT * (0.07 + clamp(rimLum * 0.55, 0.0, 0.93));\n" +
+    // rim strength follows the button's CSS border alpha (its outline)
+    "  col += edge * (0.12 + 0.78 * bEdge) * vec3(0.95, 0.97, 1.0);\n" +
+    "  col += edgeT * bEdge * 0.10 * bTint;\n" +
+    "  col += bLift;\n" +
+    "  float aa = clamp(0.5 - d / 1.5, 0.0, 1.0);\n" +
+    "  oColor = vec4(col * aa, aa);\n" +
+    "}\n").replace(/__NB__/g, String(BTN_N));
+
+  // ---------- GL helpers ----------
+  function sh(ctx, type, src, name) {
+    var s = ctx.createShader(type);
+    ctx.shaderSource(s, src);
+    ctx.compileShader(s);
+    var ok = ctx.getShaderParameter(s, ctx.COMPILE_STATUS);
+    var lg = (ctx.getShaderInfoLog(s) || "").trim();
+    log(name + ": " + (ok ? "COMPILE OK" : "COMPILE FAIL") + (lg ? " — " + lg : ""));
+    if (!ok) { ctx.deleteShader(s); return null; }
+    return s;
+  }
+  function prog(ctx, fsSrc, name) {
+    var vs = sh(ctx, ctx.VERTEX_SHADER, VS, name + " VS");
+    var fs = sh(ctx, ctx.FRAGMENT_SHADER, fsSrc, name + " FS");
+    if (!vs || !fs) return null;
+    var p = ctx.createProgram();
+    ctx.attachShader(p, vs); ctx.attachShader(p, fs);
+    ctx.linkProgram(p);
+    var ok = ctx.getProgramParameter(p, ctx.LINK_STATUS);
+    var lg = (ctx.getProgramInfoLog(p) || "").trim();
+    log(name + ": " + (ok ? "LINK OK" : "LINK FAIL") + (lg ? " — " + lg : ""));
+    return ok ? p : null;
+  }
+  function quad(ctx) {
+    var b = ctx.createBuffer();
+    ctx.bindBuffer(ctx.ARRAY_BUFFER, b);
+    ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), ctx.STATIC_DRAW);
+    return b;
+  }
+  function bindQuad(ctx, b) {
+    ctx.bindBuffer(ctx.ARRAY_BUFFER, b);
+    ctx.enableVertexAttribArray(0);
+    ctx.vertexAttribPointer(0, 2, ctx.FLOAT, false, 0, 0);
+  }
+
+  // ---------- the shared water (heightfield over the whole pane) ----------
+  var waterCv = document.createElement("canvas");
+  var wg = null;
+  try { wg = waterCv.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: true }); }
+  catch (e) { wg = null; }
+  var water = { ok: false, fmt: "none", progSim: null, progExp: null, quad: null,
+                tex: [null, null], fbo: [null, null], cur: 0, w: 0, h: 0, sinceStamp: 1e9 };
+  window.__heroWater.canvas = waterCv;
+
+  function makeSimTarget(w, h, internalFormat, type) {
+    var tex = wg.createTexture();
+    wg.bindTexture(wg.TEXTURE_2D, tex);
+    wg.texParameteri(wg.TEXTURE_2D, wg.TEXTURE_MIN_FILTER, wg.NEAREST);
+    wg.texParameteri(wg.TEXTURE_2D, wg.TEXTURE_MAG_FILTER, wg.NEAREST);
+    wg.texParameteri(wg.TEXTURE_2D, wg.TEXTURE_WRAP_S, wg.CLAMP_TO_EDGE);
+    wg.texParameteri(wg.TEXTURE_2D, wg.TEXTURE_WRAP_T, wg.CLAMP_TO_EDGE);
+    if (internalFormat === wg.RGBA8) {
+      var data = new Uint8Array(w * h * 4);
+      for (var i = 0; i < w * h; i++) { data[i * 4] = 128; data[i * 4 + 1] = 128; data[i * 4 + 3] = 255; }
+      wg.texImage2D(wg.TEXTURE_2D, 0, wg.RGBA8, w, h, 0, wg.RGBA, wg.UNSIGNED_BYTE, data);
+    } else {
+      wg.texImage2D(wg.TEXTURE_2D, 0, internalFormat, w, h, 0, wg.RGBA, type, null);
+    }
+    var fbo = wg.createFramebuffer();
+    wg.bindFramebuffer(wg.FRAMEBUFFER, fbo);
+    wg.framebufferTexture2D(wg.FRAMEBUFFER, wg.COLOR_ATTACHMENT0, wg.TEXTURE_2D, tex, 0);
+    if (internalFormat !== wg.RGBA8) { wg.clearColor(0, 0, 0, 1); wg.clear(wg.COLOR_BUFFER_BIT); }
+    var status = wg.checkFramebufferStatus(wg.FRAMEBUFFER);
+    wg.bindFramebuffer(wg.FRAMEBUFFER, null);
+    wg.bindTexture(wg.TEXTURE_2D, null);
+    return status === wg.FRAMEBUFFER_COMPLETE ? { tex: tex, fbo: fbo } : null;
+  }
+
+  function initWater() {
+    if (!wg) { log("water: WebGL2 unavailable"); return; }
+    water.quad = quad(wg);
+    var extHalf = wg.getExtension("EXT_color_buffer_half_float");
+    var extFloat = wg.getExtension("EXT_color_buffer_float");
+    var fmt = null;
+    if (extHalf || extFloat) fmt = "RGBA16F";
+    // targets are (re)created by sizeWater()
+    var defines = "";
+    water.progSim = null; water.progExp = null;
+    // probe with a 4x4 target to choose the format before real sizing
+    var probe = fmt ? makeSimTarget(4, 4, wg.RGBA16F, wg.HALF_FLOAT) : null;
+    if (probe) { water.fmt = "RGBA16F"; wg.deleteTexture(probe.tex); wg.deleteFramebuffer(probe.fbo); }
+    else {
+      var p8 = makeSimTarget(4, 4, wg.RGBA8, wg.UNSIGNED_BYTE);
+      if (p8) { water.fmt = "RGBA8"; defines = "#define SIM8\n"; wg.deleteTexture(p8.tex); wg.deleteFramebuffer(p8.fbo); }
+      else { log("water: no renderable sim format"); return; }
+    }
+    var simFs = SIM_FS.replace("#version 300 es\n", "#version 300 es\n" + defines);
+    var expFs = EXPORT_FS.replace("#version 300 es\n", "#version 300 es\n" + defines);
+    water.progSim = prog(wg, simFs, "water sim");
+    water.progExp = prog(wg, expFs, "water export");
+    if (!water.progSim || !water.progExp) { log("water: program failed"); return; }
+    water.ok = true;
+    verdict.sim = water.fmt;
+    log("water: sim live, " + water.fmt);
+  }
+
+  function sizeWater(w, h) {
+    if (!water.ok || (water.w === w && water.h === h)) return;
+    for (var i = 0; i < 2; i++) {
+      if (water.tex[i]) { wg.deleteTexture(water.tex[i]); wg.deleteFramebuffer(water.fbo[i]); }
+    }
+    var a = water.fmt === "RGBA16F" ? makeSimTarget(w, h, wg.RGBA16F, wg.HALF_FLOAT) : makeSimTarget(w, h, wg.RGBA8, wg.UNSIGNED_BYTE);
+    var b = water.fmt === "RGBA16F" ? makeSimTarget(w, h, wg.RGBA16F, wg.HALF_FLOAT) : makeSimTarget(w, h, wg.RGBA8, wg.UNSIGNED_BYTE);
+    if (!a || !b) { water.ok = false; log("water: target creation failed at " + w + "x" + h); return; }
+    water.tex = [a.tex, b.tex]; water.fbo = [a.fbo, b.fbo]; water.cur = 0;
+    water.w = w; water.h = h;
+    waterCv.width = w; waterCv.height = h;
+  }
+
+  var stamps = [];
+  var stampStrength = null;
+  var lastPtr = null;
+  function simStep() {
+    var next = 1 - water.cur;
+    wg.bindFramebuffer(wg.FRAMEBUFFER, water.fbo[next]);
+    wg.viewport(0, 0, water.w, water.h);
+    wg.useProgram(water.progSim);
+    wg.activeTexture(wg.TEXTURE0);
+    wg.bindTexture(wg.TEXTURE_2D, water.tex[water.cur]);
+    wg.uniform1i(wg.getUniformLocation(water.progSim, "uState"), 0);
+    wg.uniform2f(wg.getUniformLocation(water.progSim, "uTexel"), 1 / water.w, 1 / water.h);
+    // calm assist (prototype): after ~2.5s stamp-free, deepen damping
+    var damp = water.sinceStamp > 300 ? GOO_DAMP * 0.994 : GOO_DAMP;
+    wg.uniform1f(wg.getUniformLocation(water.progSim, "uDamping"), damp);
+    wg.uniform1f(wg.getUniformLocation(water.progSim, "uC2"), GOO_C2);
+    wg.uniform1f(wg.getUniformLocation(water.progSim, "uVisc"), GOO_VISC);
+    var segs = new Float32Array(16), dat = new Float32Array(12);
+    var n = Math.min(stamps.length, 4);
+    for (var i = 0; i < n; i++) {
+      var s = stamps[i];
+      segs.set([s.x0, s.y0, s.x1, s.y1], i * 4);
+      dat.set([s.strength, STAMP_RAD / paneH, water.w / water.h], i * 3);
+    }
+    stamps.splice(0, n);
+    wg.uniform4fv(wg.getUniformLocation(water.progSim, "uSeg"), segs);
+    wg.uniform3fv(wg.getUniformLocation(water.progSim, "uSegDat"), dat);
+    wg.uniform1i(wg.getUniformLocation(water.progSim, "uSegCount"), n);
+    bindQuad(wg, water.quad);
+    wg.drawArrays(wg.TRIANGLES, 0, 3);
+    wg.bindFramebuffer(wg.FRAMEBUFFER, null);
+    water.cur = next;
+    water.sinceStamp++;
+  }
+  function exportWater() {
+    wg.bindFramebuffer(wg.FRAMEBUFFER, null);
+    wg.viewport(0, 0, water.w, water.h);
+    wg.useProgram(water.progExp);
+    wg.activeTexture(wg.TEXTURE0);
+    wg.bindTexture(wg.TEXTURE_2D, water.tex[water.cur]);
+    wg.uniform1i(wg.getUniformLocation(water.progExp, "uState"), 0);
+    bindQuad(wg, water.quad);
+    wg.drawArrays(wg.TRIANGLES, 0, 3);
+  }
+
+  // ---------- springs (transplanted from the prototype) ----------
+  function makeSpring(omega, zeta, x0) { return { x: x0, v: 0, to: x0, omega: omega, zeta: zeta, acc: 0 }; }
+  function stepSpring(s, dtMs) {
+    s.acc += Math.min(dtMs, 64);
+    var h = 1000 / 240, dt = h / 1000;
+    var k = s.omega * s.omega, c = 2 * s.zeta * s.omega;
+    while (s.acc >= h) {
+      s.acc -= h;
+      s.v += ((s.to - s.x) * k - s.v * c) * dt;
+      s.x += s.v * dt;
+    }
+    if (Math.abs(s.to - s.x) < 0.0004 && Math.abs(s.v) < 0.004) { s.x = s.to; s.v = 0; return false; }
+    return true;
+  }
+
+  // per-button state: squash springs (dur-2 hover / dur-1 press),
+  // lift spring, cursor-tracked key springs — the prototype's set.
+  // Tints are the hero pills' current CSS values, preserved exactly:
+  // base .pill fill white .04 / border .22; .pill-primary .055 / .45;
+  // .pill-bright fill rgb(215,215,215) .15 / border .50.
+  var TINTS = pills.map(function (a) {
+    if (a.classList.contains("pill-bright")) return { tint: [0.843, 0.843, 0.843], fill: 0.15, edge: 0.50 };
+    if (a.classList.contains("pill-primary")) return { tint: [1, 1, 1], fill: 0.055, edge: 0.45 };
+    return { tint: [1, 1, 1], fill: 0.04, edge: 0.22 };
+  });
+  var btnState = pills.map(function () {
+    return { sx: makeSpring(21, 0.8, 1), sy: makeSpring(21, 0.8, 1),
+             lift: makeSpring(21, 0.9, 0), kx: makeSpring(16, 0.9, 0), ky: makeSpring(16, 0.9, 0) };
+  });
+  function setSquash(i, tx, ty, isPress) {
+    var st = btnState[i];
+    var om = isPress ? 48 : 21;
+    st.sx.omega = om; st.sy.omega = om;
+    st.sx.to = tx; st.sy.to = ty;
+  }
+  pills.forEach(function (a, i) {
+    a.addEventListener("pointerenter", function () { btnState[i].lift.to = 0.06; setSquash(i, 1.035, 0.93, false); });
+    a.addEventListener("pointerleave", function () { btnState[i].lift.to = 0; setSquash(i, 1, 1, false); });
+    a.addEventListener("pointerdown", function () { setSquash(i, 1.05, 0.88, true); });
+    a.addEventListener("pointerup", function () { setSquash(i, 1.035, 0.93, false); });
+    a.addEventListener("focus", function () { btnState[i].lift.to = 0.06; });
+    a.addEventListener("blur", function () { btnState[i].lift.to = 0; });
+  });
+
+  // ---------- the glass display ----------
+  var gl = null;
+  try { gl = glassCv.getContext("webgl2", { antialias: false, alpha: true, depth: false, stencil: false }); }
+  catch (e) { gl = null; }
+  if (!gl) { log("glass: WebGL2 unavailable — flat fallback"); return; }
+  var progDisplay = prog(gl, DISPLAY_FS, "glass display");
+  if (!progDisplay) { log("glass: display program failed — flat fallback"); return; }
+  var glQuad = quad(gl);
+  var backdropTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, backdropTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  var waterTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, waterTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  var DU = {};
+  ["uBackdrop", "uWater", "uCanvasCss", "uCanvasPane", "uPaneCss", "uWaterTexel", "uSimRes",
+   "uRippleAmp", "uBtnC", "uBtnH", "uBtnR", "uBtnBand", "uBtnTint", "uBtnFill", "uBtnEdge",
+   "uBtnKey", "uBtnLift"].forEach(function (n) { DU[n] = gl.getUniformLocation(progDisplay, n); });
+
+  // ---------- layout ----------
+  var paneW = 0, paneH = 0, cvW = 0, cvH = 0, cvX = 0, cvY = 0, rippleAmp = 0;
+  var btnGeom = [];
+  function relPos(el) {
+    var x = 0, y = 0, n = el;
+    while (n && n !== heroEl) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { x: x, y: y };
+  }
+  function layout() {
+    paneW = heroEl.clientWidth; paneH = heroEl.clientHeight;
+    var lp = relPos(linksEl);
+    cvX = lp.x - MARGIN; cvY = lp.y - MARGIN;
+    cvW = linksEl.offsetWidth + MARGIN * 2; cvH = linksEl.offsetHeight + MARGIN * 2;
+    glassCv.style.left = cvX + "px"; glassCv.style.top = cvY + "px";
+    glassCv.style.width = cvW + "px"; glassCv.style.height = cvH + "px";
+    var dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+    glassCv.width = Math.max(2, Math.round(cvW * dpr));
+    glassCv.height = Math.max(2, Math.round(cvH * dpr));
+    btnGeom = pills.map(function (a) {
+      var pp = relPos(a);
+      var cxDom = pp.x - cvX + a.offsetWidth / 2;
+      var cyDom = pp.y - cvY + a.offsetHeight / 2;
+      return { cx: cxDom, cy: cvH - cyDom, hw: a.offsetWidth / 2, hh: a.offsetHeight / 2,
+               r: a.offsetHeight / 2, band: Math.min(BAND_BASE, a.offsetHeight * 0.6) };
+    });
+    if (water.ok) {
+      var simH = Math.max(96, Math.min(SIM_MAX, Math.round(SIM_MAX * paneH / Math.max(paneW, 1))));
+      sizeWater(SIM_MAX, simH);
+      // slope scale matched to the prototype's feel at its cell size
+      var cellPxY = paneH / Math.max(water.h, 1);
+      rippleAmp = Math.max(2.0, Math.min(7.5, 2.44 * (cellPxY / 1.5)));
+    }
+  }
+
+  // ---------- pointer: stamps into the shared water + key tracking ----------
+  function panePos(evt) {
+    var r = heroEl.getBoundingClientRect();
+    return { x: evt.clientX - r.left, y: evt.clientY - r.top };
+  }
+  function toSimUv(xPx, yPx) { return { x: xPx / Math.max(paneW, 1), y: 1 - yPx / Math.max(paneH, 1) }; }
+  heroEl.addEventListener("pointermove", function (evt) {
+    var p = panePos(evt);
+    // key tracking per button (prototype: the env key follows the cursor)
+    for (var i = 0; i < BTN_N; i++) {
+      var g = btnGeom[i]; if (!g) continue;
+      var cxPx = g.cx + cvX, cyPx = (cvH - g.cy) + cvY;
+      btnState[i].kx.to = Math.max(-1, Math.min(1, (p.x - cxPx) / (g.hw * 2.6))) * 0.55;
+      btnState[i].ky.to = Math.max(-1, Math.min(1, -(p.y - cyPx) / (g.hh * 4.0))) * 0.45;
+    }
+    var now = performance.now();
+    if (lastPtr && water.ok) {
+      var dx = p.x - lastPtr.x, dy = p.y - lastPtr.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var dt = Math.max(now - lastPtr.t, 1);
+      if (dist > 0.5) {
+        var speed = dist / (dt / 16.7);
+        var raw = Math.min(0.03 + speed * 0.014, 0.45);
+        stampStrength = (stampStrength === null) ? raw : stampStrength + (raw - stampStrength) * 0.45;
+        var a = toSimUv(lastPtr.x, lastPtr.y), b = toSimUv(p.x, p.y);
+        stamps.push({ x0: a.x, y0: a.y, x1: b.x, y1: b.y, strength: stampStrength });
+        if (stamps.length > 24) stamps.splice(0, stamps.length - 24);
+        water.sinceStamp = 0;
+      }
+    }
+    lastPtr = { x: p.x, y: p.y, t: now };
+  });
+  heroEl.addEventListener("pointerleave", function () {
+    lastPtr = null; stampStrength = null;
+    for (var i = 0; i < BTN_N; i++) { btnState[i].kx.to = 0; btnState[i].ky.to = 0; }
+  });
+  heroEl.addEventListener("pointerdown", function (evt) {
+    if (!water.ok) return;
+    var p = panePos(evt);
+    var a = toSimUv(p.x, p.y);
+    stamps.push({ x0: a.x, y0: a.y, x1: a.x, y1: a.y, strength: 0.5 });
+    water.sinceStamp = 0;
+  });
+
+  // ---------- render ----------
+  function uploadBackdrop() {
+    if (!liquidCv.width || !liquidCv.height) return;
+    gl.bindTexture(gl.TEXTURE_2D, backdropTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, liquidCv);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+  }
+  function uploadWater() {
+    if (!water.ok) return;
+    gl.bindTexture(gl.TEXTURE_2D, waterTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, waterCv);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+  }
+  function render() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, glassCv.width, glassCv.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(progDisplay);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, backdropTex);
+    gl.uniform1i(DU.uBackdrop, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, waterTex);
+    gl.uniform1i(DU.uWater, 1);
+    gl.uniform2f(DU.uCanvasCss, cvW, cvH);
+    gl.uniform2f(DU.uCanvasPane, cvX, cvY);
+    gl.uniform2f(DU.uPaneCss, paneW, paneH);
+    gl.uniform2f(DU.uWaterTexel, water.ok ? 1 / water.w : 0.004, water.ok ? 1 / water.h : 0.006);
+    gl.uniform2f(DU.uSimRes, water.ok ? water.w : 288, water.ok ? water.h : 160);
+    gl.uniform1f(DU.uRippleAmp, water.ok ? rippleAmp : 0);
+    var C = new Float32Array(BTN_N * 2), H = new Float32Array(BTN_N * 2),
+        R = new Float32Array(BTN_N), B = new Float32Array(BTN_N),
+        T = new Float32Array(BTN_N * 3), F = new Float32Array(BTN_N),
+        E = new Float32Array(BTN_N), K = new Float32Array(BTN_N * 2),
+        L = new Float32Array(BTN_N);
+    for (var i = 0; i < BTN_N; i++) {
+      var g = btnGeom[i], st = btnState[i], tn = TINTS[i];
+      C[i * 2] = g.cx; C[i * 2 + 1] = g.cy;
+      H[i * 2] = g.hw * st.sx.x; H[i * 2 + 1] = g.hh * st.sy.x;
+      R[i] = g.r; B[i] = g.band;
+      T[i * 3] = tn.tint[0]; T[i * 3 + 1] = tn.tint[1]; T[i * 3 + 2] = tn.tint[2];
+      F[i] = tn.fill; E[i] = tn.edge;
+      K[i * 2] = st.kx.x; K[i * 2 + 1] = st.ky.x;
+      L[i] = st.lift.x;
+      pills[i].style.transform = "scale(" + st.sx.x.toFixed(4) + "," + st.sy.x.toFixed(4) + ")";
+    }
+    gl.uniform2fv(DU.uBtnC, C); gl.uniform2fv(DU.uBtnH, H);
+    gl.uniform1fv(DU.uBtnR, R); gl.uniform1fv(DU.uBtnBand, B);
+    gl.uniform3fv(DU.uBtnTint, T); gl.uniform1fv(DU.uBtnFill, F);
+    gl.uniform1fv(DU.uBtnEdge, E); gl.uniform2fv(DU.uBtnKey, K);
+    gl.uniform1fv(DU.uBtnLift, L);
+    bindQuad(gl, glQuad);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // ---------- loop ----------
+  var heroVisible = true, rafId = null, lastT = 0, simAcc = 0;
+  new IntersectionObserver(function (en) {
+    heroVisible = en[0].isIntersecting;
+    if (heroVisible && rafId === null) { lastT = performance.now(); rafId = requestAnimationFrame(frame); }
+  }, { threshold: 0.02 }).observe(heroEl);
+  function frame(now) {
+    rafId = null;
+    var dtMs = Math.min(now - lastT, 100); lastT = now;
+    for (var i = 0; i < BTN_N; i++) {
+      var st = btnState[i];
+      stepSpring(st.sx, dtMs); stepSpring(st.sy, dtMs);
+      stepSpring(st.lift, dtMs); stepSpring(st.kx, dtMs); stepSpring(st.ky, dtMs);
+    }
+    if (water.ok) {
+      simAcc += dtMs;
+      var steps = 0, stepped = false;
+      while (simAcc >= SIM_DT && steps < 6) { simStep(); simAcc -= SIM_DT; steps++; stepped = true; }
+      if (steps === 6) simAcc = 0;
+      if (stepped) exportWater();
+    }
+    uploadBackdrop();
+    uploadWater();
+    render();
+    if (heroVisible) rafId = requestAnimationFrame(frame);
+  }
+
+  // ---------- boot ----------
+  initWater();
+  layout();
+  render();
+  heroEl.classList.add("glass-on");
+  verdict.ok = true;
+  verdict.water = water.ok;
+  log("glass live: display OK, water " + (water.ok ? water.fmt : "unavailable (analytic normals, ladder rung 2)"));
+  if (water.ok) {
+    window.__heroWater.ready = true;
+  }
+  rafId = requestAnimationFrame(function (t) { lastT = t; rafId = requestAnimationFrame(frame); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); });
+  var rzT = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rzT);
+    rzT = setTimeout(layout, 180);
+  });
+})();
+
 </script><script>
 (function () {
   var canvas = document.getElementById('ambient');

@@ -36,7 +36,7 @@ The bottleneck moved from my hands to my head, and from my calendar to someone e
 
 ## What I'd keep
 
-If the five days are scaffolding, some of it is load-bearing. A decider: one person who can end an argument. A timebox: learning expands to fill whatever week you give it. Forced convergence: sketch ten, build one, on purpose. And Friday: real users, protected, never traded away to make the build loop spin faster. Speed Thursday up all you want. Friday is the sensor, and a machine that learns is only as fast as its slowest honest input.
+If the five days are scaffolding, some of it is load-bearing. A decider: one person who can end an argument. A timebox: learning expands to fill whatever week you give it. Forced convergence: sketch ten, build one, on purpose. And Friday: real users, protected, never traded away to make the build loop spin faster. Speed Thursday up all you want. Friday is the sensor.
 
 ## The industry will get there
 
@@ -50,6 +50,6 @@ So I'm not learning a dead method. I'm learning the skeleton of one, and running
 
 The sprint isn't obsolete. It just has to be re-timed. The days were never the point. The learning was, and the learning waits on the one thing that was never going to be automated: another person, telling you you're wrong.
 
-Implementation is free now. Learning never was. I keep wondering which of those two the industry notices first.
+Implementation is free now; learning never was, and I keep wondering which of those two the industry notices first.
 
 *Drafted with an AI's help and edited by me, like the rest of this site; the course, the deadlines, and the opinion are mine. Publishing this adds a forty-second point to the Atlas, under WRITING, and the map keeps deriving itself.*

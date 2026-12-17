@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=137">
+<link rel="stylesheet" href="styles.css?v=144">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -46,50 +46,71 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap atlas">
   <section id="work">
     <p class="label">Projects</p>
     <h1>Things I'm building</h1>
     <p class="section-note">The status line is the part to trust. Descriptions say what each project is meant to do.</p>
     <div class="cards">
       <article class="card">
-        <p class="label card-label">UWB Radar Research</p>
+        <div class="card-head">
+          <p class="label card-label">UWB Radar Research</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="9" cy="2.5" r="1.8" fill="currentColor"/></svg><span>Fig. 01</span></span>
+        </div>
         <p class="status">Now: Prototype</p>
         <p>Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. Everything above the vendor layer is designed and built from the channel data up: presence detection, fall detection, and contactless vitals.</p>
         <p><a class="card-link" href="radar.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Caregiver Demo</p>
+        <div class="card-head">
+          <p class="label card-label">Caregiver Demo</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="14.1" cy="4.9" r="1.8" fill="currentColor"/></svg><span>Fig. 02</span></span>
+        </div>
         <p class="status">Now: Prototype, in usability testing</p>
         <p>A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down.</p>
         <p><a class="card-link" href="caregiver-demo.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Atlas</p>
+        <div class="card-head">
+          <p class="label card-label">Atlas</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="15.3" cy="10.4" r="1.8" fill="var(--accent)"/></svg><span>Fig. 03</span></span>
+        </div>
         <p class="status">Now: Complete</p>
         <p>My site itself, drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.</p>
         <p><a class="card-link" href="latent-sitemap.html">Explore Atlas &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">AI Software Factory</p>
+        <div class="card-head">
+          <p class="label card-label">AI Software Factory</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="11.8" cy="14.9" r="1.8" fill="currentColor"/></svg><span>Fig. 04</span></span>
+        </div>
         <p class="status">Now: Running</p>
         <p>A two-plant software factory for agentic development, built on a custom process of my own design. Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates.</p>
         <p><a class="card-link" href="factory.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Longwire</p>
+        <div class="card-head">
+          <p class="label card-label">Longwire</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="6.2" cy="14.9" r="1.8" fill="currentColor"/></svg><span>Fig. 05</span></span>
+        </div>
         <p class="status">Now: Built</p>
         <p>Built to a tight requirement set: super secure, lean, lightweight, and easy to use. A progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.</p>
         <p><a class="card-link" href="longwire.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Caisson</p>
+        <div class="card-head">
+          <p class="label card-label">Caisson</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="2.7" cy="10.4" r="1.8" fill="currentColor"/></svg><span>Fig. 06</span></span>
+        </div>
         <p class="status">Now: Built</p>
         <p>The local AI agent gateway, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. Policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.</p>
         <p><a class="card-link" href="caisson.html">View project &#8599;</a></p>
       </article>
       <article class="card">
-        <p class="label card-label">Manifest</p>
+        <div class="card-head">
+          <p class="label card-label">Manifest</p>
+          <span class="card-fig" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="3.9" cy="4.9" r="1.8" fill="currentColor"/></svg><span>Fig. 07</span></span>
+        </div>
         <p class="status">Now: Built</p>
         <p>The run-record and evidence store for my agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, so any action can be traced to what was asked, what was verified, and who signed off.</p>
         <p><a class="card-link" href="manifest.html">View project &#8599;</a></p>
@@ -103,6 +124,7 @@
     <span><strong>Adam Laloge</strong></span>
     <span class="footer-links"><a href="https://github.com/AStellarScene">GitHub</a> &middot; <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a></span>
   </div>
+  <div class="wrap colophon"><span>Generated &mdash; build_pages.py</span><span>Set in Michroma / Titillium Web / JetBrains Mono</span><span>WORK.HTML</span></div>
 </footer>
 <script>
 (function () {

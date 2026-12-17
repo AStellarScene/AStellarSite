@@ -5,6 +5,13 @@
     <link>https://adamlaloge.com/blog.html</link>
     <description>Blog by Adam Laloge: notes and essays on building software, testing, and design.</description>
     <item>
+      <title>20K Words a Day</title>
+      <link>https://adamlaloge.com/blog-20k-words-a-day.html</link>
+      <guid isPermaLink="true">https://adamlaloge.com/blog-20k-words-a-day.html</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 +0000</pubDate>
+      <description>I asked my agent how many words it sent me today. The answer was 23,421, across 257 messages, on top of a full day at the lab. What that pace is doing to how I learn.</description>
+    </item>
+    <item>
       <title>Learning at Runtime</title>
       <link>https://adamlaloge.com/blog-learning-at-runtime.html</link>
       <guid isPermaLink="true">https://adamlaloge.com/blog-learning-at-runtime.html</guid>

@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=137">
+<link rel="stylesheet" href="styles.css?v=144">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap atlas">
   <section id="bookshelf">
     <p class="label">Bookshelf</p>
     <h2>The bookshelf</h2>
@@ -71,6 +71,7 @@
         <div class="fc-progress"><span class="fc-bar bd-bar"></span></div>
       </div>
       <div class="flow-scene">
+        <div class="flow-floor" aria-hidden="true"></div>
         <div class="flow-track" tabindex="0" aria-label="Reading cover flow">
         <button type="button" class="cov selected" style="--bd:34px;--cov:#4a1f1f" data-title="Between Two Fires" data-author="Christopher Buehlman" data-status="The bar" data-blurb="The bar, and it is not close. Plague-era France, a disgraced knight, a girl who hears voices, and heaven and hell fighting over both of them in the mud. I measure everything else I read against this one." aria-pressed="true" aria-label="Between Two Fires by Christopher Buehlman">
           <span class="cov-back"></span>
@@ -113,6 +114,7 @@
         <div class="fc-progress"><span class="fc-bar bd-bar"></span></div>
       </div>
       <div class="flow-scene">
+        <div class="flow-floor" aria-hidden="true"></div>
         <div class="flow-track" tabindex="0" aria-label="To read cover flow">
         <button type="button" class="cov selected" style="--bd:36px;--cov:#1f2a44" data-title="The Shadow of the Gods" data-author="John Gwynne" data-status="Up next" data-blurb="Norse grimdark: dead gods, and dragons coming back into a world that got used to them being gone. Everyone I trust says the trilogy only gets better from here, so it sits near the front of the line." aria-pressed="true" aria-label="The Shadow of the Gods by John Gwynne">
           <span class="cov-back"></span>
@@ -224,6 +226,7 @@
     <span><strong>Adam Laloge</strong></span>
     <span class="footer-links"><a href="https://github.com/AStellarScene">GitHub</a> &middot; <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a></span>
   </div>
+  <div class="wrap colophon"><span>Generated &mdash; build_pages.py</span><span>Set in Michroma / Titillium Web / JetBrains Mono</span><span>BOOKSHELF.HTML</span></div>
 </footer>
 <script>
 /* Scroll-era engine, restored 2026-11-17 at Adam's direction: the
@@ -267,6 +270,10 @@
     function layout() {
       var mid = track.scrollLeft + track.clientWidth / 2;
       var best = 0, bestDist = Infinity;
+      // Pass B physics state (owned by the rAF loop below): the scroll
+      // velocity lean, shared by every book and weighted toward the
+      // center, and the pointer tilt, which peaks on the centered book.
+      var lean = phys ? Math.max(-3.5, Math.min(3.5, svel * 0.06)) : 0;
       items.forEach(function (it, i) {
         var c = it.offsetLeft + it.offsetWidth / 2;
         var off = (c - mid) / it.offsetWidth; // distance from center, in book widths
@@ -274,8 +281,22 @@
         var z = -Math.min(240, Math.abs(off) * 75);
         var sc = 1 + 0.15 * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(-1, Math.min(1, off))));
         if (sc * it.offsetWidth > track.clientWidth) sc = track.clientWidth / it.offsetWidth; // the swell never pushes the centered book past the stage edges
+        var extra = '';
+        if (phys) {
+          var cf = 1 - Math.min(1, Math.abs(off)); // center factor: the physics peaks on the middle book
+          if (Math.abs(tiltY * cf) >= 0.05) rot += tiltY * cf;
+          if (Math.abs(tiltX * cf) >= 0.05) extra += ' rotateX(' + (tiltX * cf).toFixed(2) + 'deg)';
+          var sk = lean * (0.35 + 0.65 * cf);
+          if (Math.abs(sk) >= 0.05) extra += ' skewX(' + sk.toFixed(2) + 'deg)';
+          // Internal parallax and reflection strength ride custom
+          // properties, written only when they actually move.
+          var px = Math.max(-6, Math.min(6, -off * 4));
+          if (Math.abs(px - (it._px || 0)) > 0.05) { it._px = px; it.style.setProperty('--px', px.toFixed(1) + 'px'); }
+          var ro = 0.16 + 0.38 * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(-1, Math.min(1, off))));
+          if (Math.abs(ro - (it._ro || 0)) > 0.01) { it._ro = ro; it.style.setProperty('--refl-o', ro.toFixed(2)); }
+        }
         // Transform and z-index only: per-frame filter updates caused the jank.
-        it.style.transform = 'rotateY(' + rot.toFixed(1) + 'deg) translateZ(' + z.toFixed(0) + 'px) scale(' + sc.toFixed(3) + ')';
+        it.style.transform = 'rotateY(' + rot.toFixed(1) + 'deg) translateZ(' + z.toFixed(0) + 'px) scale(' + sc.toFixed(3) + ')' + extra;
         it.style.zIndex = String(100 - Math.round(Math.abs(off) * 10));
         if (Math.abs(c - mid) < bestDist) { bestDist = Math.abs(c - mid); best = i; }
       });
@@ -283,21 +304,64 @@
     }
 
     var ticking = false, settleTimer = null;
+    // Settle state machine (auto-align). armSettle/runSettle replace the
+    // old one-shot timer, which stranded the shelf off-center three
+    // ways: it returned without re-arming when it fired during a drag,
+    // a flick's momentum, or a wheel glide (measured rests of +60px
+    // after a hold-release and -95px after a drag flick); it trusted a
+    // possibly stale `centered`; and at low frame rates it fired
+    // mid-glide and restarted the native smooth scroll, so alignment
+    // crawled and overshot instead of landing. This version defers
+    // while another mechanism owns the track, never restarts a glide
+    // it started, and verifies every landing.
+    var settleGlideTarget = null, settleGlideUntil = 0, inputHeld = false;
+    function armSettle(ms) {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(runSettle, ms == null ? 150 : ms);
+    }
+    function runSettle() {
+      settleTimer = null;
+      if (wheelTarget !== null || drag || momV !== 0 || inputHeld) { armSettle(90); return; }
+      if (settleGlideTarget !== null && performance.now() < settleGlideUntil) {
+        armSettle(Math.max(40, settleGlideUntil - performance.now()));
+        return;
+      }
+      settleGlideTarget = null;
+      // Act only on a genuinely resting track. Scroll events from a
+      // moving glide can arrive further apart than the settle delay
+      // (slow frame rates stretch them), and restarting a moving
+      // native smooth scroll is what made alignment crawl and
+      // overshoot. Sample twice; any motion at all defers.
+      var probe = track.scrollLeft;
+      setTimeout(function () {
+        if (wheelTarget !== null || drag || momV !== 0 || inputHeld) { armSettle(90); return; }
+        if (Math.abs(track.scrollLeft - probe) > 0.5) { armSettle(120); return; }
+        layout(); // nearest book from the actual resting position
+        if (centered < 0) return;
+        var it = items[centered];
+        var target = it.offsetLeft - (track.clientWidth - it.offsetWidth) / 2;
+        if (Math.abs(track.scrollLeft - target) > 3) {
+          settleGlideTarget = target;
+          settleGlideUntil = performance.now() + (reduced ? 90 : 1400);
+          centerItem(centered, true);
+          armSettle(reduced ? 140 : 1450); // arrival verification
+        }
+      }, 120);
+    }
+    track.addEventListener('pointerdown', function () { inputHeld = true; }, { passive: true });
+    window.addEventListener('pointerup', function () { inputHeld = false; armSettle(); }, { passive: true });
+    window.addEventListener('pointercancel', function () { inputHeld = false; armSettle(); }, { passive: true });
     track.addEventListener('scroll', function () {
       if (track.scrollTop !== 0) track.scrollTop = 0; // the stage never scrolls vertically; reflections overflow downward and focus jumps must not shift the row
-      if (!ticking) { ticking = true; requestAnimationFrame(function () { layout(); ticking = false; }); }
-      // Settle: once scrolling rests, glide the nearest book the last bit
-      // into center. CSS scroll-snap used to do this, but snap fought the
-      // scripted wheel glide (the gallery had the same bug and the same
-      // fix), so JS owns centering here too. Skipped while a wheel glide
-      // or a click glide is still moving the track.
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(function () {
-        if (wheelTarget !== null || centered < 0) return;
-        var it = items[centered];
-        var off = (it.offsetLeft + it.offsetWidth / 2) - (track.scrollLeft + track.clientWidth / 2);
-        if (Math.abs(off) > 3) centerItem(centered, true);
-      }, 150);
+      lastScrollAt = performance.now();
+      if (phys) { wake(); }
+      else if (!ticking) { ticking = true; requestAnimationFrame(function () { layout(); ticking = false; }); }
+      // Settle: once scrolling rests, glide the nearest book the last
+      // bit into center. CSS scroll-snap used to do this, but snap
+      // fought the scripted wheel glide (the gallery had the same bug
+      // and the same fix), so JS owns centering here too — through the
+      // armSettle/runSettle state machine above.
+      armSettle();
     }, { passive: true });
     // Wheel routing — each axis does its own job:
     // - Trackpad sideways swipe: the flow glides on deltaX, and the events
@@ -374,7 +438,148 @@
     ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
       track.addEventListener(ev, stopWheel, { passive: true });
     });
-    window.addEventListener('resize', layout);
+    /* Pass B — Fluid Reactive physics layer. One rAF loop owns the
+       scroll-velocity lean, the pointer tilt, mouse-drag momentum and
+       the floor glow. It only ever reads track.scrollLeft and writes
+       transforms and custom properties: the track stays a real scroll
+       container and layout() still derives everything from scrollLeft
+       (no virtual-position engine). The loop sleeps when the track is
+       idle, and an IntersectionObserver parks it off-screen. Reduced
+       motion never starts it — the original scroll-rAF path stays in
+       charge and none of the physics applies. */
+    var phys = !reduced;
+    var scene = block.querySelector('.flow-scene');
+    var floor = block.querySelector('.flow-floor');
+    var finePointer = window.matchMedia('(pointer: fine)').matches;
+    var svel = 0, lastSL = track.scrollLeft, lastScrollAt = 0;
+    var tiltX = 0, tiltY = 0, tiltTX = 0, tiltTY = 0;
+    var pointerIn = false, pointerX = 0, pointerY = 0;
+    var inView = true, rafId = null, lastFrameAt = 0;
+    var momV = 0, momTravel = 0, momPitch = 1;
+    var drag = null, suppressClick = false;
+
+    function positionFloor() {
+      if (!floor || centered < 0 || !scene) return;
+      var sr = scene.getBoundingClientRect();
+      var ir = items[centered].getBoundingClientRect();
+      if (!ir.width) return;
+      var cx = ir.left + ir.width / 2 - sr.left;
+      floor.style.transform = 'translateX(' + (cx - floor.offsetWidth / 2).toFixed(0) + 'px)';
+      var cov = items[centered].style.getPropertyValue('--cov');
+      if (cov) floor.style.setProperty('--floor-c', cov);
+      floor.style.opacity = '1';
+    }
+
+    function physicsActive() {
+      return Math.abs(svel) > 0.02 || momV !== 0 ||
+        Math.abs(tiltX - tiltTX) > 0.01 || Math.abs(tiltY - tiltTY) > 0.01 ||
+        performance.now() - lastScrollAt < 180;
+    }
+
+    function wake() {
+      if (!phys || rafId !== null || !inView) return;
+      lastFrameAt = performance.now();
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function frame() {
+      rafId = null;
+      // All rates are time-corrected (k = elapsed 60fps frames), so the
+      // physics feels the same at any refresh rate.
+      var now = performance.now();
+      var k = Math.max(0.25, Math.min(6, (now - lastFrameAt) / 16.7));
+      lastFrameAt = now;
+      // Drag momentum writes the native scroll position, decaying over
+      // time and capped at about two item pitches, so a flick lands
+      // one or two books over; the settle timer then centers it.
+      if (momV !== 0) {
+        var before = track.scrollLeft;
+        var nsl = Math.max(0, Math.min(track.scrollWidth - track.clientWidth, before + momV * k));
+        track.scrollLeft = nsl;
+        momTravel += Math.abs(nsl - before);
+        momV *= Math.pow(0.94, k);
+        if (Math.abs(momV) < 0.35 || nsl === before || momTravel > momPitch * 2.2) momV = 0;
+      }
+      var sl = track.scrollLeft;
+      var inst = sl - lastSL;
+      lastSL = sl;
+      svel += (inst - svel) * (1 - Math.pow(0.84, k));
+      if (Math.abs(inst) < 0.01 && Math.abs(svel) < 0.05) svel = 0; // snap out so the last layout writes a clean transform
+      if (finePointer && pointerIn && centered >= 0) {
+        var r = items[centered].getBoundingClientRect();
+        if (r.width > 0) {
+          var pxn = (pointerX - (r.left + r.width / 2)) / (r.width / 2);
+          var pyn = (pointerY - (r.top + r.height / 2)) / (r.height / 2);
+          tiltTY = Math.max(-5, Math.min(5, pxn * 5));
+          tiltTX = Math.max(-4, Math.min(4, -pyn * 4));
+        }
+      } else { tiltTX = 0; tiltTY = 0; }
+      var ease = 1 - Math.pow(0.88, k);
+      tiltX += (tiltTX - tiltX) * ease;
+      tiltY += (tiltTY - tiltY) * ease;
+      if (Math.abs(tiltTX - tiltX) < 0.01) tiltX = tiltTX;
+      if (Math.abs(tiltTY - tiltY) < 0.01) tiltY = tiltTY;
+      layout();
+      positionFloor();
+      if (physicsActive()) wake();
+    }
+
+    if (phys && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (inView) { lastSL = track.scrollLeft; wake(); }
+      }, { threshold: 0.02 }).observe(track);
+    }
+    if (phys && finePointer && scene) {
+      scene.addEventListener('pointermove', function (e) {
+        pointerIn = true; pointerX = e.clientX; pointerY = e.clientY; wake();
+      });
+      scene.addEventListener('pointerleave', function () { pointerIn = false; wake(); });
+    }
+    if (phys) {
+      // Mouse drag: the pointer feeds the native scroll position (the
+      // same trick the wheel glide uses), never a virtual one. Touch
+      // and pen keep the container's own native drag scrolling.
+      track.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        stopWheel();
+        momV = 0;
+        drag = { x: e.clientX, sl: track.scrollLeft, moved: false, lx: e.clientX, lt: performance.now(), v: 0 };
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) > 5) { drag.moved = true; track.classList.add('dragging'); }
+        if (drag.moved) {
+          track.scrollLeft = drag.sl - dx;
+          var now = performance.now(), dt = Math.max(1, now - drag.lt);
+          var iv = (e.clientX - drag.lx) / dt * 16.7; // pointer px per frame
+          drag.v = drag.v * 0.75 + (-iv) * 0.25;      // the same, in scroll space
+          drag.lx = e.clientX; drag.lt = now;
+          lastScrollAt = now;
+        }
+      });
+      window.addEventListener('pointerup', function () {
+        if (!drag) return;
+        var wasMoved = drag.moved, v = drag.v;
+        drag = null;
+        track.classList.remove('dragging');
+        if (wasMoved) {
+          suppressClick = true; // the release must not also "click" the book it lands on
+          if (Math.abs(v) > 0.6 && items.length) {
+            momPitch = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : items[0].offsetWidth;
+            momTravel = 0;
+            momV = Math.max(-14, Math.min(14, v));
+            wake();
+          }
+        }
+      });
+      track.addEventListener('click', function (e) {
+        if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); }
+      }, true);
+    }
+
+    window.addEventListener('resize', function () { layout(); positionFloor(); armSettle(); });
 
     function centerItem(i, smooth) {
       stopWheel();
@@ -393,6 +598,7 @@
 
     centerItem(0, false);
     layout();
+    positionFloor();
     // Deep link (from Atlas): #book-<slug> brings that cover to the
     // front of its shelf instead of just landing on the page.
     (function () {
@@ -406,6 +612,7 @@
       if (found < 0) return;
       centerItem(found, false);
       layout();
+      positionFloor();
       block.scrollIntoView({ block: 'center' });
     })();
   });
