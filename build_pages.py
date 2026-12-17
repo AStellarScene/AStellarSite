@@ -76,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=146">
+{schema}<link rel="stylesheet" href="styles.css?v=147">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -1843,7 +1843,6 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
     <canvas id="liquid" aria-hidden="true"></canvas>
     <div class="hero-vignette" aria-hidden="true"></div>
     <div class="hero-gloss" aria-hidden="true"></div>
-    <canvas id="hero-glass" aria-hidden="true"></canvas>
     <svg class="hero-orbit" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="26"/><ellipse cx="60" cy="60" rx="54" ry="21" transform="rotate(-24 60 60)"/><line x1="98.5" y1="31.4" x2="60" y2="60" opacity="0.6"/><line x1="60" y1="60" x2="29.4" y2="85.7" opacity="0.6"/><line x1="60" y1="54" x2="60" y2="66"/><line x1="54" y1="60" x2="66" y2="60"/></g><circle cx="60" cy="6" r="2.4" fill="currentColor"/><circle cx="29.4" cy="85.7" r="2.2" fill="currentColor"/><circle cx="98.5" cy="31.4" r="3" fill="var(--accent)"/><circle cx="98.5" cy="31.4" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1"/><circle cx="60" cy="60" r="1.6" fill="currentColor"/></svg>
     <div class="hero-content">
       <p class="label">Adam Laloge</p>
@@ -1899,7 +1898,11 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
   </section>"""
 home_body = home_body.replace("%%CARDS%%", cards_html())
 page("index.html", "Adam Joseph Laloge", DESC, "index.html",
-     home_body, LIQUID_TAG + HERO_GLASS_TAG, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg")
+     home_body, LIQUID_TAG, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg")
+# Liquid hero buttons removed from the published build 2026-12-17 at
+# Adam's direction (he is thinking on the glass more). The hero pills
+# render their flat CSS treatment; HERO_GLASS_JS_FILE stays in the
+# generator, unemitted, so the change is a two-line revert.
 
 # ---------- Work index ----------
 work_body = """  <section id="work">
