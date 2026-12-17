@@ -263,6 +263,11 @@ main:has(> .world-ambient) { padding-top: 0; }
   font-size: var(--t-intro);
   letter-spacing: 0.02em;
   text-decoration: none;
+  /* The toggles on the right are self-contained circles whose glyphs
+     sit well inboard of the pill's padding edge; the bare brand text
+     starts right at it and reads tight against the capsule curve.
+     A small left margin aligns its visual inset with theirs. */
+  margin-left: 4px;
 }
 .site-header nav { display: flex; align-items: center; }
 .site-header nav a {
@@ -1478,7 +1483,7 @@ ul.plain { list-style: none; padding-left: 0; }
      holds a single line — the pre-round-2 step, tightened tracking
      and the slimmer pill padding above make the room; the desktop
      brand keeps the larger --t-intro step. */
-  .brand { line-height: 24px; font-size: var(--t-h3); letter-spacing: -0.06em; white-space: nowrap; }
+  .brand { line-height: 24px; font-size: var(--t-h3); letter-spacing: -0.06em; white-space: nowrap; margin-left: 6px; }
   .nav-toggle { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; font-size: var(--t-h2); }
   .site-header nav {
     display: none;
@@ -1562,6 +1567,15 @@ ul.plain { list-style: none; padding-left: 0; }
   }
   .nav-dropdown a + a { box-shadow: inset 0 1px 0 var(--hairline); }
   .footer-inner { flex-direction: column; gap: var(--sp-2); }
+}
+
+@media (max-width: 380px) {
+  /* The pill row is at its width limit here (0.3px of slack at
+     360px): the brand's added left margin steps down and the
+     inter-toggle gap part-funds it, so the name still clears the
+     toggle cluster on one line. Toggle sizes are unchanged. */
+  .brand { margin-left: 3px; }
+  .header-inner .nav-toggle { margin-left: 4px; }
 }
 
 /* Space Dreams — the page sliced into worlds. The .slice/.seam rules

@@ -76,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=144">
+{schema}<link rel="stylesheet" href="styles.css?v=146">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -1071,28 +1071,32 @@ HERO_GLASS_JS_FILE = r"""
     "  vec3 rr = refract(I, n, 1.0 / 1.5);\n" +
     "  vec2 disp = (rr.z != 0.0) ? (rr.xy / -rr.z) * 16.0 : vec2(0.0);\n" +
     "  vec2 dispDom = vec2(disp.x, -disp.y);\n" +
-    "  float lod = 0.6 * u * u;\n" +
+    "  float lod = 0.10 * u * u;\n" +
     "  vec3 refr;\n" +
     "  refr.r = backdropAt(paneDom + dispDom * 1.018, lod).r;\n" +
     "  refr.g = backdropAt(paneDom + dispDom, lod).g;\n" +
     "  refr.b = backdropAt(paneDom + dispDom * 0.982, lod).b;\n" +
     // the button's CSS tint, carried as the surface's own color:
-    // a veil of the tint color at the fill's alpha, interior-weighted
-    "  refr = mix(refr, bTint, bFill * (0.45 + 0.55 * (1.0 - pow(1.0 - u, 4.0))));\n" +
-    "  refr *= 1.0 - 0.20 * (1.0 - pow(1.0 - u, 4.0));\n" +
+    // a veil of the tint color at the fill's alpha, interior-weighted.
+    // v146 crisp pass (Adam: "reflections are still too milky"): the
+    // milk lived in three washes over the sharp terms — this veil
+    // (halved), the blurred env twin in envRef below (0.34 -> 0.08),
+    // and the fresnel base (0.055 -> 0.032); backdrop LOD 0.35 -> 0.10.
+    "  refr = mix(refr, bTint, bFill * (0.18 + 0.22 * (1.0 - pow(1.0 - u, 4.0))));\n" +
+    "  refr *= 1.0 - 0.26 * (1.0 - pow(1.0 - u, 4.0));\n" +
     "  vec3 col = refr;\n" +
-    "  float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0);\n" +
+    "  float fres = 0.032 + 0.968 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0);\n" +
     "  vec3 R = reflect(-V, n);\n" +
-    "  vec3 envRef = envMapAt(R, 0.0, bKey) + envMapAt(R, 1.0, bKey) * 0.34;\n" +
-    "  col += fres * envRef * 1.3;\n" +
+    "  vec3 envRef = envMapAt(R, 0.0, bKey) + envMapAt(R, 1.0, bKey) * 0.08;\n" +
+    "  col += fres * envRef * 1.55;\n" +
     "  float edgeT = clamp(1.0 + d / 2.5, 0.0, 1.0);\n" +
     "  float rimSlope = (4.0 / bBand) * 16.0;\n" +
     "  vec3 nRim = normalize(vec3(gD * rimSlope, 1.0));\n" +
     "  vec3 rimEnv = envMapAt(reflect(-V, nRim), 0.0, bKey);\n" +
     "  float rimLum = dot(rimEnv, vec3(0.3333));\n" +
-    "  float edge = edgeT * (0.07 + clamp(rimLum * 0.55, 0.0, 0.93));\n" +
+    "  float edge = edgeT * (0.07 + clamp(rimLum * 0.65, 0.0, 1.05));\n" +
     // rim strength follows the button's CSS border alpha (its outline)
-    "  col += edge * (0.12 + 0.78 * bEdge) * vec3(0.95, 0.97, 1.0);\n" +
+    "  col += edge * (0.14 + 0.88 * bEdge) * vec3(0.95, 0.97, 1.0);\n" +
     "  col += edgeT * bEdge * 0.10 * bTint;\n" +
     "  col += bLift;\n" +
     "  float aa = clamp(0.5 - d / 1.5, 0.0, 1.0);\n" +
