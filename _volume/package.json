@@ -1,0 +1,14 @@
+{
+  "name": "liquid-canonical-review",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "npm run build && node verify.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "playwright-core": "1.66.1",
+    "three": "0.187.0"
+  }
+}

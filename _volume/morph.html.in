@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid · Field morph</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #0a0a0a; color: #eee; font: 14px/1.5 system-ui, sans-serif; }
+  main { width: min(94vw, 1304px); margin: 1.5rem auto; }
+  header, footer, nav, .track { display: flex; align-items: center; gap: .8rem; }
+  header, footer { justify-content: space-between; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: clamp(20px, 2.2vw, 32px); font-weight: 500; letter-spacing: -.03em; }
+  span, #clock { font: 12px/1.5 ui-monospace, monospace; color: #bbb; }
+  canvas { width: 100%; height: auto; display: block; margin: 1.2rem auto; }
+  .track { margin: 1rem 0; }
+  input { flex: 1; min-width: 0; margin: 0; accent-color: #eee; cursor: pointer; }
+  button { background: transparent; color: inherit; padding: .55rem .9rem; font: 600 11px/1.5 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; border: 1px solid #555; border-radius: 100px; cursor: pointer; }
+  #play { min-width: 7em; }
+  button:enabled:hover, button:focus-visible { border-color: #eee; }
+  :disabled { cursor: default; opacity: .5; }
+  #status { color: #bbb; }
+  @media (max-width: 600px) {
+    span, #clock { font-size: 11px; }
+    .track { gap: .4rem; }
+    #status { min-height: 3em; }
+  }
+</style>
+<main>
+  <header><h1>Liquid / Field morph</h1><span id="clock"></span></header>
+  <canvas aria-label="A single liquid field deforming at the canonical view"></canvas>
+  <div class="track">
+    <span id="start"></span>
+    <input id="scrub" type="range" aria-label="Morph from A to B" min="0" max="1" step="0.001" value="0">
+    <span id="end"></span>
+  </div>
+  <footer>
+    <nav aria-label="Morph controls">
+      <button id="play">Play</button>
+      <button id="pick">Pick live frames</button>
+    </nav>
+    <div id="status" role="status">First tide crest to trough. Pause or scrub to inspect the folds.</div>
+  </footer>
+</main>
+<!-- bundle -->
+</html>

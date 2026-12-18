@@ -1,0 +1,67 @@
+.liquid-controls {
+  position: absolute;
+  z-index: 5;
+  left: var(--sp-2);
+  top: var(--sp-2);
+  max-width: calc(100% - var(--sp-8));
+  display: flex;
+  align-items: center;
+  gap: 0 var(--sp-5);
+  flex-wrap: wrap;
+  color: rgb(var(--rgb-white));
+  font: 600 var(--t-label)/1.5 var(--mono);
+  text-shadow: 0 1px 5px rgba(var(--rgb-black), 0.95);
+}
+.liquid-controls button {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 48px;
+  font: inherit;
+  letter-spacing: 0.12em;
+  color: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+.hero:has(#fullscreen:not([hidden])) .hero-gloss::before { display: none; }
+#fullscreen {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  border-radius: 50%;
+}
+#fullscreen svg { filter: drop-shadow(0 1px 3px rgba(var(--rgb-black), 0.85)); }
+#fullscreen:hover { background: rgba(var(--rgb-black), 0.28); }
+#fullscreen[hidden], .liquid-stage:not(:fullscreen) .collapse, .liquid-stage:fullscreen .expand { display: none; }
+#music:hover { text-decoration: underline; text-underline-offset: 4px; }
+.liquid-controls button:focus-visible { outline-color: currentColor; }
+.liquid-controls button:disabled { cursor: wait; }
+.liquid-controls [hidden], #liquid-status:empty { display: none; }
+.liquid-stage, .liquid-frame { position: absolute; inset: 0; }
+.liquid-stage:fullscreen, .liquid-stage::backdrop { background: transparent; }
+/* The browser can release the top layer before the return animation ends. */
+.liquid-stage.expanded { position: fixed; inset: 0; }
+main.wrap:has(.liquid-stage.expanded:not(:fullscreen)) { z-index: 51; }
+.hero:has(.liquid-stage.expanded) { z-index: 1; }
+.expanded .liquid-frame {
+  overflow: hidden;
+  border-radius: calc(var(--r-xl) * var(--edge));
+}
+.expanded .liquid-frame > :not(#liquid, .liquid-controls) {
+  opacity: var(--chrome);
+  visibility: hidden;
+  pointer-events: none;
+}
+.expanded .liquid-frame.revealing > :not(#liquid, .liquid-controls) {
+  visibility: visible;
+}
+.expanded #liquid {
+  pointer-events: auto;
+  touch-action: none;
+  object-fit: cover;
+}
+.liquid-stage:fullscreen .liquid-controls {
+  top: max(var(--sp-2), env(safe-area-inset-top));
+  left: max(var(--sp-2), env(safe-area-inset-left));
+  max-width: calc(100% - var(--sp-7));
+}

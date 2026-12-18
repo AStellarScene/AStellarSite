@@ -7,7 +7,7 @@ markdown that produces the resume PDFs (single source of truth)."""
 import re, os, zlib, json, math
 import html as _html
 
-SITE = os.path.expanduser("~/workspace/astellarsite")
+SITE = os.path.dirname(os.path.abspath(__file__))
 
 def read_page(name):
     return open(os.path.join(SITE, name)).read()
@@ -78,7 +78,7 @@ HEAD = """<!DOCTYPE html>
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
 {schema}<link rel="stylesheet" href="styles.css?v=147">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
-</head>
+{extra_head}</head>
 <body>
 """
 
@@ -418,13 +418,13 @@ AMBIENT_JS = """<script>
 </script>
 """
 
-def page(fname, title, desc, active, body, extra_js="", schema="", og_image="https://adamlaloge.com/art/hero-card.jpg"):
+def page(fname, title, desc, active, body, extra_js="", schema="", og_image="https://adamlaloge.com/art/hero-card.jpg", extra_head=""):
     url = "https://adamlaloge.com/" + ("" if fname == "index.html" else fname)
     # Atlas and Dreamscape run their own full-page canvases; every
     # other page gets the ambient beam-and-specks layer behind its
     # glass.
     ambient = fname not in ("latent-sitemap.html", "dreams.html")
-    html = (HEAD.format(title=title, desc=desc, url=url, schema=schema, og_image=og_image)
+    html = (HEAD.format(title=title, desc=desc, url=url, schema=schema, og_image=og_image, extra_head=extra_head)
             + ('<canvas id="ambient" aria-hidden="true"></canvas>\n' if ambient else "")
             + header(active)
             + '\n<main class="' + ("wrap" if fname in ("latent-sitemap.html", "dreams.html") else "wrap atlas") + '">\n' + body + '\n</main>\n' + footer(fname)
@@ -452,12 +452,9 @@ PROJ_DESCS = {
 }
 
 
-# ---------- Hero liquid (restored 2026-12-14) ----------
-# The previously-live hero engine: a WebGL liquid canvas, emitted
-# inline on the home page exactly as the pre-redesign build had it.
-# The Stage 4 anchor module above is NOT the live hero; it was
-# uncommitted redesign work that a later build swept in. Adam
-# directed the hero restored to the previously-live state.
+# ---------- Hero liquid ----------
+# This WebGL1 fallback is also the source of the shader and simulation
+# used by _volume/build.js. Keep it inline for browsers without the bundle.
 LIQUID_JS_FILE = r"""
 (function () {
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -834,7 +831,13 @@ LIQUID_JS_FILE = r"""
 
 })();
 """
-LIQUID_TAG = "<script>" + LIQUID_JS_FILE + "</script>"
+LIQUID_HEAD = ('<style>\n' + read_page("_volume/preview.css") + '</style>\n'
+               '<script defer src="liquid-hero.js?v=1"></script>\n')
+LIQUID_TAG = """<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (!document.getElementById("fullscreen").hidden) return;
+""" + LIQUID_JS_FILE + """});
+</script>"""
 
 
 # ---------- Hero glass (2026-12-16) ----------
@@ -1840,7 +1843,18 @@ def cards_html():
 # ---------- Home ----------
 home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / Home</span><span>Canvas &mdash; Liquid Field</span></div>
   <section class="hero">
+    <div class="liquid-stage"><div class="liquid-frame">
     <canvas id="liquid" aria-hidden="true"></canvas>
+    <div class="liquid-controls">
+      <button id="fullscreen" type="button" aria-label="Enter fullscreen" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="expand" d="M12 4h8v8 M4 12v8h8"/>
+          <path class="collapse" d="M15 3v6h6 M3 15h6v6"/>
+        </svg>
+      </button>
+      <button id="music" type="button" hidden>PLAY MUSIC</button>
+      <span id="liquid-status" role="status"></span>
+    </div>
     <div class="hero-vignette" aria-hidden="true"></div>
     <div class="hero-gloss" aria-hidden="true"></div>
     <svg class="hero-orbit" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="26"/><ellipse cx="60" cy="60" rx="54" ry="21" transform="rotate(-24 60 60)"/><line x1="98.5" y1="31.4" x2="60" y2="60" opacity="0.6"/><line x1="60" y1="60" x2="29.4" y2="85.7" opacity="0.6"/><line x1="60" y1="54" x2="60" y2="66"/><line x1="54" y1="60" x2="66" y2="60"/></g><circle cx="60" cy="6" r="2.4" fill="currentColor"/><circle cx="29.4" cy="85.7" r="2.2" fill="currentColor"/><circle cx="98.5" cy="31.4" r="3" fill="var(--accent)"/><circle cx="98.5" cy="31.4" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1"/><circle cx="60" cy="60" r="1.6" fill="currentColor"/></svg>
@@ -1855,6 +1869,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
       </div>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span></div>
+    </div></div>
   </section>
 
   <section id="degree">
@@ -1907,7 +1922,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
   </section>"""
 home_body = home_body.replace("%%CARDS%%", cards_html())
 page("index.html", "Adam Joseph Laloge", DESC, "index.html",
-     home_body, LIQUID_TAG, schema=PERSON_LD, og_image="https://adamlaloge.com/art/hero-card.jpg")
+     home_body, LIQUID_TAG, schema=PERSON_LD, extra_head=LIQUID_HEAD)
 # Liquid hero buttons removed from the published build 2026-12-17 at
 # Adam's direction (he is thinking on the glass more). The hero pills
 # render their flat CSS treatment; HERO_GLASS_JS_FILE stays in the

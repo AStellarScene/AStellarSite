@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid · Canonical comparison</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; display: grid; align-items: center; background: #0a0a0a; color: #eee; font: 14px/1.5 system-ui, sans-serif; }
+  main { width: min(94vw, 2100px); margin: 2rem auto; }
+  header, footer, nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  header, footer { justify-content: space-between; }
+  h1 { margin: 0; font-size: clamp(20px, 2.2vw, 32px); font-weight: 500; letter-spacing: -.03em; }
+  header span, #clock, output, .labels { font: 12px/1.5 ui-monospace, monospace; color: #bbb; }
+  .labels { display: grid; grid-template-columns: 1fr 1fr; margin: 2rem 0 .5rem; text-transform: uppercase; letter-spacing: .08em; }
+  .labels span + span { padding-left: 12px; }
+  .pair { position: relative; }
+  .pair::after { content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; background: #0a0a0a; pointer-events: none; }
+  canvas { width: 100%; height: auto; display: block; cursor: crosshair; }
+  footer { margin-top: 1rem; }
+  nav { gap: .6rem; }
+  button { background: transparent; color: inherit; padding: .55rem .9rem; font: 600 11px/1.5 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; border: 1px solid #555; border-radius: 100px; cursor: pointer; }
+  #play { min-width: 13.5em; }
+  #probe { min-width: 12em; }
+  button:enabled:hover, button:focus-visible { border-color: #eee; }
+  button:disabled { opacity: .5; }
+  output { display: block; color: #eee; margin-top: 1rem; }
+  p { max-width: 78ch; color: #aaa; margin: .5rem 0 0; line-height: 1.6; }
+  @media (max-width: 600px) {
+    .labels { font-size: 10px; }
+    button { padding: .5rem; font-size: 10px; }
+    output { min-height: 3em; }
+  }
+</style>
+<main>
+  <header><h1>Liquid / Canonical comparison</h1><span id="size"></span></header>
+  <div class="labels"><span>Original shader</span><span id="label">3D field · z = 0</span></div>
+  <div class="pair"><canvas aria-label="Original liquid on the left, orthographic 3D field on the right"></canvas></div>
+  <footer>
+    <nav aria-label="Comparison">
+      <button id="play">Pause &amp; compare</button>
+      <button id="step">Step 1/60 s</button>
+      <button id="probe">Probe depth</button>
+    </nav>
+    <span id="clock">t 0.000 s · flow 0.0000</span>
+  </footer>
+  <output id="result" aria-live="polite"></output>
+  <p>Compare at zero depth. Probe depth freezes time and integrates one lattice unit on the right only, to check that the field varies behind the front plane.</p>
+</main>
+<!-- bundle -->
+</html>

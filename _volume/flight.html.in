@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid · Continuous flight</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #0a0a0a; color: #eee; font: 14px/1.5 system-ui, sans-serif; }
+  main { width: min(94vw, 1304px); margin: 1.2rem auto; }
+  header, footer, nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+  h1 { margin: 0; font-size: clamp(20px, 2.2vw, 32px); font-weight: 500; letter-spacing: -.03em; }
+  #meter { font: 12px/1.5 ui-monospace, monospace; color: #bbb; }
+  canvas { display: block; height: auto; width: 100%; margin: 1.1rem auto; touch-action: none; }
+  button { background: transparent; color: inherit; padding: .55rem .9rem; font: 600 11px/1.5 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; border: 1px solid #555; border-radius: 100px; cursor: pointer; }
+  #enter { color: #0a0a0a; background: #eee; min-width: 11em; }
+  button:enabled:hover, button:focus-visible { border-color: #eee; }
+  button:disabled { cursor: default; opacity: .5; }
+  #status { color: #bbb; }
+  @media (max-width: 600px) {
+    nav { gap: .4rem; }
+    button { font-size: 10px; padding: .55rem .65rem; }
+    #status { font-size: 12px; }
+  }
+</style>
+<main>
+  <header><h1>Liquid / Continuous flight</h1><span id="meter"></span></header>
+  <canvas aria-label="A continuous flight inside the liquid hero"></canvas>
+  <footer>
+    <nav aria-label="Flight review">
+      <button id="enter">Enter volume</button>
+      <button id="hold" aria-pressed="false">Hold liquid</button>
+      <button id="pause">Pause</button>
+    </nav>
+    <span id="status" role="status">Canonical view · Enter to travel automatically.</span>
+  </footer>
+</main>
+<!-- bundle -->
+</html>
