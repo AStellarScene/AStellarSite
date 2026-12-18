@@ -3375,8 +3375,8 @@ for _label, _statuses in FLOWS:
 
 bookshelf_body = """  <section id="bookshelf">
     <p class="label">Bookshelf</p>
-    <h2>The bookshelf</h2>
-    <p>My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting. Drag or swipe through the covers. Tap one to bring it to the front.</p>
+    <h1>The bookshelf</h1>
+    <p class="section-note">My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting. Drag or swipe through the covers. Tap one to bring it to the front.</p>
 %s
     <p class="section-note">The to-read shelf is the shortlist I'm picking between. I haven't started one yet; when I do, it moves to the top shelf.</p>
   </section>""" % "\n".join(_flow_blocks)
