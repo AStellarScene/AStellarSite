@@ -2003,7 +2003,7 @@ MT_DESC = "Machine Time is Adam Laloge's development method: parallel agent prod
 mt_body = """  <section>
     <div class="panel">
       <p class="label">Machine Time</p>
-      <h2>Work in machine time. Sign in human time.</h2>
+      <h1>Work in machine time. Sign in human time.</h1>
       <p>Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs side by side inside the same day.</p>
       <p>The point is not raw speed. The point is control at production speed. Agents can expand the amount of work in motion. They cannot expand the amount of work I can honestly verify. The method keeps those two numbers from pretending to be the same.</p>
       <div class="mt-lanes" id="mt-clocks">
@@ -2175,7 +2175,7 @@ page("machine-time.html", "Machine Time · Adam Joseph Laloge", MT_DESC,
 about_body = """  <section id="about">
     <div class="panel">
     <p class="label">About</p>
-    <h2>The short version</h2>
+    <h1>The short version</h1>
     <p>I'm Adam Laloge, 23, an engineering test technician at a medical-device lab in Batesville, Indiana. Most of my work goes to building test software: the programs that run the tests, the interfaces the technicians use, and the workflows that tie them together.</p>
     <p>I'm a design technologist. I research the people a system serves, design the interface, and write the code behind it. I started in software development and moved to a UX degree because the design questions turned out to be the interesting ones. The longer version of that is <a href="blog-the-title-is-splitting.html">here</a>.</p>
     <p>I spend a lot of time researching where design is heading, pushing current tools past what they're supposed to do, and building with AI while the field reinvents itself every few months.</p>
@@ -2200,7 +2200,7 @@ page("about.html", "About — Adam Joseph Laloge", ABOUT_DESC, "about.html", abo
 latent_body = """  <div class="world-ambient" aria-hidden="true"></div>
   <section class="latent-head">
     <p class="label">Dreamscape</p>
-    <h2>Worlds imagined by computers</h2>
+    <h1>Worlds imagined by computers</h1>
     <p class="section-note">I simply directed them.</p>
   </section>
 
