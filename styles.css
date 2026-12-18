@@ -575,6 +575,15 @@ section.hero {
   gap: var(--sp-4);
   margin-top: var(--sp-5);
 }
+/* A three-card row fills its grid at every width: three across when
+   there is room, and in the two-column range the third card spans
+   both columns instead of leaving an empty cell beside it. */
+@media (min-width: 1101px) {
+  .cards.cards-3 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .cards.cards-3 > .card:last-child:nth-child(3) { grid-column: 1 / -1; }
+}
 .card {
   position: relative;
   overflow: hidden;
@@ -831,6 +840,97 @@ section.hero {
 }
 .mt-funnel-cap { text-align: center; color: var(--dim); margin: var(--sp-3) 0 0; }
 .mt-funnel-cap strong { color: var(--heading); font-weight: 600; }
+
+/* The factory line, running: jobs travel the eight stations, build and
+   check enforce their slot caps, and a failed check loops back to build.
+   Same inset-panel grammar as the lanes above it. */
+.mt-line {
+  margin-top: var(--sp-5);
+  background: rgba(var(--rgb-black), 0.22);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+}
+.mt-line-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.mt-line-counts { display: flex; gap: var(--sp-4); }
+.mt-line-counts span { white-space: nowrap; }
+.mt-flowlane {
+  position: relative;
+  height: 32px;
+  margin-top: var(--sp-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: rgba(var(--rgb-white), 0.03);
+  overflow: hidden;
+}
+.mt-segs { position: absolute; inset: 0; display: flex; }
+.mt-segs span { flex: 1 1 0; border-left: 1px solid var(--hairline); }
+.mt-segs span:first-child { border-left: none; }
+.mt-job {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.06em;
+  color: #F2F2F2;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  transition: left 0.55s ease, opacity 0.4s ease, background 0.3s ease;
+  z-index: 1;
+}
+.mt-job.back { background: #EDEDED; border-color: #EDEDED; color: #0A0A0A; }
+.mt-job.out { opacity: 0; }
+.mt-stations { display: flex; margin-top: var(--sp-2); }
+.mt-station {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  border-radius: var(--r-sm);
+  padding: var(--sp-2) 2px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--dim);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.mt-st-num { font-family: var(--mono); font-size: var(--t-cap); letter-spacing: 0.1em; color: var(--dim); }
+.mt-st-name {
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mt-station.busy .mt-st-name { color: var(--heading); }
+.mt-station.sel { background: rgba(var(--rgb-white), 0.05); color: var(--heading); }
+.mt-station.sel .mt-st-num { color: var(--accent); }
+.mt-station.flash { background: rgba(var(--rgb-accent), 0.20); }
+.mt-st-slots { display: flex; gap: 3px; height: 4px; margin-top: 2px; }
+.mt-st-slots i { width: 14px; height: 4px; border-radius: 2px; background: rgba(var(--rgb-white), 0.12); }
+.mt-st-slots i.on { background: var(--accent); }
+.mt-line-read { color: var(--heading); margin: var(--sp-3) 0 0; min-height: 2.6em; }
+@media (max-width: 560px) {
+  .mt-st-name { font-size: 9px; letter-spacing: 0.02em; }
+  .mt-line-counts { gap: var(--sp-3); }
+  .mt-job { padding: 2px 5px; }
+}
 
 /* Receipts carry a live tag, in the accent, with a static dot.
    (The dot pulsed until the System Pass: one less looping motion.) */

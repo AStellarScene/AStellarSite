@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Machine Time · Adam Joseph Laloge</title>
-<meta name="description" content="Machine Time is Adam Laloge's development method: parallel agent production, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time.">
+<meta name="description" content="Machine Time is Adam Laloge's development method: agent production run as a factory line of gated stations, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time.">
 <link rel="canonical" href="https://adamlaloge.com/machine-time.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Adam Joseph Laloge">
 <meta property="og:title" content="Machine Time · Adam Joseph Laloge">
-<meta property="og:description" content="Machine Time is Adam Laloge's development method: parallel agent production, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time.">
+<meta property="og:description" content="Machine Time is Adam Laloge's development method: agent production run as a factory line of gated stations, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time.">
 <meta property="og:url" content="https://adamlaloge.com/machine-time.html">
 <meta property="og:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Machine Time · Adam Joseph Laloge">
-<meta name="twitter:description" content="Machine Time is Adam Laloge's development method: parallel agent production, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time.">
+<meta name="twitter:description" content="Machine Time is Adam Laloge's development method: agent production run as a factory line of gated stations, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
@@ -76,7 +76,7 @@
     <p class="label">Limits</p>
     <h2>Three things cap machine time</h2>
     <p class="section-note">Machine time has three hard limits. They decide how much of it is usable.</p>
-    <div class="cards">
+    <div class="cards cards-3">
       <article class="card">
         <p class="label card-label">Concurrency</p>
         <p>How many agent lanes run at once. More lanes mean more work in motion, and more output competing for the same review. A lane is useful only if its output can be directed and checked.</p>
@@ -129,20 +129,59 @@
 
   <section>
     <div class="panel">
-      <p class="label">Workflow</p>
-      <h2>The machine-time workflow</h2>
-      <p>I run the same sequence each time. The order matters: intent before production, evidence before review, signature before release.</p>
+      <p class="label">The Factory</p>
+      <h2>The line: eight stations, each one gated</h2>
+      <p>Machine Time runs as a software factory. Every job travels the same line of stations, in order, and each station ends at a gate: a check with witnessed evidence, not a claim. Work moves only when the gate in front of it passes. Intent before production, evidence before review, signature before release.</p>
+      <div class="mt-line" id="mt-line">
+        <div class="mt-line-head"><span>The line, running</span><span class="mt-line-counts"><span id="mt-shipped">Shipped 0</span><span id="mt-returned">Returned 0</span><span>Escapes 0</span></span></div>
+        <div class="mt-flowlane" id="mt-flowlane">
+          <div class="mt-segs"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="mt-stations">
+          <button type="button" class="mt-station" data-st="0"><span class="mt-st-num">01</span><span class="mt-st-name">Intake</span></button>
+          <button type="button" class="mt-station" data-st="1"><span class="mt-st-num">02</span><span class="mt-st-name">Dissect</span></button>
+          <button type="button" class="mt-station" data-st="2"><span class="mt-st-num">03</span><span class="mt-st-name">Spec</span></button>
+          <button type="button" class="mt-station" data-st="3"><span class="mt-st-num">04</span><span class="mt-st-name">Parts</span></button>
+          <button type="button" class="mt-station" data-st="4"><span class="mt-st-num">05</span><span class="mt-st-name">Build</span><span class="mt-st-slots"><i></i><i></i></span></button>
+          <button type="button" class="mt-station" data-st="5"><span class="mt-st-num">06</span><span class="mt-st-name">Check</span><span class="mt-st-slots"><i></i></span></button>
+          <button type="button" class="mt-station" data-st="6"><span class="mt-st-num">07</span><span class="mt-st-name">Verify</span></button>
+          <button type="button" class="mt-station" data-st="7"><span class="mt-st-num">08</span><span class="mt-st-name">Ship</span></button>
+        </div>
+        <p class="mt-line-read" id="mt-line-read"></p>
+        <p class="mt-note">Jobs travel left to right. Build holds two at a time, check holds one: when check is busy, everything behind it waits. A job that fails check loops back to build instead of shipping. Nothing routes around a gate, so escapes stay at zero. Select a station to read its gate.</p>
+      </div>
       <ol class="mt-steps mt-flow">
-        <li><span class="mt-step-head"><strong>Define the job.</strong><span class="mt-clock">Human time</span></span> Write the problem, what it affects, the constraints, what is out of scope, and the acceptance criteria. If done cannot be described, the work is not ready for agents.</li>
-        <li><span class="mt-step-head"><strong>Split by clock.</strong><span class="mt-clock">Human time</span></span> Separate production from judgment. Agents take research, drafting, implementation, and test execution. I keep scope decisions, tradeoffs, and anything that changes the intent.</li>
-        <li><span class="mt-step-head"><strong>Assign lanes with boundaries.</strong><span class="mt-clock">Human time</span></span> Each agent gets a bounded task, the files or sources it may touch, and the output I expect back. Parallel work without boundaries creates collisions and a larger mess to review.</li>
-        <li><span class="mt-step-head"><strong>Produce in checkpoints.</strong><span class="mt-clock machine">Machine time</span></span> Work comes back in small pieces, with notes: what changed, what was assumed, and what still needs checking. A large silent dump is not accepted.</li>
-        <li><span class="mt-step-head"><strong>Run the machine gates.</strong><span class="mt-clock machine">Machine time</span></span> Builds, tests, static analysis, and security checks run before human review. If a machine can settle a question, a machine settles it. Failures go back with the output attached.</li>
-        <li><span class="mt-step-head"><strong>Review against the intent.</strong><span class="mt-clock machine">Machine time</span></span> A fresh-context reviewer compares the result with the intent and looks for mismatches: extra behavior, missing edge cases, weak tests, and claims the evidence does not support.</li>
-        <li><span class="mt-step-head"><strong>Verify and sign.</strong><span class="mt-clock">Human time</span></span> I check the failure paths, confirm the tests prove the claim, and sign the specific change. If I cannot explain why it is safe to ship, it goes back.</li>
-        <li><span class="mt-step-head"><strong>Ship contained and record it.</strong><span class="mt-clock both">Human + machine</span></span> Release in small increments, behind a flag when the change calls for it, with monitoring and a rollback path. The record keeps the intent, the diff, the test output, the decision, and the known limits.</li>
+        <li><span class="mt-step-head"><strong>Intake.</strong><span class="mt-clock">Human time</span></span> The job starts as a card in my words: the outcome, the scope, what is out of scope, and where it ships. No card, no start. If direction is missing, one question gets asked before anything else moves. Facts are looked up, never asked.</li>
+        <li><span class="mt-step-head"><strong>Reference and dissection.</strong><span class="mt-clock machine">Machine time</span></span> Any reference gets studied at its source and broken into a numbered feature list: proportions, geometry, light, material, color, and what actually carries the effect. Nothing on the line is built from an impression of a reference.</li>
+        <li><span class="mt-step-head"><strong>Spec.</strong><span class="mt-clock">Human time</span></span> One page: outcome, explicit exclusions, and acceptance checks written before building, each one witnessable on the finished surface. The spec names the parts to reuse, the budget ceiling, and the point where my taste decides.</li>
+        <li><span class="mt-step-head"><strong>Scaffold and parts.</strong><span class="mt-clock machine">Machine time</span></span> The standard project structure, stocked from an inventory of parts that already exist: templates, generators, design systems, prior builds. Rebuilding a part that already exists is a defect, not initiative. A part that has to be fabricated gets its own acceptance check.</li>
+        <li><span class="mt-step-head"><strong>Build.</strong><span class="mt-clock machine">Machine time</span></span> First the ugliest version that runs end to end; the only gate for it is that it runs. Then one layer at a time, each layer small enough to check on its own. One builder owns each artifact end to end. Parallel agents read, research, and check around it, never write over it.</li>
+        <li><span class="mt-step-head"><strong>Check.</strong><span class="mt-clock machine">Machine time</span></span> A checker that did not build the work runs the acceptance checks in a fresh context, against the output itself. The gate is executable evidence, not the checker's opinion: the target checks pass, and no check that passed before the job may fail after it. At least one scenario is written by the checker and never shown to the builder.</li>
+        <li><span class="mt-step-head"><strong>Delivery verification.</strong><span class="mt-clock">Human time</span></span> The exact surface that will be judged gets opened and inspected before anything ships: every width, every state, real fonts, real assets. Anything that could not be witnessed is labeled unconfirmed in the delivery. This station is never delegated and never skipped.</li>
+        <li><span class="mt-step-head"><strong>Ship and record.</strong><span class="mt-clock both">Human + machine</span></span> The job ships with its run record: what was asked, what each gate found, what it cost, and what was not verified. A lesson from a miss becomes a new check at the station that should have caught it, the same day.</li>
       </ol>
     </div>
+  </section>
+
+  <section>
+    <p class="label">Gate law</p>
+    <h2>How the line holds</h2>
+    <p class="section-note">Stations are only structure. These are the rules that keep the structure honest.</p>
+    <div class="cards cards-3">
+      <article class="card">
+        <p class="label card-label">A failed gate stops the job</p>
+        <p>Work never routes around a gate, and the line cannot waive one. Only I can waive a gate, for one named instance, and the waiver and its reason go into the record. Two waivers of the same gate in a month trigger a review of the gate itself.</p>
+      </article>
+      <article class="card">
+        <p class="label card-label">Work in progress is capped</p>
+        <p>At most two jobs in build, one in check. If a job is waiting in check, no new build starts, even with a build slot free. Flooding the review queue is how parallel production slows itself down, so the line protects the constraint.</p>
+      </article>
+      <article class="card">
+        <p class="label card-label">Escapes tighten the line</p>
+        <p>An escape is a defect I catch that a station should have caught. Escapes are counted, and each one is answered with a new or tightened check at the responsible station before the next job in that family starts.</p>
+      </article>
+    </div>
+    <p>Not everything belongs on the line. One-of-one research and invention stay in the job shop, where craft and judgment govern; the line would strangle them. Trivial fixes skip the stations and pass only delivery verification. The line itself is measured: first-pass yield at each gate, escapes, cost per shipped job, and cycle time from intake to ship. The factory is documented as a project in its own right: <a href="factory.html">AI Software Factory &#8599;</a></p>
   </section>
 
   <section>
@@ -222,6 +261,121 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+(function () {
+  var line = document.getElementById('mt-line');
+  if (!line) return;
+  var lane = document.getElementById('mt-flowlane');
+  var read = document.getElementById('mt-line-read');
+  var shippedEl = document.getElementById('mt-shipped');
+  var returnedEl = document.getElementById('mt-returned');
+  var stations = line.querySelectorAll('.mt-station');
+  var GATES = [
+    'Intake gate: the card matches the request in my words, exclusions named. No card, no start.',
+    'Dissection gate: every feature on the list is observable in the reference itself. Nothing invented.',
+    'Spec gate: acceptance checks written before building, each one witnessable on the finished surface.',
+    'Parts gate: every pulled part is the real part, transplanted or referenced, never recreated from memory.',
+    'Build gate: the layer runs end to end. Two build slots, no more, and one builder owns each artifact.',
+    'Check gate: the target checks pass, and no check that passed before the job fails after it. One check slot.',
+    'Verify gate: the exact surface that will be judged has been opened and inspected, at every width and state.',
+    'Ship gate: the run record is complete: what was asked, what each gate found, what it cost, what was not verified.'
+  ];
+  var DWELL = [1, 1, 1, 1, 2, 2, 1, 1];
+  var CAP = [99, 99, 99, 99, 2, 1, 99, 99];
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function select(i) {
+    for (var k = 0; k < stations.length; k++) stations[k].classList.toggle('sel', k === i);
+    read.textContent = GATES[i];
+  }
+  for (var s = 0; s < stations.length; s++) {
+    stations[s].addEventListener('click', (function (i) {
+      return function () { select(i); };
+    })(s));
+  }
+  select(5);
+  var jobs = [], shipped = 0, returned = 0, nextId = 1, tickCount = 0;
+  function atStation(st) {
+    var n = 0;
+    for (var i = 0; i < jobs.length; i++) if (jobs[i].st === st) n++;
+    return n;
+  }
+  function render() {
+    var seen = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (var i = 0; i < jobs.length; i++) {
+      var j = jobs[i], idx = seen[j.st]++;
+      var p = (j.st + 0.5) * 12.5;
+      j.el.style.left = 'calc(' + p + '% + ' + ((idx - 0.5) * 15) + 'px)';
+      j.el.classList.toggle('back', j.back);
+    }
+    var slotSets = [null, null, null, null,
+      stations[4].querySelectorAll('.mt-st-slots i'),
+      stations[5].querySelectorAll('.mt-st-slots i'), null, null];
+    for (var st = 0; st < 8; st++) {
+      stations[st].classList.toggle('busy', atStation(st) > 0);
+      if (slotSets[st]) {
+        var occ = atStation(st);
+        for (var q = 0; q < slotSets[st].length; q++) slotSets[st][q].classList.toggle('on', q < occ);
+      }
+    }
+    shippedEl.textContent = 'Shipped ' + shipped;
+    returnedEl.textContent = 'Returned ' + returned;
+  }
+  function spawn() {
+    var el = document.createElement('span');
+    el.className = 'mt-job';
+    el.textContent = 'J' + (nextId++);
+    lane.appendChild(el);
+    jobs.push({ el: el, st: 0, dwell: 0, back: false });
+  }
+  function tick() {
+    tickCount++;
+    for (var i = jobs.length - 1; i >= 0; i--) {
+      var j = jobs[i];
+      j.dwell++;
+      if (j.dwell < DWELL[j.st]) continue;
+      if (j.st === 7) {
+        j.el.classList.add('out');
+        (function (el) { setTimeout(function () { el.remove(); }, 420); })(j.el);
+        jobs.splice(i, 1);
+        shipped++;
+        continue;
+      }
+      if (j.st === 5 && Math.random() < 0.34) {
+        if (atStation(4) < CAP[4]) {
+          j.st = 4; j.dwell = 0; j.back = true;
+          returned++;
+          stations[5].classList.add('flash');
+          (function (el) { setTimeout(function () { el.classList.remove('flash'); }, 650); })(stations[5]);
+        }
+        continue;
+      }
+      var nx = j.st + 1;
+      if (atStation(nx) < CAP[nx]) { j.st = nx; j.dwell = 0; if (nx > 4) j.back = false; }
+    }
+    if (tickCount % 3 === 1 && jobs.length < 4 && atStation(0) === 0) spawn();
+    render();
+  }
+  if (reduced) {
+    var a = document.createElement('span'); a.className = 'mt-job'; a.textContent = 'J1';
+    a.style.left = 'calc(56.25% + 0px)'; lane.appendChild(a);
+    var b = document.createElement('span'); b.className = 'mt-job'; b.textContent = 'J2';
+    b.style.left = 'calc(68.75% + 0px)'; lane.appendChild(b);
+    stations[4].classList.add('busy'); stations[5].classList.add('busy');
+    var s4 = stations[4].querySelectorAll('.mt-st-slots i'); if (s4[0]) s4[0].classList.add('on');
+    var s5 = stations[5].querySelectorAll('.mt-st-slots i'); if (s5[0]) s5[0].classList.add('on');
+    return;
+  }
+  spawn(); render();
+  var timer = null;
+  function start() { if (!timer) timer = setInterval(tick, 850); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) start(); else stop();
+    }, { threshold: 0.15 }).observe(line);
+  } else { start(); }
 })();
 </script><script>
 (function () {
