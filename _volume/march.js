@@ -3,7 +3,7 @@ import { DataTexture, GLSL3, HalfFloatType, Matrix3, RedFormat, RepeatWrapping, 
 
 // Reduce spatial resolution before dropping samples along the central rays.
 const budgets = [
-  [210000, 48], [150000, 44], [105000, 40], [75000, 34], [54000, 28], [38000, 22]
+  [300000, 48], [210000, 48], [150000, 44], [105000, 40], [75000, 34], [54000, 28], [38000, 22]
 ];
 
 // Approximate centers at neutral warp. These are cache hints, never offsets
@@ -60,26 +60,42 @@ export function createMarch(field, onError) {
     uLastProjection: { value: new Vector2() }, toneMappingExposure: { value: 0.72 }
   });
 
-  let level = matchMedia('(pointer: coarse)').matches ? 4 : 1;
-  let slow = 0, fast = 0, next = 0, valid = false;
+  let level = matchMedia('(pointer: coarse)').matches ? 5 : 2;
+  let slow = 0, elapsed = 0, frames = 0, recoveryFrames = 60;
+  let next = 0, valid = false;
   let probing = false, generation = 0, sinceProbe = 0;
   let nextBake = 0;
 
   function reset() {
     valid = false;
-    slow = fast = 0;
+    slow = elapsed = frames = 0;
     generation++;
   }
 
   function adapt(seconds) {
-    slow = Math.max(0, slow + Math.min(seconds, 0.05) - 0.0175);
-    fast = seconds < 0.0175 ? fast + 1 : 0;
-    if (slow > 0.026 && level < budgets.length - 1) {
-      level++;
-      reset();
-    } else if (fast >= 240 && level > 0) {
-      level--;
-      reset();
+    const target = 0.0175;
+    const frame = Math.min(seconds, 0.05);
+    slow = Math.max(0, slow + frame - target);
+    elapsed += frame;
+    frames++;
+    // One shader compilation hitch is not sustained GPU pressure.
+    if (slow > 0.045) {
+      if (level < budgets.length - 1) {
+        level++;
+        recoveryFrames = 240;
+        reset();
+      } else {
+        slow = elapsed = frames = 0;
+      }
+    } else if (frames >= recoveryFrames) {
+      // Browser frame timestamps can alternate above and below budget at 60 Hz.
+      if (elapsed / frames < target && level > 0) {
+        level--;
+        recoveryFrames = 60;
+        reset();
+      } else {
+        elapsed = frames = 0;
+      }
     }
   }
 

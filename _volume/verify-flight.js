@@ -82,6 +82,22 @@ export async function verifyFlight(page) {
     const cruise = depth();
     tick(60);
     const moved = sample();
+    if (gl.drawingBufferWidth * gl.drawingBufferHeight > 300000) {
+      const grid = () => {
+        const program = gl.getParameter(gl.CURRENT_PROGRAM);
+        const [w, h] = gl.getUniform(program, gl.getUniformLocation(program, 'uGrid'));
+        return w * h;
+      };
+      const overloaded = grid();
+      // Recover from the simulated 20 Hz entry, even with WebKit-style jitter.
+      for (let i = 0; i < 540; i++) window.advance(time += i % 3 === 0 ? 18 : 16);
+      const recovered = grid();
+      if (recovered < 299000 || recovered <= overloaded) throw new Error(`Stuck at ${recovered} rays`);
+      tick(1);
+      if (grid() !== recovered) throw new Error('Single stall demoted the ray grid');
+      tick(3);
+      if (grid() >= recovered) throw new Error('Sustained overload did not reduce the grid');
+    }
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     tick(94);
     const back = sample();

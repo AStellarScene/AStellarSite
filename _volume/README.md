@@ -96,6 +96,11 @@ folds. No fixed final pose or loop reset is needed.
   bank. Reduced motion keeps the flat view.
 - Entry starts at the flat grid resolution. As rays lengthen, the renderer
   trades pixels for depth samples gradually, up to 48 samples per ray.
+- At full depth the renderer can trace up to 300,000 rays per frame before
+  upscaling. It backs off for sustained frame overruns, not a single startup
+  stall. Quality recovers on average frame time over 60 frames, or 240
+  frames for the first retry after a downshift. This lets a 60 Hz browser
+  recover even when its frame timestamps alternate between 16 and 18 ms.
 - Starting on the first nonzero-depth frame, compatible GPUs cache
   the original noise lattice in a 12 MiB half-float texture. Six windows
   follow the warp's independent flow rates. Only cache coverage moves:
@@ -115,7 +120,8 @@ folds. No fixed final pose or loop reset is needed.
 studies and checks against the homepage's WebGL1 fallback, including
 pointer input, ripple decay, the morph states and the flight's flat view.
 It also checks a long traversal, entry edge contrast, camera motion while
-holding the liquid, byte-exact returns and the reduced-motion guard.
+holding the liquid, quality recovery after overload, byte-exact returns
+and the reduced-motion guard.
 It compares an interior view with the no-float fallback at the same pose;
 unlike the flat view, this comparison allows small interpolation and
 history quantization differences (RGB RMS below 2/255).

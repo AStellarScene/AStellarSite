@@ -832,7 +832,7 @@ LIQUID_JS_FILE = r"""
 })();
 """
 LIQUID_HEAD = ('<style>\n' + read_page("_volume/preview.css") + '</style>\n'
-               '<script defer src="liquid-hero.js?v=1"></script>\n')
+               '<script defer src="liquid-hero.js?v=2"></script>\n')
 LIQUID_TAG = """<script>
 document.addEventListener("DOMContentLoaded", function () {
   if (!document.getElementById("fullscreen").hidden) return;
