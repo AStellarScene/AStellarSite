@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Field You Can Enter — Adam Joseph Laloge</title>
+<meta name="description" content="The liquid on my home page is one simulated field rendered two ways, with a generative music engine composing underneath it. A brief on the field, the raymarched volume, the morph, the HDR pipeline, and the bus-to-shader bridge.">
+<link rel="canonical" href="https://adamlaloge.com/blog-the-field-you-can-enter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Adam Joseph Laloge">
+<meta property="og:title" content="The Field You Can Enter — Adam Joseph Laloge">
+<meta property="og:description" content="The liquid on my home page is one simulated field rendered two ways, with a generative music engine composing underneath it. A brief on the field, the raymarched volume, the morph, the HDR pipeline, and the bus-to-shader bridge.">
+<meta property="og:url" content="https://adamlaloge.com/blog-the-field-you-can-enter.html">
+<meta property="og:image" content="https://adamlaloge.com/art/hero-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Field You Can Enter — Adam Joseph Laloge">
+<meta name="twitter:description" content="The liquid on my home page is one simulated field rendered two ways, with a generative music engine composing underneath it. A brief on the field, the raymarched volume, the morph, the HDR pipeline, and the bus-to-shader bridge.">
+<meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
+<meta name="theme-color" content="#0A0A0A">
+<script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
+<link rel="stylesheet" href="styles.css?v=147">
+<link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
+</head>
+<body>
+<canvas id="ambient" aria-hidden="true"></canvas>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">Adam Joseph Laloge</a>
+    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
+    <nav id="site-nav" aria-label="Site">
+      <a href="resume.html">Resume</a>
+      <a href="work.html">Projects</a>
+      <a href="latent-sitemap.html">Atlas</a>
+      <a href="about.html">About</a>
+      <div class="nav-item">
+        <button class="nav-drop-btn active" type="button" aria-expanded="false" aria-haspopup="true">Personal <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+        <div class="nav-dropdown">
+          <a href="photography.html">Photography</a>
+          <a href="bookshelf.html">Bookshelf</a>
+          <a href="blog.html" class="active" aria-current="page">Blog</a>
+          <a href="dreams.html">Dreamscape</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap atlas">
+  <article class="post">
+    <p class="label">Blog</p>
+    <p class="post-meta">December 20, 2026 &middot; 13 min read</p>
+    <h1>The Field You Can Enter</h1>
+    <div class="post-body">
+<p class="lede">The liquid on my home page is not a video and it is not a recording. It is one simulated field, rendered two ways, with a music engine composing underneath it in real time. This is a brief on how it actually works, because the short version keeps sounding like a trick and it is not one.</p>
+<figure>
+<div class="figbox">
+<svg viewBox="0 0 720 250" role="img" aria-label="System overview diagram">
+<g font-family="var(--mono)">
+<rect x="10" y="60" width="200" height="110" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="30" y="92" fill="#F2F2F2" font-size="13">THE FIELD</text>
+<text x="30" y="118" fill="#C9C9C9" font-size="11">tide simulation</text>
+<text x="30" y="136" fill="#C9C9C9" font-size="11">flow · ripples · warp</text>
+<text x="30" y="154" fill="#9a9a9a" font-size="11">one clock, one pointer</text>
+<rect x="260" y="60" width="200" height="110" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="280" y="92" fill="#F2F2F2" font-size="13">THE MARCH</text>
+<text x="280" y="118" fill="#C9C9C9" font-size="11">raymarched volume</text>
+<text x="280" y="136" fill="#C9C9C9" font-size="11">density · light · HDR</text>
+<text x="280" y="154" fill="#9a9a9a" font-size="11">flat view = depth zero</text>
+<rect x="510" y="60" width="200" height="110" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="530" y="92" fill="#F2F2F2" font-size="13">THE ENGINE</text>
+<text x="530" y="118" fill="#C9C9C9" font-size="11">14 audio buses</text>
+<text x="530" y="136" fill="#C9C9C9" font-size="11">new composition</text>
+<text x="530" y="154" fill="#9a9a9a" font-size="11">on every play</text>
+<line x1="210" y1="115" x2="252" y2="115" stroke="#C9C9C9" stroke-width="1.5"/>
+<polygon points="252,115 242,110 242,120" fill="#C9C9C9"/>
+<path d="M 610 170 C 610 225, 360 225, 360 178" fill="none" stroke="#CE5C69" stroke-width="1.5"/>
+<polygon points="360,178 354,188 366,188" fill="#CE5C69"/>
+<text x="420" y="240" fill="#CE5C69" font-size="11">snapshot() → uBusA–D · uSpectrum · uLead · uDuck</text>
+</g>
+</svg>
+</div>
+<figcaption>FIG. 1: SYSTEM OVERVIEW. THREE SYSTEMS, ONE PAGE. THE AUDIO ENGINE NEVER TOUCHES THE FIELD DIRECTLY. IT PUBLISHES MEASUREMENTS, AND THE SHADER DECIDES WHAT TO DO WITH THEM.</figcaption>
+</figure>
+
+<h2>One simulation, two renderings</h2>
+<p>The flat liquid you see on the home page and the volume you fly through are the same field. The homepage shader is a heightfield: a tide simulation with flow, a warp, and ripples that answer the pointer. The 3D view samples that identical field with depth added. When I built comparison views to check the work, the flat side and the volume side at zero depth matched, because there is only one material being drawn two ways.</p>
+<p>Both views share a clock and a pointer. A tap ripples in the flat view, and the same ripple is in the field when you enter it. Nothing is re-simulated for the transition, and nothing resets. That single decision, one field with two renderings, is what the rest of the system is built on.</p>
+<h2>Raymarching a liquid that was never a mesh</h2>
+<p>Inside the volume there is no geometry to orbit. The renderer marches rays through the field and integrates density along each one. Entry starts at the flat grid resolution. As the rays lengthen, the renderer trades pixels for depth samples, up to 48 samples per ray, and at full depth it can trace up to 300,000 rays per frame before upscaling. If frames overrun and keep overrunning, it backs off. It recovers on average frame time, 60 frames of headroom, or 240 for the first retry after a downshift, so a browser whose timestamps alternate between 16 and 18 milliseconds can still climb back to full quality.</p>
+<p>Three things keep the march affordable. Once depth starts, compatible GPUs cache the noise lattice in a 12 MiB half-float texture, with six windows following the warp's independent flow rates; outside a window the shader evaluates the noise directly, and the field never wraps or resets. Nearby rays share 32 depth slices of shadow transmission instead of each computing their own. And the shading is density-first: the warp and density are always evaluated fresh, but the shimmer detail is skipped for samples that absorb almost nothing, and the march stops once transmittance falls to 0.02, which drops at most 2 percent of the light.</p>
+<blockquote>
+<p>That last trade was not a guess. The alternatives, warp holds, warp interpolation, step cuts, were measured against the 48-step baseline and rejected at 4 to 13 levels of error out of 255. The density-first version measured 1.1, at 18 percent less render time on an M5 Pro. The bench decided, not the intuition.</p>
+</blockquote>
+<figure>
+<div class="figbox">
+<svg viewBox="0 0 720 190" role="img" aria-label="Render pipeline diagram">
+<g font-family="var(--mono)">
+<rect x="10" y="40" width="104" height="62" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="24" y="66" fill="#F2F2F2" font-size="11">RAYS</text>
+<text x="24" y="84" fill="#9a9a9a" font-size="10">≤48 samples</text>
+<rect x="128" y="40" width="104" height="62" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="142" y="66" fill="#F2F2F2" font-size="11">DENSITY</text>
+<text x="142" y="84" fill="#9a9a9a" font-size="10">32 shadow slices</text>
+<rect x="246" y="40" width="104" height="62" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="260" y="66" fill="#F2F2F2" font-size="11">PACKED</text>
+<text x="260" y="84" fill="#9a9a9a" font-size="10">half-float [0,1]</text>
+<rect x="364" y="40" width="104" height="62" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="378" y="66" fill="#F2F2F2" font-size="11">BLOOM</text>
+<text x="378" y="84" fill="#9a9a9a" font-size="10">linear, &gt; 1</text>
+<rect x="482" y="40" width="104" height="62" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="496" y="66" fill="#F2F2F2" font-size="11">RESOLVE</text>
+<text x="496" y="84" fill="#9a9a9a" font-size="10">unpack to HDR</text>
+<rect x="600" y="40" width="110" height="62" rx="12" fill="rgba(255,255,255,0.03)" stroke="#CE5C69"/>
+<text x="614" y="66" fill="#F2F2F2" font-size="11">ACES</text>
+<text x="614" y="84" fill="#9a9a9a" font-size="10">one tone-map</text>
+<g stroke="#C9C9C9" stroke-width="1.5">
+<line x1="114" y1="71" x2="124" y2="71"/><line x1="232" y1="71" x2="242" y2="71"/>
+<line x1="350" y1="71" x2="360" y2="71"/><line x1="468" y1="71" x2="478" y2="71"/>
+<line x1="586" y1="71" x2="596" y2="71"/>
+</g>
+<text x="10" y="140" fill="#9a9a9a" font-size="11">No float render targets → the whole path stays packed/byte.</text>
+<text x="10" y="160" fill="#9a9a9a" font-size="11">History reprojects between frames and rejects folds that changed.</text>
+</g>
+</svg>
+</div>
+<figcaption>FIG. 2: RENDER PIPELINE, ONE FRAME. THE MARCH STORES ITS SAMPLES PACKED FOR PRECISION. THE LIGHT PASSES WORK IN LINEAR VALUES ABOVE 1. THE RESOLVE UNPACKS ONCE, AND A SINGLE ACES TONE-MAP FINISHES THE FRAME.</figcaption>
+</figure>
+
+<h2>Entering the field without leaving the page</h2>
+<p>The two-corner icon starts the morph. The hero does not request browser fullscreen. The stage expands from where it sits on the page until it fills the tab, and contracts back to the same bounds when you leave. There is no canvas swap and no second scene loading behind the first.</p>
+<p>The subtle part is the material. Entry does not jump to a canned state. It interpolates from the field exactly as it is at the moment you click, to the state that same tide simulation will have reached by the end of entry. The liquid you were watching is the liquid you arrive inside, a few seconds of its own life later. Pressing the icon again, or Esc, eases back along the same path. Under reduced motion the resize is immediate and the field stays flat, because the morph is an offer, not a requirement.</p>
+<figure>
+<div class="figbox">
+<svg viewBox="0 0 720 190" role="img" aria-label="Morph states diagram">
+<g font-family="var(--mono)">
+<rect x="10" y="30" width="200" height="110" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<path d="M 20 105 C 60 80, 90 120, 130 95 C 160 76, 185 100, 200 92" fill="none" stroke="#C9C9C9" stroke-width="1.5"/>
+<path d="M 20 118 C 60 96, 95 130, 135 108 C 165 92, 188 112, 200 104" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<text x="24" y="162" fill="#F2F2F2" font-size="11">FLAT — depth 0</text>
+<rect x="260" y="30" width="200" height="110" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<path d="M 275 118 C 300 60, 340 130, 375 70 C 400 30, 425 90, 445 55" fill="none" stroke="#C9C9C9" stroke-width="1.5"/>
+<path d="M 275 128 C 305 84, 345 138, 380 92 C 408 56, 428 108, 445 80" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<text x="274" y="162" fill="#F2F2F2" font-size="11">EXPANDING — state interpolates</text>
+<rect x="510" y="30" width="200" height="110" rx="14" fill="rgba(255,255,255,0.03)" stroke="#CE5C69"/>
+<path d="M 525 130 C 560 40, 600 140, 640 50 C 665 10, 685 70, 698 40" fill="none" stroke="#C9C9C9" stroke-width="1.5"/>
+<circle cx="612" cy="88" r="4" fill="#CE5C69"/>
+<text x="524" y="162" fill="#F2F2F2" font-size="11">VOLUME — flight, music live</text>
+<line x1="212" y1="85" x2="252" y2="85" stroke="#C9C9C9" stroke-width="1.5"/>
+<polygon points="252,85 242,80 242,90" fill="#C9C9C9"/>
+<line x1="462" y1="85" x2="502" y2="85" stroke="#C9C9C9" stroke-width="1.5"/>
+<polygon points="502,85 492,80 492,90" fill="#C9C9C9"/>
+</g>
+</svg>
+</div>
+<figcaption>FIG. 3: THE MORPH, THREE STATES. SAME CANVAS, SAME CLOCK, SAME FIELD. THE ONLY THING THAT CHANGES IS DEPTH, AND THE SIZE OF THE STAGE IT IS ALLOWED TO FILL.</figcaption>
+</figure>
+
+<h2>Internal HDR, honestly labelled</h2>
+<p>On WebGL2 with float render targets, the bloom and light passes carry linear radiance, values above 1, instead of clamping everything into display range early. The march and the frame history keep their packed storage, half-float values in [0,1] with precision around 6e-5, because that packing is what makes the history stable. The resolve shader unpacks those samples back to linear HDR, and one ACES tone-map at exposure 1.0 finishes the frame. A probe checks whether the display path can accept a float backbuffer and outputs linear HDR when it confirms one.</p>
+<p>I want to be precise about what this buys, because the phrase HDR invites the wrong picture. Most of the win is internal: highlight range that survives the bloom, cleaner blending in the history, crests that can glow hotter than the frame around them without clipping into a flat white. It is range the renderer gets to think in, whether or not a given screen can show all of it.</p>
+<h2>A music engine that composes on every play</h2>
+<p>The soundtrack is the Hybrid Dance Studio engine, version 3.5, extracted into a single file with its interface removed. It is a 14-bus Web Audio engine and it synthesizes everything; there are no samples of songs and no FM synthesis. The buses are kick, snare, hats, sub, fold bass, Reese, felt keys, piano, wavetable chords, a Karplus-Strong guitar, modal arp, brass, formant lead, and soundscape.</p>
+<div class="statband">
+<div class="stat"><b>14</b><span>Buses, all synthesized</span></div>
+<div class="stat"><b>0</b><span>FM synths or song samples</span></div>
+<div class="stat"><b>1</b><span>New composition per play</span></div>
+<div class="stat"><b>12</b><span>Camelot keys, mode per song</span></div>
+</div>
+
+<p>Every play generates a new composition. A fresh seed drives an archetype blend, a key chosen on the Camelot wheel, a mode, a tempo, swing, a sculpt, and a motif. Pressing play again does not restart the song. It writes another one. Pause stops the scheduler outright, hiding the tab pauses playback, and restarting audio on WebKit is never left hanging on a single promise; it races, retries, and restarts on the next gesture, because a play button that sometimes does nothing is a broken instrument.</p>
+<blockquote>
+<p>An earlier engine family, the ASTELLAR MASTER set, still lives in the repository and powers the audition studio. The hero does not use it anymore. I am noting that here because this brief is supposed to describe the system as it is, not as it was.</p>
+</blockquote>
+<h2>The music is a control signal</h2>
+<p>Here is the part that makes the hero one system instead of two systems sharing a page. Once per frame the engine publishes a snapshot: the 14 bus meters, the ducking level, stage energy, the master spectrum bands, and RMS. The flight shader reads that snapshot as uniforms, four smoothed bus vectors, a spectrum vector, the lead's pitch and level, and the duck level.</p>
+<p>The mapping is specific, bus by bus. The kick drives the lens pulse. Snare and hats drive the halo. Sub, fold bass, and Reese build the scatter body. Wavetable chords with the felt keys and piano lift the crests. The modal arp adds shimmer, and lead and brass pour light onto the crests. The lead does something stranger: its pitch moves the position of the crest density peak, its level narrows that peak, and the crests it claims glow hot pink. The spectrum works as its own layer on top, bass swelling density, mids adding fold detail, highs throwing sparkle, and the master RMS breathing the whole frame in and out. Guitar glints on the front sheets. Sub deepens the far field. And the sidechain duck, the pumping you hear when the kick pushes everything else down, pumps the light with it.</p>
+<p>None of this runs in the flat view, under reduced motion, or in the standalone studies. On the page, before you enter, the liquid is only itself. The music's influence is reserved for the volume, which is one reason entering feels like a place changing rather than a filter switching on.</p>
+<figure>
+<div class="figbox">
+<svg viewBox="0 0 720 240" role="img" aria-label="Audio to shader bridge diagram">
+<g font-family="var(--mono)">
+<text x="10" y="24" fill="#9a9a9a" font-size="11">BUSES</text>
+<rect x="10" y="36" width="180" height="34" rx="9" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="22" y="58" fill="#C9C9C9" font-size="11">kick · snare · hats</text>
+<rect x="10" y="78" width="180" height="34" rx="9" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="22" y="100" fill="#C9C9C9" font-size="11">sub · fold · Reese</text>
+<rect x="10" y="120" width="180" height="34" rx="9" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="22" y="142" fill="#C9C9C9" font-size="11">felt · piano · wavetable</text>
+<rect x="10" y="162" width="180" height="34" rx="9" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)"/>
+<text x="22" y="184" fill="#C9C9C9" font-size="11">arp · brass · lead · atmo</text>
+<text x="270" y="24" fill="#9a9a9a" font-size="11">UNIFORMS</text>
+<rect x="270" y="36" width="180" height="34" rx="9" fill="rgba(255,255,255,0.03)" stroke="#CE5C69"/>
+<text x="282" y="58" fill="#F2F2F2" font-size="11">uBusA – uBusD</text>
+<rect x="270" y="78" width="180" height="34" rx="9" fill="rgba(255,255,255,0.03)" stroke="#CE5C69"/>
+<text x="282" y="100" fill="#F2F2F2" font-size="11">uSpectrum</text>
+<rect x="270" y="120" width="180" height="34" rx="9" fill="rgba(255,255,255,0.03)" stroke="#CE5C69"/>
+<text x="282" y="142" fill="#F2F2F2" font-size="11">uLead (pitch, level)</text>
+<rect x="270" y="162" width="180" height="34" rx="9" fill="rgba(255,255,255,0.03)" stroke="#CE5C69"/>
+<text x="282" y="184" fill="#F2F2F2" font-size="11">uDuck</text>
+<text x="530" y="24" fill="#9a9a9a" font-size="11">IN THE FIELD</text>
+<text x="530" y="58" fill="#C9C9C9" font-size="11">lens pulse · halo</text>
+<text x="530" y="100" fill="#C9C9C9" font-size="11">scatter body · depth</text>
+<text x="530" y="142" fill="#C9C9C9" font-size="11">crest lift · shimmer</text>
+<text x="530" y="184" fill="#C9C9C9" font-size="11">crest light · light pumping</text>
+<g stroke="#C9C9C9" stroke-width="1.5">
+<line x1="192" y1="53" x2="262" y2="53"/><line x1="192" y1="95" x2="262" y2="95"/>
+<line x1="192" y1="137" x2="262" y2="137"/><line x1="192" y1="179" x2="262" y2="179"/>
+<line x1="452" y1="53" x2="522" y2="53"/><line x1="452" y1="95" x2="522" y2="95"/>
+<line x1="452" y1="137" x2="522" y2="137"/><line x1="452" y1="179" x2="522" y2="179"/>
+</g>
+<text x="10" y="228" fill="#9a9a9a" font-size="11">Legacy uMusic (pulse / glow / swell) derives from kick, snare+hats, atmo/energy.</text>
+</g>
+</svg>
+</div>
+<figcaption>FIG. 4: THE BRIDGE, BUSES TO UNIFORMS TO LIGHT. FOURTEEN BUSES IN, A HANDFUL OF VECTORS OUT. THE SHADER NEVER HEARS THE MUSIC. IT READS MEASUREMENTS OF THE MUSIC, ONCE A FRAME, AND THE FIELD ANSWERS.</figcaption>
+</figure>
+
+<h2>What runs when none of this can</h2>
+<p>The home page does not depend on the bundle. The site generator emits the original WebGL1 hero inline, the same shader and simulation the volume build reads as its source, and if WebGL2 or the bundle is unavailable, that engine simply runs, without the expansion controls. The volume is an enhancement layered on a page that already works, which is the only order I trust: the impressive version is allowed to fail, and something honest is standing behind it.</p>
+<p>The proof is a test suite, not a feeling. The build is checked against the WebGL1 fallback for pointer input, ripple decay, the morph states, and the flat view. It runs a long traversal, checks entry edge contrast, camera motion while the liquid is held, quality recovery after overload, byte-exact returns, and the reduced-motion guard. The music checks cover automatic start, delayed audio output, the offbeat response, release on stop, variation across seeds, and a stereo offline render of the hook with and without its lead. When a number in this brief sounds large, it is because a bench or a test put it there.</p>
+<p>The home page was supposed to be an introduction, the small thing before the work. I keep building it like it is the work, and I have stopped being sure it is not.</p>
+    </div>
+    <p class="post-foot"><a href="blog.html">&larr; All posts</a><span class="plate-note">Index &mdash; Blog</span></p>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span><strong>Adam Laloge</strong></span>
+    <span class="footer-links"><a href="https://github.com/AStellarScene">GitHub</a> &middot; <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a></span>
+  </div>
+  <div class="wrap colophon"><span>Generated &mdash; build_pages.py</span><span>Set in Michroma / Titillium Web / JetBrains Mono</span><span>BLOG-THE-FIELD-YOU-CAN-ENTER.HTML</span></div>
+</footer>
+<script>
+(function () {
+  var canvas = document.getElementById('ambient');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(window.devicePixelRatio || 1, 1.25);
+  var W = 0, H = 0, specks = [], raf = 0, running = true;
+  function seed() {
+    var n = Math.round(Math.min(90, Math.max(36, W * H / 26000)));
+    specks = [];
+    for (var i = 0; i < n; i++) {
+      specks.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.4 + 0.4, s: Math.random() * 0.14 + 0.05,
+        p: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    seed();
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    /* The beam: one diagonal band of pale blue-white light, breathing
+       on a slow sine and wandering a few percent of the width. */
+    var breath = 0.5 + 0.5 * Math.sin(t * 0.00013);
+    var bx = W * 0.30 + Math.sin(t * 0.00007) * W * 0.05;
+    var grad = ctx.createLinearGradient(bx - W * 0.34, 0, bx + W * 0.34, H * 0.9);
+    var a = 0.045 + breath * 0.05;
+    grad.addColorStop(0, 'rgba(190, 215, 255, 0)');
+    grad.addColorStop(0.5, 'rgba(190, 215, 255, ' + a.toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    /* Specks: dust drifting down through the beam, twinkling. */
+    for (var i = 0; i < specks.length; i++) {
+      var s = specks[i];
+      s.y += s.s;
+      s.x += Math.sin(t * 0.0004 + s.p) * 0.05;
+      if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
+      var tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 + s.p));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, 6.2832);
+      ctx.fillStyle = 'rgba(220, 232, 255, ' + (tw * 0.5).toFixed(3) + ')';
+      ctx.fill();
+    }
+    if (!reduce && running) raf = requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', function () {
+    running = !document.hidden;
+    if (running && !reduce) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+  });
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+<script>
+(function () {
+  var btn = document.querySelector('.nav-toggle');
+  var nav = document.getElementById('site-nav');
+  if (!btn || !nav) return;
+  var dropBtn = nav.querySelector('.nav-drop-btn');
+  var dropItem = dropBtn ? dropBtn.parentNode : null;
+  function closeDrop() {
+    if (!dropItem) return;
+    cancelClose();
+    dropItem.classList.remove('open');
+    dropItem.removeAttribute('data-hover-open');
+    dropBtn.setAttribute('aria-expanded', 'false');
+  }
+  var closeTimer = null;
+  function cancelClose() {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+  }
+  btn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open) closeDrop();
+  });
+  if (dropBtn) {
+    dropBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      cancelClose();
+      var open = dropItem.classList.toggle('open');
+      dropItem.removeAttribute('data-hover-open');
+      dropBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    /* Hover intent (desktop pointer only): CSS :hover alone dropped
+       the menu mid-trip, because the pointer can leave the item's
+       hover path on the way to a link and the unroll animation clips
+       hit-testing while it plays. JS owns hover now: entering opens,
+       leaving starts a 400ms grace timer that re-entering cancels,
+       so the menu survives the trip to an item. A click pins it. */
+    if (window.matchMedia('(hover: hover) and (min-width: 761px)').matches) {
+      dropItem.addEventListener('mouseenter', function () {
+        cancelClose();
+        if (!dropItem.classList.contains('open')) {
+          dropItem.classList.add('open');
+          dropItem.setAttribute('data-hover-open', '1');
+          dropBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+      dropItem.addEventListener('mouseleave', function () {
+        if (!dropItem.hasAttribute('data-hover-open')) return;
+        cancelClose();
+        closeTimer = setTimeout(function () {
+          dropItem.classList.remove('open');
+          dropItem.removeAttribute('data-hover-open');
+          dropBtn.setAttribute('aria-expanded', 'false');
+        }, 400);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      if (dropItem && !dropItem.contains(e.target)) closeDrop();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeDrop();
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var root = document.documentElement;
+
+  /* Scroll reveal: sections rise in once as they enter the viewport. */
+  root.classList.add('rv-on');
+  var sections = document.querySelectorAll('main section');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
+    sections.forEach(function (s) { io.observe(s); });
+  } else {
+    sections.forEach(function (s) { s.classList.add('in'); });
+  }
+
+  /* Header condense: past a short scroll the bar becomes a floating
+     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
+     in flow over their live canvases. */
+  var header = document.querySelector('.site-header');
+  var inner = document.querySelector('.header-inner');
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    if (!header) return;
+    var live = root.classList.contains('latent-live') ||
+               document.body.classList.contains('sitemap-body');
+    header.classList.toggle('condensed', !live && window.scrollY > 32);
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(onScroll);
+    }
+  }, { passive: true });
+  onScroll();
+
+  /* Pill cursor glow: a soft light follows the pointer inside the bar. */
+  if (inner) {
+    inner.addEventListener('pointermove', function (e) {
+      var r = inner.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      inner.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(2) + '%');
+      inner.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100).toFixed(2) + '%');
+    }, { passive: true });
+  }
+
+  /* Card sheen: a light that tracks the pointer across each card. */
+  document.querySelectorAll('.card').forEach(function (card) {
+    card.addEventListener('pointermove', function (e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+      card.classList.add('sheen-on');
+    }, { passive: true });
+    card.addEventListener('pointerleave', function () {
+      card.classList.remove('sheen-on');
+    });
+  });
+
+  /* Risers: cards, panels, and post cards rise in staggered as they
+     enter, mirroring the section reveal. The stagger delay is cleared
+     once the rise lands so hover transitions stay instant. */
+  var risers = document.querySelectorAll('.card, .panel, .post-card');
+  if ('IntersectionObserver' in window) {
+    var io2 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target;
+        var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
+          return c.classList && (c.classList.contains('card') || c.classList.contains('panel') || c.classList.contains('post-card'));
+        });
+        el.style.transitionDelay = Math.min(Math.max(sibs.indexOf(el), 0), 6) * 70 + 'ms';
+        el.classList.add('in');
+        io2.unobserve(el);
+        setTimeout(function () { el.style.transitionDelay = '0ms'; }, 1400);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    risers.forEach(function (el) { io2.observe(el); });
+  } else {
+    risers.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* Count-up: a big numeral climbs to its value on a sine ramp the
+     first time it enters view. Reduced motion gets the final value. */
+  var counters = document.querySelectorAll('[data-count]');
+  function runCount(el) {
+    var target = parseFloat(el.getAttribute('data-count'), 10);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = target;
+      return;
+    }
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / 1500, 1);
+      var eased = 1 - Math.cos(p * Math.PI / 2);
+      el.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if ('IntersectionObserver' in window && counters.length) {
+    var io3 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { runCount(e.target); io3.unobserve(e.target); }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach(function (el) { io3.observe(el); });
+  } else {
+    counters.forEach(runCount);
+  }
+})();
+</script>
+<script>
+/* Light/dark toggle: flips data-theme on <html>, persists the choice.
+   Dark is the default; the head script applies a stored light choice
+   before first paint. */
+(function () {
+  var btn = document.querySelector('.theme-toggle');
+  if (!btn) return;
+  var root = document.documentElement;
+  function sync() {
+    var light = root.getAttribute('data-theme') === 'light';
+    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+  }
+  btn.addEventListener('click', function () {
+    var light = root.getAttribute('data-theme') === 'light';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (light) {
+      root.removeAttribute('data-theme');
+      try { localStorage.removeItem('theme'); } catch (e) {}
+      if (m) m.setAttribute('content', '#0A0A0A');
+    } else {
+      root.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      if (m) m.setAttribute('content', '#F2F1EC');
+    }
+    sync();
+  });
+  sync();
+})();
+</script>
+
+</body>
+</html>

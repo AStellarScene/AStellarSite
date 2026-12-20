@@ -5,6 +5,13 @@
     <link>https://adamlaloge.com/blog.html</link>
     <description>Blog by Adam Laloge: notes and essays on building software, testing, and design.</description>
     <item>
+      <title>The Field You Can Enter</title>
+      <link>https://adamlaloge.com/blog-the-field-you-can-enter.html</link>
+      <guid isPermaLink="true">https://adamlaloge.com/blog-the-field-you-can-enter.html</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 +0000</pubDate>
+      <description>The liquid on my home page is one simulated field rendered two ways, with a generative music engine composing underneath it. A brief on the field, the raymarched volume, the morph, the HDR pipeline, and the bus-to-shader bridge.</description>
+    </item>
+    <item>
       <title>20K Words a Day</title>
       <link>https://adamlaloge.com/blog-20k-words-a-day.html</link>
       <guid isPermaLink="true">https://adamlaloge.com/blog-20k-words-a-day.html</guid>
