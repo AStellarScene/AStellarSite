@@ -19,13 +19,34 @@ export function createMusic(onError = err => console.error(err)) {
   let session;
   let lastKeyIdx = -1;
   let stoppedAt = 0;
+  // Visible diagnostic for ?debug=audio: every resume() attempt and result.
+  const debug = { ctx: null, attempts: 0, lastState: null, lastError: null, startedAt: null, firstRunningAt: null, restarts: 0, analyser: null };
+  globalThis.__liquidMusicDebug = debug;
+  const attemptResume = ctx => {
+    debug.attempts++;
+    debug.ctx = ctx;
+    debug.lastState = ctx.state;
+    const promise = ctx.resume();
+    promise.then(
+      () => {
+        debug.lastState = ctx.state;
+        if (ctx.state === 'running' && debug.firstRunningAt === null) {
+          debug.firstRunningAt = Date.now() - (debug.startedAt ?? Date.now());
+        }
+      },
+      err => { debug.lastError = err?.message || String(err); debug.lastState = ctx.state; },
+    );
+    return promise.catch(() => {});
+  };
 
   function stop() {
     if (!session) return;
-    const { ctx, timer, synth, origin } = session;
+    const { ctx, timer, synth, origin, resumeRetry, gestureCleanup } = session;
     stoppedAt = synth ? Math.max(0, outputTime(ctx) - origin) : 0;
     session = undefined;
     clearInterval(timer);
+    clearInterval(resumeRetry);
+    gestureCleanup?.();
     if (synth) {
       const now = ctx.currentTime;
       synth.console.volume.gain.cancelScheduledValues(now);
@@ -38,12 +59,61 @@ export function createMusic(onError = err => console.error(err)) {
   async function start(allowed = true) {
     if (session) return;
     stoppedAt = 0;
+    debug.startedAt = Date.now();
     const ctx = new AudioContext();
     const current = session = { ctx };
+    let resumeTimer;
     try {
-      const [, play] = await Promise.all([ctx.resume(), allowed]);
+      // WebKit can leave the first resume() promise unsettled indefinitely
+      // (reproduced: a second resume() call settles it), and resume() only
+      // honours user activation — entry creates the context before
+      // fullscreen is granted, so a later retry without a gesture can fail
+      // while a fresh PLAY click succeeds. Never gate startup on it:
+      // resume twice inside the gesture, schedule while suspended, retry
+      // on an interval, and retry again on any subsequent user gesture.
+      const resumed = attemptResume(ctx);
+      attemptResume(ctx);
+      const [, play] = await Promise.all([
+        Promise.race([resumed, new Promise(resolve => { resumeTimer = setTimeout(resolve, 250); })]),
+        allowed,
+      ]);
+      clearTimeout(resumeTimer);
       if (session !== current) return;
       if (!play) return stop();
+      // Resume again now that fullscreen has been granted: in Safari the
+      // fullscreen transition can suspend a context resumed beforehand,
+      // leaving the entry attempt dead while a later gesture works.
+      attemptResume(ctx);
+      current.resumeRetry = setInterval(() => {
+        if (session !== current || ctx.state === 'running') {
+          clearInterval(current.resumeRetry);
+          return;
+        }
+        attemptResume(ctx);
+      }, 200);
+      // In real Safari the entry-gesture resume() can be discarded
+      // entirely (the context stays suspended for seconds; a fresh
+      // context created inside a later gesture is the only thing that
+      // ever runs — exactly what PAUSE→PLAY does). So if this context
+      // still hasn't run by the first subsequent gesture, restart with a
+      // fresh context inside that gesture instead of retrying the dead
+      // one. The interval above covers browsers where a plain retry works.
+      const gestureEvents = ['pointerdown', 'keydown', 'touchstart'];
+      const onGesture = () => {
+        if (session !== current || ctx.state === 'running') {
+          current.gestureCleanup?.();
+          return;
+        }
+        current.gestureCleanup?.();
+        debug.restarts++;
+        stop();
+        start(true).catch(onError);
+      };
+      current.gestureCleanup = () => {
+        for (const event of gestureEvents) window.removeEventListener(event, onGesture, { capture: true });
+        current.gestureCleanup = undefined;
+      };
+      for (const event of gestureEvents) window.addEventListener(event, onGesture, { capture: true });
 
       const seed = freshSeed();
       const profile = chooseSessionProfile(seed, lastKeyIdx);
@@ -54,6 +124,7 @@ export function createMusic(onError = err => console.error(err)) {
       const barSeconds = beatSeconds * 4;
 
       const synth = current.synth = createSynth(ctx, { bpm: profile.bpm, beatSeconds, stepSeconds, barSeconds }, profile);
+      debug.analyser = synth.console?.analyser ?? null;
       const score = current.score = createScore(seed, profile);
       current.profile = profile;
       current.seed = seed;
@@ -155,6 +226,13 @@ export function createMusic(onError = err => console.error(err)) {
     start,
     stop,
     snapshot,
+    // Re-attempt resume() after fullscreen changes: the transition can
+    // suspend a context that was resumed during the entry gesture.
+    kick() {
+      if (session?.ctx && session.ctx.state !== 'running') {
+        attemptResume(session.ctx);
+      }
+    },
     get playing() { return Boolean(session?.synth); }
   };
 }

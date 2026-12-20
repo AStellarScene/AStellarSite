@@ -460,10 +460,11 @@ export function buildEngineController(spec, onError = err => console.error(err))
 
   function stop() {
     if (!session) return;
-    const { ctx, timer, synth, origin } = session;
+    const { ctx, timer, synth, origin, resumeRetry } = session;
     stoppedAt = synth ? Math.max(0, outputTime(ctx) - origin) : 0;
     session = undefined;
     clearInterval(timer);
+    clearInterval(resumeRetry);
     if (synth) {
       const now = ctx.currentTime;
       synth.console.volume.gain.cancelScheduledValues(now);
@@ -479,10 +480,28 @@ export function buildEngineController(spec, onError = err => console.error(err))
     stoppedAt = 0;
     const ctx = new AudioContext();
     const current = session = { ctx };
+    let resumeTimer;
     try {
-      const [, play] = await Promise.all([ctx.resume(), allowed]);
+      // As in music.js: WebKit can leave the first resume() promise
+      // unsettled indefinitely, so never gate startup on it. Schedule
+      // while suspended and retry resume() until running.
+      const resumed = ctx.resume().catch(() => {});
+      ctx.resume().catch(() => {});
+      const [, play] = await Promise.all([
+        Promise.race([resumed, new Promise(resolve => { resumeTimer = setTimeout(resolve, 250); })]),
+        allowed,
+      ]);
+      clearTimeout(resumeTimer);
       if (session !== current) return;
       if (!play) return stop();
+      ctx.resume().catch(() => {});
+      current.resumeRetry = setInterval(() => {
+        if (session !== current || ctx.state === 'running') {
+          clearInterval(current.resumeRetry);
+          return;
+        }
+        ctx.resume().catch(() => {});
+      }, 200);
 
       const synth = current.synth = createSynth(ctx, { bpm: meta.bpm, beatSeconds, stepSeconds, barSeconds });
       synth.console.volume.gain.value = userVolume;

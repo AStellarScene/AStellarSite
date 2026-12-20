@@ -8,19 +8,15 @@ export async function verifyPreview(page) {
   const bounds = () => page.locator('#liquid').boundingBox();
   const enter = async () => {
     await page.evaluate(() => document.querySelector('#fullscreen').click());
-    await wait(() => window.entered && !document.querySelector('#fullscreen').disabled);
+    await wait(() => document.querySelector('.liquid-stage').classList.contains('expanded'));
     await wait(() => window.liquidMusic?.playing);
-    assert.ok(await page.getByRole('button', { name: 'Exit fullscreen' }).isVisible());
+    assert.ok(await page.getByRole('button', { name: 'Exit expanded view' }).isVisible());
     assert.ok(await page.locator('#music').isVisible());
     assert.equal(await page.locator('#music').textContent(), 'PAUSE');
   };
   await page.evaluate(() => {
     const canvas = document.querySelector('#liquid');
     const gl = canvas.getContext('webgl2');
-    // The promise may settle before the fullscreenchange event starts travel.
-    document.addEventListener('fullscreenchange', () => {
-      window.entered = document.fullscreenElement === document.querySelector('.liquid-stage');
-    });
     const start = OscillatorNode.prototype.start;
     window.notes = 0;
     OscillatorNode.prototype.start = function (...args) {
@@ -47,7 +43,7 @@ export async function verifyPreview(page) {
   });
   const original = await bounds();
   const viewport = page.viewportSize();
-  const icon = page.getByRole('button', { name: 'Enter fullscreen with music' });
+  const icon = page.getByRole('button', { name: 'Expand hero with music' });
   assert.ok(await icon.locator('svg').isVisible());
   assert.equal((await icon.textContent()).trim(), '');
   assert.equal(await page.locator('#music').count(), 1);
@@ -60,14 +56,14 @@ export async function verifyPreview(page) {
   const half = await bounds();
   assert.ok(half.width > original.width && half.width < viewport.width);
   assert.ok(half.y > 0 && half.y < original.y);
-  await page.evaluate(() => document.exitFullscreen());
-  await wait(() => !window.entered);
-  await wait(() => !window.liquidMusic.playing);
-  assert.equal(await page.locator('#music').textContent(), 'PLAY');
+  await page.evaluate(() => document.querySelector('#fullscreen').click());
   const reverse = await page.evaluate(() => window.move(1));
   assert.ok(reverse > 0 && reverse < middle);
   assert.ok((await bounds()).y > half.y);
   assert.equal(await page.evaluate(() => window.move(47)), 0);
+  await wait(() => !document.querySelector('.liquid-stage').classList.contains('expanded'));
+  await wait(() => !window.liquidMusic.playing);
+  assert.equal(await page.locator('#music').textContent(), 'PLAY');
   assert.deepEqual(await bounds(), original);
 
   await enter();
@@ -88,7 +84,7 @@ export async function verifyPreview(page) {
   await page.keyboard.press('Space');
   assert.ok(await page.evaluate(() => window.liquidMusic.playing));
 
-  // PLAY/PAUSE: pauses in place (fullscreen stays), resumes from the top.
+  // PLAY/PAUSE: pauses in place (expanded stays), resumes with a new composition.
   await page.evaluate(() => document.querySelector('#music').click());
   assert.equal(await page.locator('#music').textContent(), 'PLAY');
   await wait(() => !window.liquidMusic.playing);
@@ -100,30 +96,32 @@ export async function verifyPreview(page) {
 
   await page.evaluate(() => document.querySelector('#fullscreen').click());
   await page.evaluate(() => window.move(95));
-  await wait(() => !window.entered && !document.querySelector('#fullscreen').disabled);
+  await wait(() => !document.querySelector('.liquid-stage').classList.contains('expanded'));
   await wait(() => !window.liquidMusic.playing);
   assert.equal(await page.locator('#music').textContent(), 'PLAY');
   assert.equal(await page.evaluate(() => window.move(1)), 0);
+  // Space above scrolled the page (no fullscreen trap now); restore scroll.
+  await page.evaluate(() => window.scrollTo(0, 0));
   assert.deepEqual(await bounds(), original);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await wait(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await page.waitForTimeout(100); // let the change handler reset the flight first
   await enter();
   assert.equal(await page.evaluate(() => window.move(10)), 0);
   assert.deepEqual(await bounds(), { x: 0, y: 0, ...viewport });
-  await page.evaluate(() => document.exitFullscreen());
-  await wait(() => !window.entered);
+  await page.evaluate(() => document.querySelector('#fullscreen').click());
+  await page.evaluate(() => window.move(10));
+  await wait(() => !document.querySelector('.liquid-stage').classList.contains('expanded'));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.evaluate(() => {
-    window.notes = 0;
-    document.querySelector('.liquid-stage').requestFullscreen = () => Promise.reject(new Error('Denied'));
-    document.querySelector('#fullscreen').click();
-  });
-  await wait(() => document.querySelector('#liquid-status').textContent === 'Denied');
-  assert.equal(await page.evaluate(() => window.move(3)), 0);
-  assert.equal(await page.evaluate(() => window.notes), 0, 'Denied entry played music');
+  // Escape collapses an expanded hero and stops the music.
+  await enter();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.move(95));
+  await wait(() => !document.querySelector('.liquid-stage').classList.contains('expanded'));
+  await wait(() => !window.liquidMusic.playing);
   assert.ok(await page.locator('#fullscreen').isEnabled());
-  console.log('Homepage: icon, automatic music on entry, PLAY/PAUSE, energy-mapped lighting, no spacebar, symmetric bounds, both exits, reduced motion and denial verified.');
+  console.log('Homepage: icon, automatic music on entry, PLAY/PAUSE, energy-mapped lighting, no spacebar, symmetric bounds, both exits, reduced motion verified.');
 }
 
 export async function verifyScore(browser) {

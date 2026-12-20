@@ -1,5 +1,5 @@
 import { DataTexture, GLSL3, HalfFloatType, Matrix3, RedFormat, RepeatWrapping, RGFormat,
-  UnsignedByteType, Vector2, Vector3, WebGLRenderTarget } from 'three';
+  UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderTarget } from 'three';
 
 // Reduce spatial resolution before dropping samples along the central rays.
 const budgets = [
@@ -22,21 +22,36 @@ function positionWindows(out, flow) {
   }
 }
 
-export function createMarch(field, onError) {
+export function createMarch(field, onError, hdrDisplay = false) {
   const { renderer, uniforms: u } = field;
   const gl = renderer.getContext();
   const type = gl.getExtension('EXT_color_buffer_float') ? HalfFloatType : UnsignedByteType;
+  // Internal HDR: with float render targets, the bloom and light passes
+  // carry linear radiance (values > 1) and resolve unpacks the packed
+  // march samples to linear HDR before tone-mapping once. The packed
+  // [0,1] march/history storage is kept (half-float precision there is
+  // ~6e-5, versus 0.004 for direct linear storage). Without float targets
+  // the whole path stays packed/byte. The 9x7 probe stays byte: it only
+  // guides steering by relative brightness.
+  const hdr = type === HalfFloatType;
   const targets = [0, 1].map(() => new WebGLRenderTarget(1, 1, { type, depthBuffer: false }));
   const probe = new WebGLRenderTarget(9, 7, { depthBuffer: false });
   const pixels = new Uint8Array(probe.width * probe.height * 4);
   const volume = field.material(FLIGHT, GLSL3);
   const shadow = field.material(FLIGHT, GLSL3);
   shadow.defines.LIGHT_PASS = 1;
-  const light = new WebGLRenderTarget(1, 1, { format: RedFormat, depthBuffer: false });
+  const light = new WebGLRenderTarget(1, 1, { format: RedFormat, type, depthBuffer: false });
   const bloom = field.material(RESOLVE);
   bloom.defines.BLOOM_PASS = 1;
-  const glow = new WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const glow = new WebGLRenderTarget(1, 1, { type, depthBuffer: false });
   const resolve = field.material(RESOLVE);
+  if (hdr) {
+    bloom.defines.HDR_BUFFER = 1;
+    resolve.defines.HDR_BUFFER = 1;
+  }
+  // Probed float backbuffer: the final pass outputs linear HDR instead of
+  // gamma-encoded, ACES-clamped LDR.
+  if (hdrDisplay) resolve.defines.HDR_DISPLAY = 1;
   const blue = new DataTexture(Uint8Array.from(atob(BLUE_NOISE), c => c.charCodeAt(0)), 64, 64, RedFormat);
   blue.wrapS = blue.wrapT = RepeatWrapping;
   blue.needsUpdate = true;
@@ -54,10 +69,23 @@ export function createMarch(field, onError) {
     uImage: { value: null }, uHistory: { value: null }, uHistoryWeight: { value: 0 },
     uLattice: { value: null }, uCenters: { value: new Float32Array(60) },
     uBlue: { value: blue },
-    uMusic: { value: new Vector3() }, uGlow: { value: null }, uGlowGrid: { value: new Vector2() },
+    uMusic: { value: new Vector3() },
+    // 14-bus telemetry from the hybrid engine, smoothed per frame:
+    // A: kick, snare, hats, sub · B: mid_bass, reese, felt_keys, piano
+    // C: wt_chords, guitar, modal_arp, brass · D: lead, atmo, energy, hpf
+    uBusA: { value: new Vector4() }, uBusB: { value: new Vector4() },
+    uBusC: { value: new Vector4() }, uBusD: { value: new Vector4() },
+    // Spectrum analysis (bass, mid, high, rms), lead pitch (meter, norm)
+    // and sidechain duck level — all smoothed like the buses.
+    uSpectrum: { value: new Vector4() }, uLead: { value: new Vector2() },
+    uDuck: { value: 0 },
+    uGlow: { value: null }, uGlowGrid: { value: new Vector2() },
     uLight: { value: null }, uLightGrid: { value: new Vector2() },
     uLastEye: { value: new Vector3() }, uLastBasis: { value: new Matrix3() },
-    uLastProjection: { value: new Vector2() }, toneMappingExposure: { value: 0.72 }
+    // HDR flight view: higher exposure than the old packed path, whose
+    // highlights were compressed before the tone-map. Applies only to the
+    // resolve pass; the flat hero uses its own shader.
+    uLastProjection: { value: new Vector2() }, toneMappingExposure: { value: 1.0 }
   });
 
   let level = matchMedia('(pointer: coarse)').matches ? 5 : 2;
@@ -125,8 +153,13 @@ export function createMarch(field, onError) {
       field.draw();
       return;
     }
-    // The kick owns the lens. Syncopated bass notes only lift the halo.
-    if (cues?.running) {
+    // The kick owns the lens; snare/hats lift the halo; atmo + stage
+    // energy swell the light. Derived from the 14 bus meters when present.
+    const buses = cues?.buses;
+    if (cues?.running && buses) {
+      music.y = buses.kick.meter;
+      music.x = Math.max(0.78 * music.y, Math.max(buses.snare.meter, buses.hats.meter * 0.6));
+    } else if (cues?.running) {
       music.y = cues.pulseStrength;
       music.x = Math.max(0.78 * music.y, cues.bassPulse * (0.18 + 0.12 * cues.bassStrength));
     } else {
@@ -134,8 +167,47 @@ export function createMarch(field, onError) {
       music.x *= release;
       music.y *= release;
     }
-    const swell = cues ? cues.movement * (0.6 + 0.4 * cues.energy) : 0;
+    const swell = buses ? buses.atmo.meter * 0.6 + cues.energy * 0.4
+      : cues ? cues.movement * (0.6 + 0.4 * cues.energy) : 0;
     music.z += (swell - music.z) * (1 - Math.exp(-dt / 0.22));
+    // Smooth the raw bus meters: fast attack, slow release, so hits punch
+    // the visualizer and the field breathes between them.
+    const busTarget = (vec, values) => {
+      for (let i = 0; i < 4; i++) {
+        const target = values[i] || 0;
+        const k = target > vec.getComponent(i) ? 1 - Math.exp(-dt / 0.03) : 1 - Math.exp(-dt / 0.18);
+        vec.setComponent(i, vec.getComponent(i) + (target - vec.getComponent(i)) * k);
+      }
+    };
+    if (buses) {
+      busTarget(u.uBusA.value, ['kick', 'snare', 'hats', 'sub'].map(id => buses[id]?.meter));
+      busTarget(u.uBusB.value, ['mid_bass', 'reese', 'felt_keys', 'piano'].map(id => buses[id]?.meter));
+      busTarget(u.uBusC.value, ['wt_chords', 'guitar', 'modal_arp', 'brass'].map(id => buses[id]?.meter));
+      busTarget(u.uBusD.value, [buses.lead?.meter, buses.atmo?.meter, cues.energy,
+        Math.min(1, Math.max(0, (cues.hpfHz - 20) / 650))]);
+    } else {
+      busTarget(u.uBusA.value, []); busTarget(u.uBusB.value, []);
+      busTarget(u.uBusC.value, []); busTarget(u.uBusD.value, []);
+    }
+    // Spectrum bands, lead pitch and ducking, smoothed the same way.
+    const smoothScalar = (current, target, attack, release) =>
+      current + (target - current) * (target > current ? 1 - Math.exp(-dt / attack) : 1 - Math.exp(-dt / release));
+    const spec = u.uSpectrum.value;
+    if (cues) {
+      spec.setComponent(0, smoothScalar(spec.x, cues.bass || 0, 0.04, 0.15));
+      spec.setComponent(1, smoothScalar(spec.y, cues.mid || 0, 0.04, 0.15));
+      spec.setComponent(2, smoothScalar(spec.z, cues.high || 0, 0.04, 0.15));
+      spec.setComponent(3, smoothScalar(spec.w, cues.rms || 0, 0.08, 0.12));
+      u.uLead.value.x = smoothScalar(u.uLead.value.x, buses ? buses.lead.meter : 0, 0.03, 0.18);
+      u.uLead.value.y = smoothScalar(u.uLead.value.y, cues.leadNorm ?? 0.5, 0.2, 0.2);
+      const duckIds = ['sub', 'mid_bass', 'reese', 'wt_chords', 'brass', 'felt_keys', 'lead'];
+      const duckTarget = buses ? Math.max(0, ...duckIds.map(id => buses[id]?.duck || 0)) : 0;
+      u.uDuck.value = smoothScalar(u.uDuck.value, duckTarget, 0.03, 0.18);
+    } else {
+      spec.set(0, 0, 0, 0);
+      u.uLead.value.set(0, 0.5);
+      u.uDuck.value = 0;
+    }
     if (music.x < 0.001) music.x = 0;
     if (!cues && music.z < 0.001 && !music.x) music.set(0, 0, 0);
     if (lattice && u.uFlow.value >= nextBake) {

@@ -2,6 +2,7 @@ import { createField } from './field.js';
 import { createMarch } from './march.js';
 import { Flight } from './path.js';
 import { attachSteering } from './steering.js';
+import { requestWebGL2 } from './webgl2.js';
 
 const canvas = document.querySelector('canvas');
 const enter = document.querySelector('#enter');
@@ -22,12 +23,13 @@ window.addEventListener('error', event => fail(event.error || new Error(event.me
 canvas.addEventListener('webglcontextlost', () => fail(new Error('WebGL context lost. Reload the study.')));
 
 function review() {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
-  if (!gl) return fail(new Error('WebGL2 is required for the flight study.'));
+  const ctx = requestWebGL2(canvas);
+  if (!ctx) return fail(new Error('WebGL2 is required for the flight study.'));
+  const gl = ctx.gl;
   const field = createField(gl, [VOLUME]);
   const { uniforms } = field;
   const flight = new Flight();
-  const march = createMarch(field, fail);
+  const march = createMarch(field, fail, ctx.hdr);
   const heroEl = canvas;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let reduceMotion = motion.matches;

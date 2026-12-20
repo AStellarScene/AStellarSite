@@ -120,7 +120,7 @@ const morph = read('morph.js').replace('// @tide', tide);
 const homepage = liveStudy('preview',
   'expanded ? W / 2 + (e.clientX - r.left - r.width / 2) * H / r.height : e.clientX - r.left',
   'expanded ? (e.clientY - r.top) * H / r.height : e.clientY - r.top')
-  .replace('Math.max(window.scrollY /', 'Math.max((fullscreen() ? 0 : window.scrollY) /')
+  .replace('Math.max(window.scrollY /', 'Math.max((userExpanded ? 0 : window.scrollY) /')
   .replace('// @morph-state', () => between(morph, 'function advance(', 'function firstTurningPoints()'));
 
 async function compile(name, entry, fragment) {

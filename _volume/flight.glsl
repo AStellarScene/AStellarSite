@@ -5,6 +5,17 @@ uniform mat3 uBasis;
 uniform float uLens;
 uniform float uSteps;
 uniform vec3 uMusic;
+// 14-bus telemetry (smoothed in march.js): A kick/snare/hats/sub,
+// B mid_bass/reese/felt_keys/piano, C wt_chords/guitar/modal_arp/brass,
+// D lead/atmo/energy/hpf. All effects are gated by uDepth (flight only).
+uniform vec4 uBusA;
+uniform vec4 uBusB;
+uniform vec4 uBusC;
+uniform vec4 uBusD;
+// Spectrum (bass, mid, high, rms), lead (meter, pitch 0..1), sidechain duck.
+uniform vec4 uSpectrum;
+uniform vec2 uLead;
+uniform float uDuck;
 uniform sampler2D uBlue;
 uniform sampler2D uLight;
 uniform vec2 uLightGrid;
@@ -94,6 +105,8 @@ void main() {
     float start = float(i) * interval;
     float end = min(start + interval, 1.0);
     float ds = (end - start) * (0.14 + 0.67 * (start + end)) * uDepth;
+    // Build high-pass: thin the near field as the build filter rises.
+    ds *= 1.0 - 0.22 * uBusD.w * (1.0 - start);
     float nearZ = rayDepth(start);
     vec2 tap = gl_FragCoord.xy + vec2(13.0, 21.0) * float(i);
     float offset = (texture(uBlue, tap / 64.0).r * 255.0 + 0.5) / 256.0;
@@ -101,19 +114,42 @@ void main() {
     vec3 point = origin + ray * z;
     Sampled sampled = sampleWarp(point, screen * 1.3);
     float sigma = extinction(sampled.warp.f);
+    // Spectrum + sub: the low end swells the volume, sub hits deepen it.
+    sigma *= 1.0 + 0.30 * uSpectrum.x * uDepth;
+    sigma *= 1.0 + 0.35 * uBusA.w * smoothstep(0.45, 0.9, start) * uDepth;
     // Avoid cancellation in 1-exp(-tau) on the first and last subpixel steps.
     float tau = sigma * ds * length(ray);
     float absorbed = tau < 0.001 ? tau * (1.0 - 0.5 * tau) : 1.0 - exp(-tau);
     // Shade only when the sample can matter: below 0.10 absorbed, the
     // shimmer fBm is replaced by its neutral 0.5 and density is unchanged.
     vec3 sampleColor = sampleShade(sampled, absorbed >= 0.10);
-    float crest = pow(clamp(1.0 - abs(sampled.warp.f - 0.52) * 4.6, 0.0, 1.0), 8.0);
+    // Lead chords shape the bright areas: the lead pitch shifts where the
+    // crest peak sits in density space and narrows it, so bright folds
+    // move with the melody; lead + brass lift the tightest crests.
+    float leadCenter = mix(0.52, 0.52 + 0.04 * (uLead.y - 0.5) * 2.0, uLead.x * uDepth);
+    float crest = pow(clamp(1.0 - abs(sampled.warp.f - leadCenter) * (4.6 + 1.8 * uLead.x * uDepth), 0.0, 1.0), 8.0);
+    crest = clamp(crest * (1.0 + 0.5 * (uLead.x + uBusC.w) * uDepth), 0.0, 1.0);
     float slice = mix(start, end, offset) * lastSlice;
     float lightThrough = mix(lightAt(lightUV, floor(slice)), lightAt(lightUV, ceil(slice)), fract(slice));
+    // Sidechain pump: the light dips with the audio ducking.
+    lightThrough *= 1.0 - 0.18 * uDuck * uDepth;
     float scatter = 0.035 + 0.95 * phase * lightThrough *
       (0.65 + 1.6 * crest + uMusic.y * (0.03 + 0.4 * crest));
+    // Reese + fold bass add body; the modal arp adds shimmer; mids add fold detail.
+    scatter += (0.5 * uBusB.y + 0.3 * uBusB.x) * phase * lightThrough * uDepth;
+    scatter += 0.25 * uBusC.z * uDepth;
+    scatter += 0.35 * uSpectrum.y * phase * lightThrough * uDepth;
+    scatter *= 1.0 - 0.15 * uDuck * uDepth;
     float thickness = (1.0 - transmittance) * uDepth;
     vec3 color = mix(sampleColor, vec3(0.48, 0.10, 0.17), thickness * 0.7);
+    // Wavetable chords lift crests toward violet; felt keys + piano add warmth.
+    color += vec3(0.10, 0.06, 0.14) * uBusC.x * (0.4 + 0.6 * crest) * uDepth;
+    color += vec3(0.08, 0.05, 0.03) * (uBusB.z + uBusB.w) * crest * uDepth;
+    // The lead note glows hot pink on the crests it shaped.
+    color += vec3(1.55, 0.84, 0.92) * uLead.x * crest * uDepth;
+    // Guitar glints on the front sheets; highs sparkle on a subset of samples.
+    color += vec3(1.0, 0.85, 0.7) * uBusC.y * 0.35 * (1.0 - start) * crest * uDepth;
+    color += vec3(0.85, 0.92, 1.0) * uSpectrum.z * step(0.7, offset) * 0.35 * uDepth;
     float weight = transmittance * absorbed;
     opacity += weight;
     radiance += weight * pow(max(color, vec3(0.0)), vec3(2.2)) * mix(1.0, scatter, uDepth);
@@ -124,6 +160,8 @@ void main() {
   opacity = max(opacity, 1.0e-20);
   float distanceMean = distanceSum / opacity;
   radiance *= mix(1.0, opacity, uDepth) / opacity;
+  // Overall level exposure: the master RMS breathes the whole frame.
+  radiance *= 1.0 + 0.35 * uSpectrum.w * uDepth;
   // Reproject the optical centroid; reject occlusions and rapid changes in the flow.
   if (uHistoryWeight > 0.0) {
     vec3 last = (origin + ray * distanceMean - uLastEye) * uLastBasis;
@@ -132,6 +170,8 @@ void main() {
     if (span > 0.0 && all(lessThan(abs(coord - 0.5), vec2(0.5)))) {
       vec2 texel = clamp(coord * uLastGrid, vec2(0.5), uLastGrid - 0.5);
       vec4 history = texture(uHistory, texel / uRes);
+      // Packed [0,1] storage keeps half-float precision (~6e-5) for the
+      // history; the blend itself is linear, after unpacking.
       vec3 old = history.rgb / max(1.0 - history.rgb, vec3(0.001));
       float change = abs(history.a - last.z) * 7.0 + length(history.rgb - radiance / (1.0 + radiance)) * 2.0;
       radiance = mix(radiance, old, uHistoryWeight * (1.0 - smoothstep(0.01, 0.18, change)));

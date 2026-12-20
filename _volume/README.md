@@ -13,51 +13,42 @@ fonts and links from the directory above. The three standalone studies
 below remain available separately.
 
 The **two-corner icon** starts the morph, continuous flight and instrumental
-music after the browser grants fullscreen. The hero expands from its position
-on the page and contracts to the same bounds on return, with no canvas swap.
-Instead of jumping to the Stage 2 review timestamps, it interpolates from
-the current material state to the
+music, expanding the hero to fill the tab (no browser fullscreen request).
+The hero expands from its position on the page and contracts to the same
+bounds on return, with no canvas swap. Instead of jumping to the Stage 2
+review timestamps, it interpolates from the current material state to the
 state reached by the same tide simulation at the end of entry. Pressing the
-icon again eases back before leaving. If the browser exits first (Esc),
-the return continues in the hero. Reduced motion resizes immediately and
-keeps the field flat.
-Without WebGL2, fullscreen support or a loaded bundle, the original
+icon again (or Esc) eases back. Reduced motion resizes immediately and
+keeps the field flat. Without WebGL2 or a loaded bundle, the original
 homepage engine runs without these controls.
 
-The soundtrack comes from the Web Audio engine, not a recording. **STOP
-MUSIC** silences it without leaving fullscreen; **PLAY MUSIC** or another
-fullscreen entry generates a new score. Consecutive starts on the same page
-use different keys. Exiting or hiding the tab stops playback. Denied
-fullscreen requests stay silent.
+The soundtrack is the Hybrid Dance Studio v3.5 engine, extracted into
+`hybrid-engine.js` (regenerate with `extract-hybrid.mjs`; UI removed). It is
+a 14-bus, non-FM Web Audio engine — kick, snare, hats, sub, fold bass,
+Reese, felt keys, piano, wavetable chords, Karplus-Strong guitar, modal
+arp, brass, formant lead and soundscape. **Every play generates a new
+composition**: fresh seed, archetype blend, Camelot key, mode, tempo,
+swing, sculpt and motif. PAUSE stops the scheduler; PLAY starts a new
+song. Hiding the tab pauses playback.
 
-- `score.js` scores sixteenths at 122 BPM in C, D, E or F minor. The seed
-  pairs a minor verse (including i–VI–III–VII and the descending i–VII–VI–V)
-  with a relative-major hook (including I–V–vi–IV and I–vi–IV–V). Most
-  chords last two bars. Suspensions resolve in one-bar steps into the
-  hook and back to minor. The engine varies ninths, sixths, inversions
-  and the occasional sharp eleventh while keeping the pad voices close.
-  It generates a call and answer from those chord tones. The hook recurs
-  while the verse, arpeggios and pickups develop.
-- `music.js` synthesizes the entire instrumental mix: a pitched kick,
-  filtered noise percussion, rolling sub, overlapping detuned saw pads,
-  short runs of muted sixteenths and a sustained saw/triangle hook.
-  Kick envelopes duck the synth buses. Filtered stereo delays and a
-  generated reverb tail carry the chord changes.
-- Playback schedules ahead against the audio clock, independently of
-  frame rate. Pulse timing follows scheduled hits on the browser's audio
-  output clock (`getOutputTimestamp`, or reported latency when unavailable),
-  not the head of the render queue. `snapshot()` exposes `audioTime` in seconds, `running`,
-  beat `pulseStrength`, section `energy`, a `bassPulse` envelope from
-  scheduled sub notes and two live RMS measurements: `bassStrength` and
-  synth `movement`. The meters read the instrument buses after ducking,
-  separate from the kick.
-- In the fullscreen volume, the synth swell steers the light. The four-on-the-floor
-  kick drives a small lens pulse, crest light and bloom together. Offbeat
-  bass notes add a softer halo without moving the lens. Reprojection tracks
-  the lens; the halo uses the folds' own colors on a small blur grid
-  before tone mapping, outside temporal history.
-  The response eases away on mute. No audio effects run in the flat view,
-  under reduced motion, or in the standalone studies.
+- `snapshot()` (per frame) exposes the 14 bus meters plus ducking, stage
+  energy, master spectrum bands and RMS. The flight shader reads four
+  smoothed bus vectors (`uBusA`–`uBusD`), spectrum (`uSpectrum`), lead
+  pitch (`uLead`) and duck level (`uDuck`): kick drives the lens pulse,
+  snare/hats the halo, sub/fold/Reese the scatter body, wavetable chords
+  and felt/piano lift crests, modal arp adds shimmer, lead + brass boost
+  crest light, atmo swells the light, and the build high-pass thins the
+  near field. The lead chord shapes the bright areas directly: its pitch
+  shifts the crest density peak and its level narrows it, then glows hot
+  pink on those crests. Spectrum bands act as their own layer — bass
+  swells density, mids add fold detail, highs sparkle, and master RMS
+  breathes the whole frame. Guitar glints on front sheets, sub deepens
+  the far field, and sidechain ducking pumps the light with the audio.
+  Legacy `uMusic` pulse/glow/swell are derived from kick, snare/hats and
+  atmo/energy. No bus effects run in the flat view, under reduced motion,
+  or in the standalone studies.
+- `engines/` (ASTELLAR MASTER) and `music.js`/`score.js` remain for the
+  `audition.html` studio only; the hero no longer uses them.
 
 ## Stage 1: `stage-1.html`
 
@@ -110,6 +101,14 @@ folds. No fixed final pose or loop reset is needed.
   between nearby rays. Blue-noise offsets vary by depth, not by time.
   Reprojection rejects changing folds, and the output filter restores
   detail where neighboring rays agree on the edge direction.
+- Internal HDR (WebGL2): with `EXT_color_buffer_float`, the bloom and light
+  passes carry linear radiance (values > 1) and `resolve.glsl` unpacks the
+  packed march samples to linear HDR before a single ACES tone-map. March
+  and history keep their precise packed `[0,1]` storage (half-float
+  precision ~6e-5 there) and blend linearly after unpacking. Without float
+  render targets the whole path stays packed/byte. The WebGL2 canvas itself
+  is still an LDR backbuffer, so this buys highlight range and cleaner
+  bloom/history, not HDR display output — that would need WebGPU.
 - Flight shading is density-first at full resolution: the warp and density
   are always evaluated fresh, but the shimmer fBm is skipped for samples
   absorbing under 0.10 (density and extinction are unchanged; the light

@@ -2,7 +2,8 @@ import { createField } from './field.js';
 import { createMarch } from './march.js';
 import { Flight } from './path.js';
 import { attachSteering } from './steering.js';
-import { createMusic } from './music.js';
+import { createHybridEngine } from './hybrid-engine.js';
+import { requestWebGL2 } from './webgl2.js';
 
 const canvas = document.querySelector('#liquid');
 const heroEl = document.querySelector('.hero');
@@ -11,22 +12,22 @@ const frame = document.querySelector('.liquid-frame');
 const toggle = document.querySelector('#fullscreen');
 const sound = document.querySelector('#music');
 const status = document.querySelector('#liquid-status');
-const fullscreen = () => document.fullscreenElement === stage;
+// No browser fullscreen: the hero expands to fill the tab via .expanded.
 
 // @morph-state
 
-function preview(gl) {
+function preview(gl, hdrDisplay = false) {
   const field = createField(gl, [VOLUME]);
   const { uniforms } = field;
   const flight = new Flight();
-  const march = createMarch(field, fail);
+  const march = createMarch(field, fail, hdrDisplay);
   const steering = attachSteering(canvas, flight);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let reduceMotion = motion.matches;
   let previous, animation, morph;
-  let resize = true, returning = false, pending = false;
-  let expanded = false, insets;
-  const music = createMusic(error => {
+  let resize = true, returning = false;
+  let expanded = false, insets, userExpanded = false;
+  const music = createHybridEngine(error => {
     controls();
     report(error);
   });
@@ -53,7 +54,7 @@ function preview(gl) {
 
   function fit() {
     // @render-scale
-    expanded = fullscreen() || flight.depth > 0;
+    expanded = userExpanded || flight.depth > 0;
     stage.classList.toggle('expanded', expanded);
     const home = heroEl.getBoundingClientRect();
     let rect = home;
@@ -122,44 +123,45 @@ function preview(gl) {
   }
 
   function controls() {
-    const label = fullscreen() ? 'Exit fullscreen' : window.AudioContext ? 'Enter fullscreen with music' : 'Enter fullscreen';
+    const label = userExpanded ? 'Exit expanded view' : window.AudioContext ? 'Expand hero with music' : 'Expand hero';
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
-    toggle.disabled = pending || returning || (!fullscreen() && flight.depth > 0);
-    sound.hidden = !fullscreen() || returning || !window.AudioContext;
+    toggle.disabled = returning || (!userExpanded && flight.depth > 0);
+    sound.hidden = !window.AudioContext || !userExpanded;
     sound.textContent = music.playing ? 'PAUSE' : 'PLAY';
   }
 
   function stopMusic() {
-    music.stop();
+    music.pause();
     controls();
   }
 
-  async function request(enter) {
-    pending = true;
+  // Expand in-tab (no browser fullscreen): the stage becomes fixed inset:0,
+  // the flight travels out, and a fresh composition starts in this gesture.
+  function expand() {
+    userExpanded = true;
+    resize = true;
+    if (!reduceMotion) travel(true);
+    music.start();
+    fit();
     controls();
-    // Fullscreen consumes user activation. Unlock audio in the same gesture,
-    // but don't schedule a note until the browser grants the request.
-    let allowMusic;
-    if (enter && window.AudioContext) {
-      const permission = new Promise(resolve => { allowMusic = resolve; });
-      startMusic(permission);
+  }
+
+  function collapse() {
+    userExpanded = false;
+    returning = true;
+    music.pause();
+    if (flight.active) travel(false);
+    if (!flight.depth) {
+      returning = false;
+      resize = true;
+      fit();
     }
-    try {
-      if (enter) await stage.requestFullscreen();
-      else await document.exitFullscreen();
-    } catch (error) {
-      if (fullscreen() && !reduceMotion && !flight.active) travel(true);
-      report(error);
-    } finally {
-      allowMusic?.(fullscreen() && !document.hidden);
-      pending = false;
-      controls();
-    }
+    controls();
   }
 
   function tick(now) {
-    if (document.hidden || (!heroVisible && !fullscreen() && !flight.depth)) {
+    if (document.hidden || (!heroVisible && !userExpanded && !flight.depth)) {
       previous = undefined;
       lastTs = -1;
     } else {
@@ -174,14 +176,16 @@ function preview(gl) {
           deform();
         }
         if (!flight.depth) {
-          if (!fullscreen()) fit();
+          if (!userExpanded) fit();
           controls();
         }
       }
       march.draw(flight, dt, flight.depth && music.playing ? music.snapshot() : null);
       if (returning && !flight.depth) {
         returning = false;
-        if (fullscreen()) request(false);
+        resize = true;
+        fit();
+        controls();
       }
     }
     animation = requestAnimationFrame(render);
@@ -199,48 +203,23 @@ function preview(gl) {
   controls();
   toggle.onclick = () => {
     status.textContent = '';
-    if (!fullscreen()) return request(true);
-    returning = true;
-    stopMusic();
-    if (flight.active) travel(false);
-    if (!flight.depth) {
-      returning = false;
-      request(false);
-    }
+    if (!userExpanded) expand();
+    else collapse();
   };
-  async function startMusic(allowed) {
-    sound.disabled = true;
-    try {
-      await music.start(allowed);
-    } catch (error) {
-      report(error);
-    } finally {
-      sound.disabled = false;
-      controls();
-    }
-  }
   sound.onclick = () => {
     status.textContent = '';
     if (music.playing) stopMusic();
-    else startMusic();
+    else {
+      // Every play generates a new composition.
+      music.start();
+      controls();
+    }
   };
   for (const event of ['pointerdown', 'pointermove']) {
     toggle.parentElement.addEventListener(event, e => e.stopPropagation());
   }
-  document.addEventListener('fullscreenchange', () => {
-    resize = true;
-    returning = false;
-    reduceMotion = motion.matches;
-    if (fullscreen()) {
-      if (!reduceMotion) travel(true);
-    } else {
-      if (flight.active) travel(false);
-      stopMusic();
-    }
-    controls();
-  });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && fullscreen() && !returning && !pending) toggle.click();
+    if (event.key === 'Escape' && userExpanded && !returning) toggle.click();
   });
   motion.addEventListener('change', () => {
     reduceMotion = motion.matches;
@@ -252,7 +231,7 @@ function preview(gl) {
       steering.enable(false);
       march.reset();
       morph = null;
-    } else if (fullscreen() && !returning) travel(true);
+    } else if (userExpanded && !returning) travel(true);
     controls();
   });
   document.addEventListener('visibilitychange', () => {
@@ -269,6 +248,6 @@ function preview(gl) {
   animation = requestAnimationFrame(render);
 }
 
-const gl = document.fullscreenEnabled && stage.requestFullscreen && document.exitFullscreen &&
-  canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
-if (gl) preview(gl);
+// ?flat keeps the WebGL1 fallback (used by the verification harness).
+const ctx = !new URLSearchParams(location.search).has('flat') ? requestWebGL2(canvas) : null;
+if (ctx) preview(ctx.gl, ctx.hdr);

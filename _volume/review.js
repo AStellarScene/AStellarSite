@@ -1,4 +1,5 @@
 import { createField } from './field.js';
+import { requestWebGL2 } from './webgl2.js';
 
 const canvas = document.querySelector('canvas');
 const play = document.querySelector('#play');
@@ -40,8 +41,9 @@ function compare(gl, width, height) {
 }
 
 function review() {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
-  if (!gl) return fail('WebGL2 is required for the comparison.');
+  const ctx = requestWebGL2(canvas);
+  if (!ctx) return fail('WebGL2 is required for the comparison.');
+  const gl = ctx.gl;
   const field = createField(gl, [FLAT, VOLUME]);
   const { uniforms } = field;
 

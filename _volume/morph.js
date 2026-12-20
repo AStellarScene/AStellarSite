@@ -1,4 +1,5 @@
 import { createField } from './field.js';
+import { requestWebGL2 } from './webgl2.js';
 
 const canvas = document.querySelector('canvas');
 const play = document.querySelector('#play');
@@ -42,8 +43,9 @@ window.addEventListener('error', event => fail(event.message));
 canvas.addEventListener('webglcontextlost', () => fail('WebGL context lost. Reload to review.'));
 
 function review() {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
-  if (!gl) return fail('WebGL2 is required for the morph.');
+  const ctx = requestWebGL2(canvas);
+  if (!ctx) return fail('WebGL2 is required for the morph.');
+  const gl = ctx.gl;
   const field = createField(gl, [VOLUME]);
   const { uniforms } = field;
   let [a, b] = firstTurningPoints();
