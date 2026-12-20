@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Lab · Engine Audition — Adam Laloge</title>
+<style>
+  @font-face { font-family: 'Michroma'; font-style: normal; font-weight: 400; font-display: swap; src: url(../Michroma-400.woff2) format('woff2'); }
+  @font-face { font-family: 'Titillium Web'; font-style: normal; font-weight: 400; font-display: swap; src: url(../TitilliumWeb-400.woff2) format('woff2'); }
+  @font-face { font-family: 'Titillium Web'; font-style: normal; font-weight: 600; font-display: swap; src: url(../TitilliumWeb-600.woff2) format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(../JetBrainsMono-400.woff2) format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url(../JetBrainsMono-600.woff2) format('woff2'); }
+
+  :root {
+    --base: #0A0A0A;
+    --surface-1: #111111;
+    --surface-2: #171717;
+    --panel: rgba(255, 255, 255, 0.032);
+    --border: rgba(255, 255, 255, 0.115);
+    --heading: #F2F2F2;
+    --body: #C9C9C9;
+    --dim: #9C9C9C;
+    --accent: #CE5C69;
+    --sans: "Titillium Web", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --display: "Michroma", system-ui, sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--base); color: var(--body); font: 400 16px/1.55 var(--sans); }
+  body { min-height: 100svh; padding: 32px 24px 72px; }
+  .wrap { width: min(100%, 1180px); margin: 0 auto; }
+
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+  }
+  .eyebrow {
+    font: 600 11px/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+    margin: 0 0 8px;
+  }
+  h1 {
+    margin: 0; font: 400 clamp(22px, 3vw, 32px)/1.15 var(--display); letter-spacing: -0.02em; color: var(--heading);
+  }
+  .lead-copy { margin: 8px 0 0; max-width: 62ch; color: var(--dim); font-size: 15px; }
+
+  .master-bar {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 24px;
+  }
+  .master-bar label {
+    font: 600 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+    display: flex; align-items: center; gap: 10px;
+  }
+  input[type="range"] { width: 120px; accent-color: var(--accent); cursor: pointer; }
+  .status-pill {
+    font: 600 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--heading);
+    margin-left: auto;
+  }
+  .status-pill .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px;
+    background: rgba(255,255,255,0.22); vertical-align: middle;
+  }
+  .status-pill.live .dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  .scope-panel {
+    border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1);
+    padding: 12px 16px; margin-bottom: 26px;
+  }
+  #scope { display: block; width: 100%; height: 92px; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;
+  }
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.02));
+    border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    transition: border-color 220ms var(--ease), background 220ms var(--ease);
+  }
+  .card.active {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(206,92,105,0.09), rgba(255,255,255,0.025));
+  }
+  .card.favorite {
+    box-shadow: inset 0 0 0 1px rgba(206,92,105,0.45);
+  }
+  .card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .code { font: 600 11px/1 var(--mono); letter-spacing: 0.14em; color: var(--accent); }
+  .specs { font: 400 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--dim); }
+  .card h2 {
+    margin: 2px 0 0; font: 400 19px/1.2 var(--display); color: var(--heading); letter-spacing: -0.01em;
+  }
+  .subtitle { margin: 4px 0 0; font: 600 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+  .desc { margin: 0; font-size: 14.5px; color: var(--body); }
+
+  .telemetry {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .metric { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .metric .k { font: 600 9.5px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  .metric .v { font: 600 12px/1.2 var(--mono); color: var(--heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .energy-bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .energy-fill { height: 100%; width: 0%; background: var(--accent); transition: width 140ms linear; }
+
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+  button {
+    appearance: none; background: transparent; color: var(--heading);
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
+    padding: 8px 14px; font: 600 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; transition: border-color 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+  }
+  button:hover, button:focus-visible { border-color: var(--heading); outline: none; }
+  button.primary { min-width: 6.4em; background: rgba(255,255,255,0.07); }
+  .card.active button.primary { background: var(--accent); border-color: var(--accent); color: #0A0A0A; }
+  button.pick { margin-left: auto; }
+  .card.favorite button.pick { border-color: var(--accent); color: var(--accent); }
+
+  footer {
+    margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font: 400 12px/1.5 var(--mono); color: var(--dim);
+  }
+  #pick-summary { color: var(--heading); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">AStellarSite // Audio Lab · Pass 04</p>
+      <h1>MACRO ARCS &amp; SPACE</h1>
+      <p class="lead-copy">Pass 04 evolutions with voice-led chord inversions, 16-bar relative-major climax lifts, subtle shimmer hall tail, and a warm felt-bell counter-line (Moog leads and noise beds/sweeps removed). All 11 prior engines stay below.</p>
+    </div>
+  </header>
+
+  <div class="master-bar">
+    <label>LEVEL <input id="volume" type="range" min="0" max="1" step="0.01" value="0.9"></label>
+    <button id="stop-all" type="button">STOP ALL</button>
+    <div id="status-pill" class="status-pill"><span class="dot"></span><span id="status-text">IDLE</span></div>
+  </div>
+
+  <div class="scope-panel">
+    <canvas id="scope" width="1140" height="92" aria-label="Live audio waveform"></canvas>
+  </div>
+
+  <main id="grid" class="grid"></main>
+
+  <footer>
+    <span>PICKED: <strong id="pick-summary">NONE SELECTED</strong></span>
+    <span>ONE ENGINE ACTIVE AT A TIME · HOMEPAGE VISUALIZER UNTOUCHED</span>
+  </footer>
+</div>
+<!-- bundle -->
+</body>
+</html>

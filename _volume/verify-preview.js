@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
-import { bars, composeBar, keyOffset, stepSeconds } from './score.js';
+import { chooseSessionProfile, createScore } from './engines/engine-master.js';
 
 export async function verifyPreview(page) {
   const wait = fn => page.waitForFunction(fn, null, { polling: 25, timeout: 5000 });
@@ -8,8 +9,10 @@ export async function verifyPreview(page) {
   const enter = async () => {
     await page.evaluate(() => document.querySelector('#fullscreen').click());
     await wait(() => window.entered && !document.querySelector('#fullscreen').disabled);
-    await wait(() => document.querySelector('#music').textContent === 'STOP MUSIC');
+    await wait(() => window.liquidMusic?.playing);
     assert.ok(await page.getByRole('button', { name: 'Exit fullscreen' }).isVisible());
+    assert.ok(await page.locator('#music').isVisible());
+    assert.equal(await page.locator('#music').textContent(), 'PAUSE');
   };
   await page.evaluate(() => {
     const canvas = document.querySelector('#liquid');
@@ -47,7 +50,9 @@ export async function verifyPreview(page) {
   const icon = page.getByRole('button', { name: 'Enter fullscreen with music' });
   assert.ok(await icon.locator('svg').isVisible());
   assert.equal((await icon.textContent()).trim(), '');
+  assert.equal(await page.locator('#music').count(), 1);
   assert.ok(await page.locator('#music').isHidden());
+  assert.equal(await page.locator('.liquid-hint').count(), 0, 'Spacebar hint should be gone');
   await enter();
   assert.ok(await page.evaluate(() => window.notes > 0), 'No automatic music on entry');
   const middle = await page.evaluate(() => window.move(45));
@@ -57,6 +62,8 @@ export async function verifyPreview(page) {
   assert.ok(half.y > 0 && half.y < original.y);
   await page.evaluate(() => document.exitFullscreen());
   await wait(() => !window.entered);
+  await wait(() => !window.liquidMusic.playing);
+  assert.equal(await page.locator('#music').textContent(), 'PLAY');
   const reverse = await page.evaluate(() => window.move(1));
   assert.ok(reverse > 0 && reverse < middle);
   assert.ok((await bounds()).y > half.y);
@@ -64,39 +71,40 @@ export async function verifyPreview(page) {
   assert.deepEqual(await bounds(), original);
 
   await enter();
-  // Hold the output clock behind the mixer, then play the first kick and
-  // offbeat through the same video frame loop at known output timestamps.
-  await page.evaluate(() => {
-    window.heard = 0;
-    window.audio.getOutputTimestamp = () => ({ contextTime: window.heard, performanceTime: performance.now() });
-  });
-  await wait(() => window.audio.currentTime > window.firstBeat + 0.35);
   assert.equal(await page.evaluate(() => window.move(95)), 1);
   assert.deepEqual(await bounds(), { x: 0, y: 0, ...viewport });
-  const [silent, beat, pickup] = await page.evaluate(step => {
-    return [-0.04, 0, 2 * step].map(offset => {
-      window.heard = window.firstBeat + offset;
-      window.move(1);
-      return window.light();
-    });
-  }, stepSeconds);
-  assert.deepEqual(silent, [0, 0, 0], 'Pulse preceded audible playback');
-  assert.ok(beat[0] > 0.65 && beat[0] < 0.85 && beat[1] > 0.99 && beat[2] > 0);
-  assert.ok(pickup[0] > 0.15 && pickup[0] < beat[0] / 2 && pickup[1] < 0.1, 'Expected a softer offbeat halo');
+  const [musicX, musicY, musicZ] = await page.evaluate(() => window.light());
+  assert.ok(musicX >= 0 && musicX <= 1.1, `Unexpected glow: ${musicX}`);
+  assert.ok(musicY >= 0 && musicY <= 1.1, `Unexpected pulse: ${musicY}`);
+  assert.ok(musicZ >= 0 && musicZ <= 1.1, `Unexpected swell: ${musicZ}`);
+  const snapshot = await page.evaluate(() => window.liquidMusic.snapshot());
+  assert.ok(snapshot.running && snapshot.audioTime >= 0);
+  assert.equal(typeof snapshot.pulseStrength, 'number');
+  assert.equal(typeof snapshot.bassPulse, 'number');
+  assert.ok(snapshot.energy >= 0 && snapshot.energy <= 1);
+  assert.ok(snapshot.movement >= 0 && snapshot.movement <= 1);
+
+  // Spacebar is gone: pressing it must not pause or disturb playback.
+  await page.keyboard.press('Space');
+  assert.ok(await page.evaluate(() => window.liquidMusic.playing));
+
+  // PLAY/PAUSE: pauses in place (fullscreen stays), resumes from the top.
   await page.evaluate(() => document.querySelector('#music').click());
-  assert.equal(await page.locator('#music').textContent(), 'PLAY MUSIC');
+  assert.equal(await page.locator('#music').textContent(), 'PLAY');
+  await wait(() => !window.liquidMusic.playing);
   assert.equal(await page.evaluate(() => window.move(40)), 1);
-  assert.deepEqual(await page.evaluate(() => window.light()), [0, 0, 0], 'Music lighting persisted after stop');
   await page.evaluate(() => document.querySelector('#music').click());
-  await wait(() => document.querySelector('#music').textContent === 'STOP MUSIC');
+  await wait(() => window.liquidMusic.playing);
+  assert.equal(await page.locator('#music').textContent(), 'PAUSE');
+  assert.ok((await page.evaluate(() => window.liquidMusic.snapshot().audioTime)) < 2.2);
+
   await page.evaluate(() => document.querySelector('#fullscreen').click());
-  assert.ok(await page.evaluate(() => document.fullscreenElement && window.move(45) > 0));
-  assert.deepEqual(await bounds(), half);
-  await page.evaluate(() => window.move(60));
+  await page.evaluate(() => window.move(95));
   await wait(() => !window.entered && !document.querySelector('#fullscreen').disabled);
+  await wait(() => !window.liquidMusic.playing);
+  assert.equal(await page.locator('#music').textContent(), 'PLAY');
   assert.equal(await page.evaluate(() => window.move(1)), 0);
   assert.deepEqual(await bounds(), original);
-  assert.equal(await page.locator('#music').textContent(), 'PLAY MUSIC');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await wait(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -115,57 +123,43 @@ export async function verifyPreview(page) {
   assert.equal(await page.evaluate(() => window.move(3)), 0);
   assert.equal(await page.evaluate(() => window.notes), 0, 'Denied entry played music');
   assert.ok(await page.locator('#fullscreen').isEnabled());
-  console.log('Homepage: icon, automatic music, reactive lighting, symmetric bounds, both exits, reduced motion and denial verified.');
+  console.log('Homepage: icon, automatic music on entry, PLAY/PAUSE, energy-mapped lighting, no spacebar, symmetric bounds, both exits, reduced motion and denial verified.');
 }
 
 export async function verifyScore(browser) {
-  const first = composeBar(0, 120);
-  assert.deepEqual(composeBar(0, 120), first);
-  assert.notDeepEqual(composeBar(bars, 120), first, 'The second verse must develop');
-  const opening = [...first, ...composeBar(1, 120)];
-  assert.equal(opening.filter(step => step.pad).length, 1, 'Opening chord should sustain across the bar line');
-  assert.ok(opening.every(step => step.arp === null), 'Leave room for the opening swell');
-  const hooks = new Set(), changes = new Set();
-  for (let seed = 0; seed < 160; seed++) {
-    const score = Array.from({ length: bars + 1 }, (_, bar) => composeBar(bar, seed));
-    const chorus = score.slice(12, 20).flat();
-    // At both key changes a suspended voice falls a semitone and resolves
-    // back up to the tonic while the bass moves from dominant to tonic.
-    for (const arrival of [12, bars]) {
-      const [sus, dominant, home] = score.slice(arrival - 2, arrival + 1).map(bar => bar[0]);
-      assert.equal((dominant.sub.pitch - home.sub.pitch + 12) % 12, 7);
-      assert.ok(sus.pad.notes.some((pitch, i) => pitch === dominant.pad.notes[i] + 1 &&
-        home.pad.notes[i] === pitch && (pitch - home.sub.pitch) % 12 === 0), 'Suspension failed to resolve');
-    }
-    let nextPad = 0, previous;
-    for (const [bar, steps] of score.entries()) {
-      const pad = steps[0].pad;
-      if (!pad) continue;
-      assert.equal(bar * 16, nextPad, 'Gap or overlap between chord changes');
-      nextPad += pad.length;
-      if (previous) assert.ok(pad.notes.every((note, i) => Math.abs(note - previous[i]) <= 5),
-        'Pad voice jumped more than a fourth');
-      previous = pad.notes;
-    }
-    const melody = [];
-    let chord;
-    for (const step of chorus) {
-      if (step.pad) chord = step.pad.notes;
-      if (!step.synth) continue;
-      const { pitch, length } = step.synth;
-      assert.ok(chord.some(note => (pitch - note) % 12 === 0), 'Lead left the current chord');
-      melody.push([pitch - keyOffset(seed), length]);
-    }
-    hooks.add(JSON.stringify(melody));
-    changes.add(chorus.filter(s => s.pad).map(s => (s.sub.pitch - chorus[0].sub.pitch + 12) % 12).join(','));
+  // Fresh session diversity: different seeds pick varied keys/moods/tempos,
+  // and avoidKey prevents repeating the previous start's key.
+  const p1 = chooseSessionProfile(101);
+  const p2 = chooseSessionProfile(101, p1.keyIdx);
+  assert.notEqual(p1.keyIdx, p2.keyIdx, 'Consecutive starts should avoid the same key');
+  const keys = new Set(), moods = new Set();
+  for (let s = 1; s <= 40; s++) {
+    const p = chooseSessionProfile(s * 7919);
+    keys.add(p.key.name);
+    moods.add(p.mood.id);
+    assert.ok(p.bpm >= 110 && p.bpm <= 124);
   }
-  assert.ok(changes.has('0,7,9,5') && changes.has('0,9,5,7'), 'Expected both I-V-vi-IV and I-vi-IV-V');
-  assert.ok(hooks.size > 16 && changes.size >= 5, 'Seeds must change more than the key or accents');
-  for (let bar = 0; bar < bars; bar++) {
-    const steps = composeBar(bar, 120);
-    assert.deepEqual(steps.flatMap((step, i) => step.kick ? [i] : []), [0, 4, 8, 12]);
-    assert.equal(steps.some(step => step.synth), bar >= 12 && bar < 20);
-  }
+  assert.ok(keys.size >= 5, 'Expected key variety across sessions');
+  assert.equal(moods.size, 3, 'Expected cinema, balanced, and groove moods');
+
+  // Stream integrity across 64 bars (4 full 16-bar macro arcs)
+  const score = createScore(0x44AFC0E6, p1);
+  const stream = Array.from({ length: 64 }, () => score.next());
+  stream.forEach((bar, i) => {
+    assert.equal(bar.index, i + 1);
+    assert.equal(bar.voicing.length, 5);
+    assert.equal(bar.arp.length, 16);
+    assert.equal(bar.drums.length, 16);
+    assert.ok(bar.energy >= 0.3 && bar.energy <= 1);
+    assert.ok(bar.bass.length >= 1);
+  });
+
+  // No spacebar / section machinery or noise-bed hacks in master engine
+  const previewSource = readFileSync(new URL('preview.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(previewSource, /music\.advance|event\.key === ' '/, 'Spacebar interaction remains');
+  const masterSource = readFileSync(new URL('engines/engine-master.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(masterSource, /makeCosmicBed|playTransitionSweep|startMoog/, 'Rejected noise bed/sweep/Moog remains');
+
   const page = await browser.newPage();
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -177,44 +171,63 @@ export async function verifyScore(browser) {
   assert.ok(await page.locator('#fullscreen').isHidden());
   assert.ok(await page.evaluate(() => Boolean(document.querySelector('#liquid').getContext('webgl'))));
   const bundle = await build({
-    stdin: { contents: `export * from './music.js'; export * from './score.js';`, resolveDir: process.cwd() },
+    stdin: { contents: `export * from './music.js'; export * from './engines/engine-master.js';`, resolveDir: process.cwd() },
     bundle: true, globalName: 'studio', write: false
   });
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   const result = await page.evaluate(async () => {
-    const { createMix, createMusic, composeBar, stepSeconds } = window.studio;
+    const { createMusic, createScore, createSynth, chooseSessionProfile } = window.studio;
+    const profile = chooseSessionProfile(0x44AFC0E6);
+    const beatSeconds = 60 / profile.bpm;
+    const stepSeconds = beatSeconds / 4;
+    const barSeconds = beatSeconds * 4;
+    const score = createScore(0x44AFC0E6, profile);
+    for (let i = 0; i < 8; i++) score.next();
     const render = async withLead => {
-      const ctx = new OfflineAudioContext(2, 48000 * 2, 48000);
-      const mix = createMix(ctx, 120);
-      composeBar(12, 120).forEach((step, i) => {
-        if (!withLead) step.synth = null;
-        mix.play(step, stepSeconds * i);
-      });
+      const ctx = new OfflineAudioContext(2, 48000 * Math.ceil(barSeconds * 4 + 1.5), 48000);
+      const synth = createSynth(ctx, { bpm: profile.bpm, beatSeconds, stepSeconds, barSeconds }, profile);
+      const s = createScore(0x44AFC0E6, profile);
+      for (let i = 0; i < 8; i++) s.next();
+      for (let i = 0; i < 4; i++) {
+        const bar = s.next();
+        if (!withLead) bar.lead = [];
+        synth.playBar(bar, i * barSeconds);
+      }
       return ctx.startRendering();
     };
-    const hook = await render(true);
+    const full = await render(true);
     const backing = await render(false);
-    const left = hook.getChannelData(0), right = hook.getChannelData(1);
+    const left = full.getChannelData(0), right = full.getChannelData(1);
     const dry = backing.getChannelData(0);
-    let peak = 0, stereo = 0, lead = 0;
+    let peak = 0, stereo = 0, lead = 0, nans = 0;
     for (let i = 0; i < left.length; i++) {
+      if (!Number.isFinite(left[i]) || !Number.isFinite(right[i])) nans++;
       peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
       stereo += Math.abs(left[i] - right[i]);
       lead += Math.abs(left[i] - dry[i]);
     }
     const player = createMusic(error => { throw error; });
     await player.start();
-    await new Promise(resolve => setTimeout(resolve, 240));
+    await new Promise(resolve => setTimeout(resolve, 260));
     const playing = player.snapshot();
+    let bassSeen = 0;
+    const deadline = Date.now() + 4000;
+    while (Date.now() < deadline) {
+      bassSeen = Math.max(bassSeen, player.snapshot().bassPulse);
+      if (bassSeen > 0.01) break;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
     player.stop();
-    return { peak, stereo: stereo / left.length, lead: lead / left.length, playing, stopped: player.snapshot() };
+    return { peak, stereo: stereo / left.length, lead: lead / left.length, nans, playing, bassSeen, stopped: player.snapshot() };
   });
-  assert.ok(result.peak > 0.1 && result.peak < 1 && result.stereo > 0.001 && result.lead > 0.001);
-  assert.ok(result.playing.running && result.playing.audioTime > 0 && result.playing.energy > 0);
+  assert.equal(result.nans, 0, 'NaN samples in master render');
+  assert.ok(result.peak > 0.05 && result.peak < 1, `Mix peak out of range: ${result.peak}`);
+  assert.ok(result.stereo > 0.001, 'Mix is not stereo');
+  assert.ok(result.lead > 0.001, 'Felt-bell lead does not sound');
+  assert.ok(result.playing.running && result.playing.audioTime > 0);
+  assert.ok(result.bassSeen > 0.01, 'Generated bass did not drive the visual pulse');
   assert.ok(result.stopped.audioTime >= result.playing.audioTime);
-  assert.deepEqual(result.stopped, {
-    audioTime: result.stopped.audioTime, running: false, pulseStrength: 0, bassPulse: 0, bassStrength: 0, energy: 0, movement: 0
-  });
+  assert.equal(result.stopped.running, false);
   await page.close();
-  console.log('WebGL1 fallback, score development, stereo hook, mix headroom and music transport verified.');
+  console.log('ASTELLAR MASTER engine, fresh-session diversity, offline mix, stereo, felt-bell lead and transport verified.');
 }

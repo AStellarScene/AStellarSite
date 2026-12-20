@@ -154,7 +154,8 @@ export async function verifyFlightCache(page) {
   // lattice hash, in contrast, moves entire folds after the domain warp.
   let squared = 0;
   for (let i = 0; i < cached.length; i++) squared += (cached[i] - analytic[i]) ** 2;
-  const rms = Math.sqrt(squared / (cached.length * 0.75));
+  const n = (cached.length / 4) * 3;
+  const rms = Math.sqrt(squared / n);
   assert.ok(rms < 2, `Cached flight diverged from analytic fallback: ${rms}/255`);
   console.log(`Flight: cached vs analytic RGB RMS ${rms.toFixed(2)}/255.`);
 }

@@ -30,6 +30,7 @@ function preview(gl) {
     controls();
     report(error);
   });
+  window.liquidMusic = music;
   // @simulation
   // @events
 
@@ -126,7 +127,7 @@ function preview(gl) {
     toggle.title = label;
     toggle.disabled = pending || returning || (!fullscreen() && flight.depth > 0);
     sound.hidden = !fullscreen() || returning || !window.AudioContext;
-    sound.textContent = music.playing ? 'STOP MUSIC' : 'PLAY MUSIC';
+    sound.textContent = music.playing ? 'PAUSE' : 'PLAY';
   }
 
   function stopMusic() {

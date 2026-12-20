@@ -1,161 +1,226 @@
-export const bpm = 122;
-export const stepSeconds = 60 / bpm / 4;
-export const bars = 24;
+// MOTIF: a seeded, rule-based generative engine. It composes in phrases,
+// not bars: a 4-bar chord template, a lead motif stated over two bars and
+// varied over the next two, and a form cycle (drift -> gather -> bloom ->
+// release) that drives bass, arp and drums. Seeded, so the stream is
+// reproducible, but it never loops a fixed cycle.
 
-// Write in D minor / F major, then transpose the entire band together.
-const keys = [0, -2, 2, 3];
-export const keyOffset = seed => keys[seed % keys.length];
+export const bpm = 120;
+export const beatSeconds = 60 / bpm;
+export const stepSeconds = beatSeconds / 4;
+export const barSeconds = 4 * beatSeconds;
 
-// Bass and five pad voices in MIDI pitches. Keep common tones in place
-// while the bass moves underneath them.
-const voicings = {
-  Dm9:      [26, 48, 53, 57, 62, 64],
-  'Dm(add9)': [26, 50, 53, 57, 62, 64],
-  Dm11:     [26, 50, 53, 57, 60, 67],
-  Bbmaj9:   [34, 46, 53, 57, 60, 62],
-  'Bbmaj7#11': [34, 46, 53, 57, 62, 64],
-  Gm9:      [31, 46, 53, 57, 62, 65],
-  Am7:      [33, 48, 52, 55, 60, 64],
-  Cadd9:    [36, 48, 52, 55, 62, 67],
-  'C6/9':   [36, 48, 55, 57, 62, 64],
-  'C6/9/E': [28, 48, 55, 57, 62, 64],
-  C9sus4:   [36, 48, 55, 58, 62, 65],
-  C9:       [36, 48, 55, 58, 62, 64],
-  Fadd9:    [29, 48, 55, 57, 60, 65],
-  Fmaj9:    [29, 48, 53, 57, 64, 67],
-  'Fmaj9/A': [33, 48, 53, 57, 64, 67],
-  'F6/9':   [29, 48, 53, 57, 62, 67],
-  Em7b5:    [28, 46, 52, 55, 62, 64],
-  A7sus4:   [33, 45, 52, 55, 62, 64],
-  A7:       [33, 45, 52, 55, 61, 64],
-  A7b9:     [33, 46, 52, 55, 61, 64]
-};
-const verses = [
-  ['Dm', 'Bb', 'F', 'C'],
-  ['Dm', 'C', 'Bb', 'A7'],
-  ['Dm', 'Gm9', 'Bb', 'Am7'],
-  ['Dm', 'C', 'Bb', 'C'],
-  ['Dm', 'Bb', 'Gm9', 'A7']
-];
-const choruses = [
-  ['Fadd9', 'C', 'Dm', 'Bb'],
-  ['Fadd9', 'Dm', 'Bb', 'C'],
-  ['Fadd9', 'Dm', 'Gm9', 'C'],
-  ['Fadd9', 'Bb', 'Dm', 'C'],
-  ['Fadd9', 'Am7', 'Dm', 'Bb']
-];
-const patterns = [
-  [1, 2, 3, 2, 1, 2, 4, 3],
-  [2, 1, 2, 3, 2, 3, 4, 3],
-  [3, 2, 1, 2, 3, 4, 3, 2]
-];
-// Sixteenth and duration across two bars. Leave air between answers.
-const rhythms = [
-  [[2, 10], [13, 8], [22, 9]],
-  [[1, 11], [13, 6], [20, 11]],
-  [[2, 13], [16, 9], [25, 6]],
-  [[1, 12], [14, 7], [22, 10]]
+// A minor, one octave of degrees: A3 .. A4. The lead never leaves it.
+const DEGREES = [0, 2, 3, 5, 7, 8, 10, 12];
+const NAMES = { 0: 'Am', 2: 'Bm', 3: 'C', 5: 'Dm', 7: 'E', 8: 'F', 10: 'G' };
+
+// 4-bar chord templates (pitch classes). Descending, Andalusian-leaning.
+const TEMPLATES = [
+  [0, 10, 8, 7],
+  [0, 10, 5, 7],
+  [0, 8, 5, 7],
+  [0, 3, 10, 7],
+  [0, 10, 8, 5],
+  [5, 3, 10, 7]
 ];
 
-function randomFor(seed) {
-  let state = seed;
+// Motif rhythms over two bars: durations summing to 8 beats. A small set
+// of signature cells, so motifs share a danceable DNA across phrases.
+const RHYTHMS = [
+  [1, 1, 2, 1, 1, 2],
+  [2, 1, 1, 2, 2],
+  [1, 2, 3, 2],
+  [1, 1, 2, 2, 2],
+  [2, 2, 2, 2],
+  [1, 3, 2, 2]
+];
+
+const FORMS = ['drift', 'gather', 'bloom', 'release'];
+const FORM_ENERGY = { drift: 0.35, gather: 0.6, bloom: 0.9, release: 0.5 };
+
+function mulberry32(seed) {
+  let state = seed >>> 0;
   return () => {
-    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
-    return state / 4294967296;
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-function harmony(position, seed, cycle) {
-  const verse = verses[((seed >>> 2) + cycle) % verses.length];
-  const chorus = choruses[(seed >>> 5) % choruses.length];
-  const phrase = Math.floor(position / 2);
-  const random = randomFor(Math.imul(seed ^ (phrase + 1), 0x9e3779b1));
-  const choose = (a, b) => random() < 0.5 ? a : b;
+export function createGenerator(seed = 0xD11F) {
+  const rand = mulberry32(seed);
+  const pick = options => options[Math.floor(rand() * options.length)];
+  let barIndex = 0;
+  let phraseCounter = 0;
+  let lastTemplate = null;
+  let phrase = null; // { chords, lead: [bar1, bar2, bar3, bar4], form }
+  let arpIndex = 2;
+  let hookMotif = null;
 
-  // Each slot holds for two bars, or splits into a one-bar tension and
-  // resolution. Honor a closing dominant before pivoting to the next key.
-  const slots = [
-    ...verse,
-    verse[3] === 'A7' ? ['Dm(add9)', 'Gm9'] : 'Gm9',
-    ['C9sus4', 'C9'],
-    ...chorus,
-    chorus[3] === 'C' ? ['Fmaj9/A', 'Em7b5'] : choose('Gm9', 'Em7b5'),
-    ['A7sus4', choose('A7', 'A7b9')]
-  ];
-  const slot = slots[phrase];
-  const split = Array.isArray(slot);
-  let name = split ? slot[position % 2] : slot;
-  if (name === 'Dm') name = choose('Dm9', phrase === 0 ? 'Dm(add9)' : 'Dm11');
-  if (name === 'Bb') name = choose('Bbmaj9', 'Bbmaj7#11');
-  if (name === 'F') name = choose('Fmaj9', 'F6/9');
-  if (name === 'C') {
-    // F -> C/E -> Dm gives the bass a descending line under the hook.
-    name = choose('Cadd9', slots[phrase + 1] === 'Dm' ? 'C6/9/E' : 'C6/9');
+  function buildChord(pc, colorMode) {
+    const third = [0, 2, 5].includes(pc) ? 3 : 4;
+    let intervals;
+    if (pc === 7 && rand() < 0.35) intervals = [0, 1, 4, 7]; // E7(b9): tension before home.
+    else if (colorMode === 'add11') intervals = [0, third, 7, 11];
+    else if (colorMode === 'sus') intervals = [0, 5, 7, 9];
+    else intervals = [0, third, 7, 9]; // add9
+    const bassRoot = 33 + pc > 38 ? 33 + pc - 12 : 33 + pc;
+    return { pc, bassRoot, intervals, voicing: intervals.map(i => bassRoot + 12 + i), name: NAMES[pc] };
   }
-  const [root, ...notes] = voicings[name];
-  // Start low, then lift D an octave to walk down through C and Bb to A.
-  const bass = position === 1 && verse[3] === 'A7' && verse[1] === 'C' ? root + 12 : root;
-  return { bass, notes, length: split ? 16 : 32 };
-}
 
-function hook(notes, phrase, seed) {
-  // Reuse the call and answer over the next pair of chords. Adjacent
-  // chord tones keep the generated contour singable in a single register.
-  const random = randomFor(Math.imul(seed + phrase % 2, 0x9e3779b1));
-  const rhythm = rhythms[Math.floor(random() * rhythms.length)];
-  const tones = [...new Set(notes.map(note => 60 + note % 12))].sort((a, b) => a - b);
-  if (tones[0] <= 62) tones.push(tones[0] + 12);
-  const anchor = 1 + Math.floor(random() * (tones.length - 2));
-  const direction = random() < 0.5 ? -1 : 1;
-  const contour = [anchor, anchor + direction, random() < 0.5 ? anchor : anchor - direction];
-  return rhythm.map(([start, length], i) => [start, tones[contour[i]], length]);
-}
+  function chordToneDegrees(chord) {
+    return DEGREES.map((degree, i) => i).filter(i =>
+      chord.intervals.includes(((DEGREES[i] % 12) + 12) % 12));
+  }
 
-export function energyAt(bar) {
-  const position = bar % bars;
-  return position < 12 ? 0.32 + 0.05 * position : position < 20 ? 0.94 : 0.68 - 0.1 * (position - 20);
-}
+  function snapToChord(degree, chord) {
+    const tones = chordToneDegrees(chord);
+    return tones.reduce((best, i) => Math.abs(i - degree) < Math.abs(best - degree) ? i : best, tones[0]);
+  }
 
-export function composeBar(bar, seed) {
-  const position = bar % bars;
-  const cycle = Math.floor(bar / bars);
-  const random = randomFor(seed ^ Math.imul(bar + 1, 0x9e3779b1));
+  function generateMotif() {
+    const rhythm = pick(RHYTHMS);
+    // Contour arc: rise toward a peak near the middle, then fall home.
+    let degree = pick([1, 2, 3]);
+    const peak = Math.min(DEGREES.length - 1, degree + pick([2, 3, 4]));
+    const degrees = [];
+    rhythm.forEach((length, i) => {
+      if (i > 0) {
+        const target = i < rhythm.length - 1 ? peak : degree - pick([1, 2]);
+        degree += Math.sign(target - degree) * pick([1, 1, 2]);
+        if (degree === degrees[i - 1]) degree += degree > 3 ? -1 : 1;
+        degree = Math.max(0, Math.min(DEGREES.length - 1, degree));
+      }
+      degrees.push(degree);
+    });
+    return { rhythm, degrees };
+  }
 
-  const section = position < 8 ? 'verse' : position < 12 ? 'lift' : position < 20 ? 'chorus' : 'turn';
-  const transpose = keyOffset(seed);
-  const phrase = Math.floor(position / 2);
-  const { bass, notes, length } = harmony(position, seed, cycle);
-  const pitches = notes.map(note => note + transpose);
-  const change = position % 2 === 0 || length === 16;
-  const energy = energyAt(bar);
-  const major = section === 'chorus';
-  const pattern = patterns[((seed >>> 7) + cycle + phrase) % patterns.length];
-  const groove = position % 2 && random() < 0.65 ? [0, 2, 5, 7, 10, 14] : [0, 2, 6, 8, 10, 14];
-  const melody = major ? hook(notes, phrase, seed) : [];
-  const steps = [];
-  for (let i = 0; i < 16; i++) {
-    const beat = i % 4;
-    const kick = beat === 0;
-    const accent = kick ? 1 : beat === 2 ? 0.78 : 0.57;
-    const hit = groove.indexOf(i);
-    const pickup = bass < 38 && (i === 7 || (i === 14 && position % 4 === 3));
-    const breathe = position === 11 && i >= 12;
-    const sub = hit < 0 || breathe ? null : {
-      pitch: bass + transpose + (pickup ? 12 : 0), length: (groove[hit + 1] ?? 16) - i
+  // Lay a motif across two bars, snapping bar-start notes to the chord.
+  function placeMotif({ rhythm, degrees }, chords, velocityBase) {
+    const bars = [[], []];
+    let beat = 1;
+    rhythm.forEach((length, i) => {
+      let degree = degrees[i];
+      if (beat === 1) degree = snapToChord(degree, chords[0]);
+      if (beat === 5) degree = snapToChord(degree, chords[1]);
+      const target = beat <= 4 ? bars[0] : bars[1];
+      // Never cross a barline: a note ending past beat 5 truncates there.
+      const fitLength = beat <= 4 ? Math.min(length, 5 - beat) : length;
+      target.push({
+        beat: beat <= 4 ? beat : beat - 4,
+        pitch: 57 + DEGREES[degree],
+        length: fitLength,
+        velocity: Math.min(0.82, velocityBase + rand() * 0.08)
+      });
+      beat += fitLength;
+    });
+    return bars;
+  }
+
+  function generatePhrase() {
+    const form = FORMS[phraseCounter++ % FORMS.length];
+    const template = lastTemplate && rand() < 0.25 ? lastTemplate : pick(TEMPLATES);
+    lastTemplate = template;
+    const colorMode = pick(['add9', 'add9', 'add9', 'add11', 'sus']);
+    const chords = template.map(pc => buildChord(pc, colorMode));
+    const velocityBase = { drift: 0.62, gather: 0.7, bloom: 0.78, release: 0.58 }[form];
+    // The opening motif is the hook: it returns every fourth phrase.
+    const motif = (phraseCounter > 1 && (phraseCounter - 1) % 4 === 0 && hookMotif)
+      ? hookMotif : generateMotif();
+    if (!hookMotif) hookMotif = motif;
+    const statement = placeMotif(motif, chords.slice(0, 2), velocityBase);
+    // Variation: same opening anchor, contour shifted a degree.
+    const shift = Math.max(...motif.degrees) >= DEGREES.length - 1 ? -1 : 1;
+    const varied = {
+      rhythm: motif.rhythm,
+      degrees: motif.degrees.map((degree, i) => i === 0 ? degree : Math.max(0, Math.min(DEGREES.length - 1, degree + shift)))
     };
-    // The pulse emerges from the pad in short runs, then recedes under the hook.
-    const rest = breathe || position < 2 || position === 23 || (section === 'verse' && i < 6) ||
-      (major && i >= 8) || (beat === 3 && random() < 0.24);
-    const arp = rest ? null : pitches[pattern[i % pattern.length]];
-    const note = melody.find(([start]) => start === i + (position % 2) * 16);
-    const synth = note && { pitch: note[1] + transpose, length: note[2] };
-    steps.push({
-      section, energy, kick, pad: i === 0 && change ? { notes: pitches, length } : null,
-      synth, sub, arp,
-      accent: accent * (0.91 + random() * 0.09),
-      hat: beat === 2 && position !== 0,
-      clap: (i === 4 || i === 12) && position >= 2 && position < 23
+    const answer = placeMotif(varied, chords.slice(2, 4), velocityBase);
+    phrase = { chords, lead: [...statement, ...answer], form };
+  }
+
+  function generateBass(chord, form) {
+    const root = chord.bassRoot;
+    const fifth = root + 7;
+    const patterns = {
+      drift: [[0, root, 0.95], [2, root + 12, 0.7], [4, fifth, 0.85]],
+      gather: [[0, root, 0.95], [2, root + 12, 0.7], [4, fifth, 0.85], [6, root + 12, 0.7]],
+      bloom: [[0, root, 1.0], [1, root, 0.7], [2, root + 12, 0.85], [3, root, 0.7], [4, fifth, 0.9], [5, root, 0.7], [6, root + 12, 0.85], [7, root - 5, 0.75]],
+      release: [[0, root, 0.9], [2, root + 12, 0.65], [4, fifth, 0.8], [6, root + 12, 0.65]]
+    };
+    return patterns[form].map(([index, pitch, velocity]) => ({ index, pitch, velocity, length: 0.85 }));
+  }
+
+  function generateArp(chord, form) {
+    const pitches = [...chord.voicing, chord.voicing[0] + 24, chord.voicing[1] + 12];
+    const masks = {
+      drift: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+      gather: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+      bloom: [1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1],
+      release: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+    };
+    const velocity = { drift: 0.35, gather: 0.45, bloom: 0.55, release: 0.35 }[form];
+    return masks[form].map(on => {
+      if (!on) return null;
+      arpIndex = Math.max(0, Math.min(pitches.length - 1, arpIndex + pick([-1, 1])));
+      return { pitch: pitches[arpIndex], velocity };
     });
   }
-  return steps;
+
+  function generateDrums(form) {
+    const drums = Array.from({ length: 16 }, () => ({
+      kick: false, hat: false, openHat: false, clap: false, shaker: false
+    }));
+    if (form === 'drift') {
+      if (rand() < 0.6) drums[0].kick = true;
+      drums[2].hat = true;
+      drums[10].hat = true;
+    } else if (form === 'gather') {
+      drums[0].kick = true;
+      drums[8].kick = true;
+      for (const step of [2, 6, 10, 14]) drums[step].hat = true;
+    } else if (form === 'bloom') {
+      for (const step of [0, 4, 8, 12]) drums[step].kick = true;
+      for (let step = 0; step < 16; step += 2) drums[step].hat = true;
+      drums[14].openHat = true;
+      drums[4].clap = true;
+      drums[12].clap = true;
+      for (const step of [0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15]) drums[step].shaker = true;
+    } else {
+      if (rand() < 0.7) drums[0].kick = true;
+      for (const step of [2, 6, 10, 14]) drums[step].hat = true;
+    }
+    return drums;
+  }
+
+  function next() {
+    if (!phrase) generatePhrase();
+    const position = barIndex % 4;
+    const chord = phrase.chords[position];
+    const form = phrase.form;
+    const energy = FORM_ENERGY[form] + 0.05 * Math.sin(barIndex * 0.3);
+    const bar = {
+      index: ++barIndex,
+      bar: barIndex,
+      chord: chord.name,
+      voicing: chord.voicing,
+      lead: phrase.lead[position],
+      bass: generateBass(chord, form),
+      arp: generateArp(chord, form),
+      drums: generateDrums(form),
+      arpCutoff: 1800,
+      energy,
+      phase: form,
+      visual: {
+        speed: 0.45 + energy * 0.6,
+        light: 0.65 + energy * 0.4,
+        flow: 0.7 + energy * 0.35
+      }
+    };
+    if (position === 3) phrase = null;
+    return bar;
+  }
+
+  return { next };
 }

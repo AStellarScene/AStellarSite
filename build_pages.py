@@ -832,7 +832,7 @@ LIQUID_JS_FILE = r"""
 })();
 """
 LIQUID_HEAD = ('<style>\n' + read_page("_volume/preview.css") + '</style>\n'
-               '<script defer src="liquid-hero.js?v=2"></script>\n')
+               '<script defer src="liquid-hero.js?v=3"></script>\n')
 LIQUID_TAG = """<script>
 document.addEventListener("DOMContentLoaded", function () {
   if (!document.getElementById("fullscreen").hidden) return;
@@ -1852,7 +1852,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
           <path class="collapse" d="M15 3v6h6 M3 15h6v6"/>
         </svg>
       </button>
-      <button id="music" type="button" hidden>PLAY MUSIC</button>
+      <button id="music" type="button" hidden>PLAY</button>
       <span id="liquid-status" role="status"></span>
     </div>
     <div class="hero-vignette" aria-hidden="true"></div>

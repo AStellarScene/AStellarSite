@@ -130,3 +130,11 @@ const rightPane = volume.replace('gl_FragCoord.xy / uRes', '(gl_FragCoord.xy - v
 await study('review', comparison, rightPane, 'stage-1.html');
 await study('morph', morph, volume, 'stage-2.html');
 await study('flight', flight, volume, 'stage-3.html');
+
+const auditionBundle = await build({
+  entryPoints: ['audition.js'],
+  bundle: true,
+  minify: true,
+  write: false
+});
+writeFileSync('audition.html', read('audition.html.in').replace('<!-- bundle -->', () => `<script>${auditionBundle.outputFiles[0].text}</script>`));
