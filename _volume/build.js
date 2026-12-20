@@ -45,6 +45,40 @@ const flightShader = between(volume, 'precision highp', '// Parallel rays')
   + read('flight.glsl')
     .replace('#include <drifters>', between(domain, 'float t = uFlow;', '// The hand stirs.'))
     .replace('#include <interaction>', domain.slice(domain.indexOf('// The hand stirs.')));
+// Density-first: split field() into fieldWarp (qq, rr, f — needed for
+// extinction) and fieldShade (shimmer + palette — needed only for colour).
+// The main loop shades only samples whose absorbed weight can matter, and
+// the light pass never shades at all. Density and extinction are unchanged.
+const splitAt = (source, marker) => {
+  const at = source.indexOf(marker);
+  if (at < 0) throw new Error(`Missing flight split point: ${marker}`);
+  return at;
+};
+const fieldStart = splitAt(flightShader, 'vec4 field(vec2 p, vec2 sp, float rippleGlow, float z) {');
+const fieldReturn = splitAt(flightShader, 'return vec4(col, f);');
+const fieldEnd = flightShader.indexOf('}', fieldReturn) + 1;
+const fieldBody = flightShader.slice(fieldStart, fieldEnd);
+const shimmerAt = splitAt(fieldBody, 'float shimmer =');
+const warpBody = fieldBody.slice(fieldBody.indexOf('{') + 1, shimmerAt).trim();
+const shadeBody = fieldBody.slice(shimmerAt, fieldBody.indexOf('return vec4(col, f);')).trim();
+const shimmerLine = shadeBody.slice(0, shadeBody.indexOf('\n'));
+const gatedShimmer = shimmerLine.replace('float shimmer =', 'float shimmer = doShimmer ?')
+  .replace(/;\s*$/, ' : 0.5;');
+const splitField = [
+  'struct FieldWarp { vec2 qq; vec2 rr; float f; };',
+  'FieldWarp fieldWarp(vec2 sp, float z) {',
+  warpBody,
+  '  return FieldWarp(qq, rr, f);',
+  '}',
+  'vec3 fieldShade(vec2 p, vec2 sp, FieldWarp w, float rippleGlow, float z, bool doShimmer) {',
+  '  float t = uFlow;',
+  '  vec2 qq = w.qq; vec2 rr = w.rr; float f = w.f;',
+  gatedShimmer,
+  shadeBody.slice(shimmerLine.length).trim(),
+  '  return col;',
+  '}',
+].join('\n');
+const flightShaderSplit = flightShader.slice(0, fieldStart) + splitField + flightShader.slice(fieldEnd);
 if (slots !== 6 || velocities.length !== slots * 2 || !velocities.every(Number.isFinite)) {
   throw new Error('The flight cache expects six independently moving noise domains.');
 }
@@ -104,7 +138,7 @@ async function compile(name, entry, fragment) {
       LATTICE: JSON.stringify(lattice),
       VELOCITIES: JSON.stringify(velocities),
       BLUE_NOISE: JSON.stringify(blue),
-      FLIGHT: JSON.stringify(flightShader),
+      FLIGHT: JSON.stringify(flightShaderSplit),
       RESOLVE: JSON.stringify(resolveShader)
     },
     bundle: true,

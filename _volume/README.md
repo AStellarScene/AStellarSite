@@ -110,6 +110,15 @@ folds. No fixed final pose or loop reset is needed.
   between nearby rays. Blue-noise offsets vary by depth, not by time.
   Reprojection rejects changing folds, and the output filter restores
   detail where neighboring rays agree on the edge direction.
+- Flight shading is density-first at full resolution: the warp and density
+  are always evaluated fresh, but the shimmer fBm is skipped for samples
+  absorbing under 0.10 (density and extinction are unchanged; the light
+  pass never shades at all), and the march stops at transmittance 0.02
+  (opacity = 1 − transmittance, so at most 2% of the light is dropped).
+  Warp-hold, warp-interpolation, free-flight jumps and step cuts were
+  measured against this in `bench-f-preview.html` and rejected: RMS
+  4–13/255 against the 48-step baseline, versus 1.1/255 for this change
+  at −18% render time on an M5 Pro.
 - The frame meter measures this browser, not a simulated GPU. To check
   the phone target, open the standalone review on a physical mid-range
   phone and observe sustained travel, steering and return after warm-up.

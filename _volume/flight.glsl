@@ -15,7 +15,11 @@ uniform mat3 uLastBasis;
 uniform vec2 uLastProjection;
 out vec4 result;
 
-vec4 sampleLiquid(vec3 position, vec2 screen) {
+// Density first: warp + density only. Colour is shaded separately, and only
+// for samples whose absorbed weight can matter (see the main loop). The
+// light pass needs density alone, so it never pays for colour at all.
+struct Sampled { FieldWarp warp; vec2 p; vec2 sp; float rippleGlow; float z; };
+Sampled sampleWarp(vec3 position, vec2 screen) {
   vec2 p = position.xy;
   #include <drifters>
   vec2 warped = sp;
@@ -24,7 +28,13 @@ vec4 sampleLiquid(vec3 position, vec2 screen) {
   sp = hand;
   #include <interaction>
   vec3 offset = mix(vec3(sp - hand, 0.0), uBasis * vec3(sp - hand, 0.0), uDepth);
-  return field(mix(p, screen, uDepth), warped + offset.xy, rippleGlow, position.z + offset.z);
+  vec2 usedP = mix(p, screen, uDepth);
+  vec2 usedSp = warped + offset.xy;
+  float usedZ = position.z + offset.z;
+  return Sampled(fieldWarp(usedSp, usedZ), usedP, usedSp, rippleGlow, usedZ);
+}
+vec3 sampleShade(Sampled s, bool doShimmer) {
+  return fieldShade(s.p, s.sp, s.warp, s.rippleGlow, s.z, doShimmer);
 }
 
 float extinction(float f) {
@@ -64,7 +74,7 @@ void main() {
 #ifdef LIGHT_PASS
   float s = (floor(address.x) + floor(address.y) * lightTiles.x) / lastSlice;
   vec3 point = origin + ray * rayDepth(s) + light * 0.18;
-  float shadow = extinction(sampleLiquid(point, screen * 1.3).a);
+  float shadow = extinction(sampleWarp(point, screen * 1.3).warp.f);
   result = vec4(exp(-0.18 * shadow), 0.0, 0.0, 1.0);
 #else
   // Keep bilinear taps inside their slice, even at the edge of the lens.
@@ -77,7 +87,9 @@ void main() {
   float distanceSum = 0.0;
   vec3 radiance = vec3(0.0);
   for (int i = 0; i < 48; ++i) {
-    if (float(i) >= count || transmittance < 0.004) break;
+    // Opacity = 1 - transmittance, so stopping at 0.02 leaves <= 2% of the
+    // light unaccounted for, versus <= 0.4% before.
+    if (float(i) >= count || transmittance < 0.02) break;
     // Concentrate the budget where the first lit sheets occlude deeper folds.
     float start = float(i) * interval;
     float end = min(start + interval, 1.0);
@@ -87,18 +99,21 @@ void main() {
     float offset = (texture(uBlue, tap / 64.0).r * 255.0 + 0.5) / 256.0;
     float z = nearZ + offset * ds;
     vec3 point = origin + ray * z;
-    vec4 sampleValue = sampleLiquid(point, screen * 1.3);
-    float sigma = extinction(sampleValue.a);
+    Sampled sampled = sampleWarp(point, screen * 1.3);
+    float sigma = extinction(sampled.warp.f);
     // Avoid cancellation in 1-exp(-tau) on the first and last subpixel steps.
     float tau = sigma * ds * length(ray);
     float absorbed = tau < 0.001 ? tau * (1.0 - 0.5 * tau) : 1.0 - exp(-tau);
-    float crest = pow(clamp(1.0 - abs(sampleValue.a - 0.52) * 4.6, 0.0, 1.0), 8.0);
+    // Shade only when the sample can matter: below 0.10 absorbed, the
+    // shimmer fBm is replaced by its neutral 0.5 and density is unchanged.
+    vec3 sampleColor = sampleShade(sampled, absorbed >= 0.10);
+    float crest = pow(clamp(1.0 - abs(sampled.warp.f - 0.52) * 4.6, 0.0, 1.0), 8.0);
     float slice = mix(start, end, offset) * lastSlice;
     float lightThrough = mix(lightAt(lightUV, floor(slice)), lightAt(lightUV, ceil(slice)), fract(slice));
     float scatter = 0.035 + 0.95 * phase * lightThrough *
       (0.65 + 1.6 * crest + uMusic.y * (0.03 + 0.4 * crest));
     float thickness = (1.0 - transmittance) * uDepth;
-    vec3 color = mix(sampleValue.rgb, vec3(0.48, 0.10, 0.17), thickness * 0.7);
+    vec3 color = mix(sampleColor, vec3(0.48, 0.10, 0.17), thickness * 0.7);
     float weight = transmittance * absorbed;
     opacity += weight;
     radiance += weight * pow(max(color, vec3(0.0)), vec3(2.2)) * mix(1.0, scatter, uDepth);
