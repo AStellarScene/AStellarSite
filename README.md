@@ -24,3 +24,12 @@ bundle with its sources. The local review HTML files are not published.
 no build step on GitHub's side, so regenerate and commit the output with
 any source change. (reading.html is a hand-kept redirect stub and is not
 generated.)
+
+## License
+
+The site's code (the generator, templates, stylesheets, and scripts) is
+licensed under the MIT + NO ANTHROPIC License (MITNA-1.0). See
+[LICENSE](./LICENSE). SPDX identifier: `LicenseRef-MITNA-1.0`.
+
+The site's content is not covered by that license: the writing, photos,
+and artwork on this site are © Adam Joseph Laloge, all rights reserved.
