@@ -1,6 +1,6 @@
 {
  "name": "Adam Joseph Laloge",
- "headline": "Design Technologist | Human-Centered AI Systems",
+ "headline": "Engineering Test Technician | Software and Automation Systems",
  "location": "West Harrison, Indiana",
  "email": "hello@adamlaloge.com",
  "web": "adamlaloge.com",
@@ -29,7 +29,10 @@
     "Local AI: open weight models",
     "agent installation (OpenClaw) and LLM harness work",
     "model selection, evaluation, and output validation",
-    "Integration: RAG and MCP for CAD and test harnesses"
+    "Integration: agent systems for software development",
+    "staged briefs and acceptance checks",
+    "checker review",
+    "CAD and test harness integration"
    ]
   },
   {
@@ -65,7 +68,7 @@
  ],
  "experience": [
   {
-   "org": "**Baxter International, Inc.** | 2025 to Present | Batesville, IN",
+   "org": "**Baxter International, Inc.** | February 2025 to Present | Batesville, IN",
    "role": "**Engineering Test Technician** (Full Time Work While Completing B.S. Degree)",
    "bullets": [
     {
@@ -185,6 +188,15 @@
    ]
   },
   {
+   "title": "**Lower Band** | Personal game development | In development",
+   "lines": [
+    {
+     "text": "A lonely relay outpost at the edge of a pod cluster, built as fresh, photorealistic science fiction. I hold the art direction and the core gameplay loop and direct AI assistance on logic and code. A first greybox stage is built and checked; the engine decision is still open and is being made on 3D quality.",
+     "web_only": false
+    }
+   ]
+  },
+  {
    "title": "**Longwire** | Secure remote desktop, iPhone to Mac | Built",
    "lines": [
     {
@@ -221,7 +233,7 @@
    "school": "**Ivy Tech Community College (Columbus, IN)** | A.A.S. Software Development | Graduated May 2024",
    "lines": [
     {
-     "text": "Additional coursework: marketing, customer contact, art theory and design principles, database design",
+     "text": "Additional coursework: game design and Unity development, marketing, customer contact, art theory and design principles, database design",
      "web_only": false
     }
    ]
