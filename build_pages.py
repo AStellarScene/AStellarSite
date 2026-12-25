@@ -1777,31 +1777,31 @@ ATLAS_FIELD_TAG = "<script>" + ATLAS_FIELD_JS_FILE + "</script>"
 PROJECT_CARDS = [
     {"label": 'UWB Radar Research',
      "status": 'Now: Prototype',
-     "blurb": 'Ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield. Everything above the vendor layer is designed and built from the channel data up: presence detection, fall detection, and contactless vitals.',
+     "blurb": 'Ultra-wideband radar that detects presence, falls, and contactless vitals.',
      "href": 'radar.html', "cta": 'View project &#8599;'},
     {"label": 'Caregiver Demo',
      "status": 'Now: Prototype, in usability testing',
-     "blurb": 'A progressive disclosure UI that consolidates medical device information scattered across systems into one interface: essentials on the surface, readable at a glance under time pressure, depth one layer down.',
+     "blurb": 'Scattered medical device information, consolidated into one glanceable view.',
      "href": 'caregiver-demo.html', "cta": 'View project &#8599;'},
     {"label": 'Atlas',
      "status": 'Now: Complete',
-     "blurb": "My site, drawn as a galaxy instead of a list of pages: every project, photo, book, and post is a point of light near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as it grows.",
+     "blurb": "My site as a galaxy, not pages: everything sits by what it belongs with.",
      "href": 'latent-sitemap.html', "cta": 'Explore Atlas &#8599;'},
     {"label": 'AI Software Factory',
      "status": 'Now: Running',
-     "blurb": 'A two-plant software factory for agentic development, built on a custom process I designed. Agent teams work through staged briefs with written acceptance checks and independent checker verification. Spec approval, quality, budget, and publish gates stay human-held.',
+     "blurb": 'Agentic development run as a factory: staged builds, independent checks, human-held gates.',
      "href": 'factory.html', "cta": 'View project &#8599;'},
     {"label": 'Longwire',
      "status": 'Now: Built',
-     "blurb": 'Secure remote desktop as a progressive web app: a Rust agent on the Mac streams the desktop to the iPhone over encrypted connections, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.',
+     "blurb": 'Secure remote desktop: my Mac, controlled from my iPhone.',
      "href": 'longwire.html', "cta": 'View project &#8599;'},
     {"label": 'Caisson',
      "status": 'Now: Built',
-     "blurb": "The local AI agent gateway, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. Policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment.",
+     "blurb": "A gateway that decides which agent traffic stays local and which may reach the cloud.",
      "href": 'caisson.html', "cta": 'View project &#8599;'},
     {"label": 'Manifest',
      "status": 'Now: Built',
-     "blurb": 'The run-record and evidence store for my agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store. Any action can be traced to what was asked, what was verified, and who signed off.',
+     "blurb": "A permanent record of every agent run: asked, verified, signed off.",
      "href": 'manifest.html', "cta": 'View project &#8599;'},
 ]
 FIG_BY_FILE = {c["href"]: i + 1 for i, c in enumerate(PROJECT_CARDS)}
@@ -1861,7 +1861,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
     <div class="hero-content">
       <p class="label">Adam Laloge</p>
       <h1>Design Technologist</h1>
-      <p class="intro">I build software that tests medical devices and design how it feels to use. I'm finishing a B.S. in UX Design at WGU. Most of my work is internal and can't be shown, so I build in the open here, with an honest status line on everything.</p>
+      <p class="intro">I build medical-device test software, designing its feel. I'm finishing a B.S. in UX Design at WGU. Most is internal, can't be shown: I build openly here, honest status line on everything.</p>
       <div class="hero-links">
         <a class="pill pill-primary" href="resume.html">Resume &#8599;</a>
         <a class="pill pill-bright" href="work.html">Projects &#8599;</a>
@@ -1885,7 +1885,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
     <div class="panel">
       <p class="label">Featured &middot; Method</p>
       <h2>Work in machine time. Sign in human time.</h2>
-      <p>Machine Time is the method behind everything here: agent production as a software factory, eight gated stations, with intent, verification, and the signature kept in human time. The line runs live below. Watch a job travel it, fail check, and loop back instead of shipping.</p>
+      <p>Machine Time is the method behind everything here: agent production as a software factory across eight gated stations, with intent, verification, and signature kept in human time. The line runs live below. Watch a job travel it, fail check, and loop back instead of shipping.</p>
       <p><a href="machine-time.html">Machine Time &#8599;</a></p>
     </div>
   </section>
@@ -1899,7 +1899,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
   <section id="about">
     <div class="panel">
       <h2>About</h2>
-      <p>I'm 23. I work as an engineering test technician at a medical-device lab in Batesville, Indiana, where most of my time goes to building test software.</p>
+      <p>I'm 23, an engineering test technician at a medical-device lab in Batesville, Indiana, mostly building test software.</p>
       <p><a href="about.html">More about me &#8599;</a></p>
     </div>
   </section>
@@ -1932,7 +1932,7 @@ page("index.html", "Adam Joseph Laloge", DESC, "index.html",
 work_body = """  <section id="work">
     <p class="label">Projects</p>
     <h1>Things I'm building</h1>
-    <p class="section-note">The status line is the part to trust. Descriptions say what each project is meant to do.</p>
+    <p class="section-note">Trust the status line: it says where each project actually stands.</p>
 %%CARDS%%
   </section>"""
 work_body = work_body.replace("%%CARDS%%", cards_html())
@@ -1968,51 +1968,51 @@ project("lucent.html", "Lucent Launcher", "In development",
      "Microsoft sign-in held in the system keyring"])
 
 project("radar.html", "UWB Radar Research", "Prototype",
-    ["Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the channel data up.",
-     "Detailed scientific research pushing algorithm design with novel concepts. Targets: presence detection, fall detection, and contactless vitals."],
+    ["Ultra-wideband radar sensing on an NXP FRDM-RW612 host with SR250 shield. Vendor layer: on-chip presence detection, raw channel impulse response. Everything above it is built from channel data up.",
+     "Research focus: novel algorithm design. Targets: presence detection, fall detection, contactless vitals."],
     ["NXP FRDM-RW612 host with an SR250 shield",
      "Everything above the vendor layer designed and built from the channel data up",
      "Presence detection, fall detection, and contactless vitals",
      "Detailed scientific research: novel algorithm concepts"])
 
 project("caregiver-demo.html", "Caregiver Demo", "Prototype, in usability testing",
-    ["A progressive disclosure UI that consolidates medical device information scattered across systems into one interface: essentials on the surface, readable at a glance under time pressure, depth one layer down.",
-     "Designed and built end-to-end, from research through code, and demonstrated live to executive leadership."],
+    ["Progressive disclosure UI: scattered medical device information, one interface. Essentials up front, glanceable under time pressure, depth below.",
+     "Built end to end, research through code, demonstrated live to executive leadership."],
     ["Medical device information consolidated into one interface",
      "Progressive disclosure: essentials on the surface, depth one layer down",
      "Designed and built end to end, research through code",
      "Demonstrated live to executive leadership"])
 
 project("factory.html", "AI Software Factory", "Running",
-    ["A two-plant software factory for agentic development, built on a custom process I designed: internal projects run on one agent harness, external projects chiefly on a second.",
-     "Agent teams work in stages from written briefs with acceptance checks. A separate checker verifies the output before anything is accepted, and the spec, quality, budget, and publish gates stay with me."],
+    ["A two-plant factory for agentic development, on my own process: internal projects on one agent harness, external projects chiefly on a second.",
+     "Teams work in stages: written briefs, acceptance checks, independent checking before acceptance. Spec, quality, budget, and publish gates stay with me."],
     ["Releases in small staged increments, test suites designed up front",
      "Staged briefs with written acceptance checks",
      "Independent checker verification before anything ships",
      "Spec approval, quality, budget, and publish gates held by me"])
 
 project("longwire.html", "Longwire", "Built",
-    ["Built to a tight requirement set, with nothing extra. A progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding.",
-     "H.265 video with H.264 fallback keeps latency at game-streaming levels. The control surface is designed for touch from the start: cursor control and zooming.",
-     "It is being developed into the remote harness for my local agents and the gating engine for their approvals, so agent work can be steered and signed off from anywhere."],
-    ["Progressive web app first, latest web technology and encryption",
+    ["Progressive web app first, encrypted: a Rust agent on the Mac streams the desktop to the iPhone, no port forwarding.",
+     "H.265 video, H.264 fallback: latency at game-streaming levels. Touch-first controls: cursor and zoom.",
+     "Becoming the remote harness for my local agents and their approval-gating engine: agent work steered and signed off from anywhere."],
+    ["Progressive web app first, with encryption",
      "Rust agent on the Mac, no port forwarding",
      "H.265 video with H.264 fallback",
      "Touch-first control surface: cursor control and zooming"])
 
 project("caisson.html", "Caisson", "Built",
-    ["The crossing between my local agents and the cloud, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. All agent traffic crosses one local gateway, where policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment.",
-     "Every crossing is logged with its cost, latency, and policy decision.",
-     "Where it stands: built. If the cloud side is unreachable, local work continues on local models alone."],
+    ["Longwire's peer, the traffic boundary: all agent traffic crosses one local gateway, where policy decides: local open-weight models, cloud agents, or never leaves. Longwire is the control plane.",
+     "Every crossing is logged: cost, latency, policy decision.",
+     "Where it stands: built. If the cloud is unreachable, local work continues on local models alone."],
     ["One crossing point: all agent traffic crosses one local gateway",
      "Policy decides: local open-weight model, cloud agent, or never leaves",
      "Every crossing logged with cost, latency, and policy decision",
      "Local work continues on local models if the cloud is unreachable"])
 
 project("manifest.html", "Manifest", "Built",
-    ["The record of the system, and the third piece alongside Longwire and Caisson: every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store. Caisson's crossing log lands in the same record.",
-     "Longwire assembles its gate evidence packets from it, so any agent action can be traced to what was asked, what was verified, and who signed off.",
-     "Where it stands: built. The record is tamper-evident and never quietly rewritten: a correction is a new entry, not an edit."],
+    ["Third piece alongside Longwire and Caisson: every run writes brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, Caisson's crossing log included.",
+     "Longwire assembles gate evidence packets from it: any action traces to what was asked, verified, signed off.",
+     "Where it stands: built. The record is tamper-evident, never quietly rewritten: a correction is a new entry, not an edit."],
     ["Every run recorded: brief, acceptance checks, checker verdicts, gate decisions, costs",
      "Caisson's crossing log lands in the same record",
      "Gate evidence packets assembled for Longwire from the record",
@@ -2028,8 +2028,8 @@ mt_body = """  <section>
     <div class="panel">
       <p class="label">Machine Time</p>
       <h1>Work in machine time. Sign in human time.</h1>
-      <p>Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs in the same day.</p>
-      <p>The point is not raw speed. The point is control at production speed. Agents can expand the amount of work in motion. They cannot expand the amount of work I can honestly verify. The method keeps those two numbers from pretending to be the same.</p>
+      <p>Machine Time splits work by clock. Human time is serial: one person sets direction, judges, answers for it. Machine time is parallel: agents produce research, drafts, code, and test runs in the same day.</p>
+      <p>Control at production speed, not raw speed. Agents expand the work in motion, never the work I can honestly verify: the method keeps those numbers from pretending to be the same.</p>
       <div class="mt-lanes" id="mt-clocks">
         <div class="mt-lane-head"><span>Human time &middot; one lane</span><span class="mt-count" id="mt-h-count">0 of 8 blocks</span></div>
         <div class="mt-lane-human">
@@ -2044,7 +2044,7 @@ mt_body = """  <section>
           <div class="mt-track"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
           <div class="mt-track"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
-        <p class="mt-note">Same work, same wall clock. The human lane moves in sequence. The machine lanes move together.</p>
+        <p class="mt-note">Same work, same wall clock: human lane in sequence, machine lanes together.</p>
       </div>
     </div>
   </section>
@@ -2052,19 +2052,19 @@ mt_body = """  <section>
   <section>
     <p class="label">Limits</p>
     <h2>Three things cap machine time</h2>
-    <p class="section-note">Machine time has three hard limits. They decide how much of it is usable.</p>
+    <p class="section-note">Three hard limits decide how much is usable.</p>
     <div class="cards cards-3">
       <article class="card">
         <p class="label card-label">Concurrency</p>
-        <p>How many agent lanes run at once. More lanes mean more work in motion, and more output competing for the same review. A lane is useful only if its output can be directed and checked.</p>
+        <p>Lanes running at once. More lanes mean more work in motion competing for the same review; a lane counts only if its output can be directed and checked.</p>
       </article>
       <article class="card">
         <p class="label card-label">Cost</p>
-        <p>What parallel work costs. Agent time is cheap compared with skilled human time, but cheap work can still be wasted. Credits spent solving the wrong problem are gone, and the review time spent discovering that is gone too.</p>
+        <p>What parallel work costs. Agent time is cheap next to skilled human time; credits spent on the wrong problem are gone, and so is the review time spent finding that out.</p>
       </article>
       <article class="card">
         <p class="label card-label">Verification bandwidth</p>
-        <p>How much output one accountable person can inspect, test, and sign. This is the real ceiling. Generation can be bought by the hour. A signature cannot.</p>
+        <p>How much output one accountable person can inspect, test, and sign: the real ceiling. Generation can be bought by the hour; a signature cannot.</p>
       </article>
     </div>
     <div class="panel mt-funnel-panel">
@@ -2085,22 +2085,22 @@ mt_body = """  <section>
     <div class="panel">
       <p class="label">Economics</p>
       <h2>The scarce part moved</h2>
-      <p>Skilled human time used to be spent producing the work, so it was rationed with long plans and few attempts. Agent production changes where the ration sits. Drafts, research, and code are cheap to generate. Judgment is not. I spend human time before production on intent and after production on verification. Everything between those points has to earn its place by being checkable.</p>
+      <p>Human time used to produce the work, rationed by long plans and few attempts. Agents move the ration: drafts, research, code are cheap; judgment is not. I spend mine before production on intent, after on verification. Everything between must earn its place by being checkable.</p>
       <div class="mt-stats">
         <div class="mt-stat">
           <p class="mt-stat-num">Cheap to generate</p>
-          <p>Drafts, code, and research can be produced in parallel at low cost. Low cost is not the same as low consequence.</p>
+          <p>Drafts, code, and research, produced in parallel at low cost. Low cost is not low consequence.</p>
         </div>
         <div class="mt-stat">
           <p class="mt-stat-num">Bounded by review</p>
-          <p>The usable amount of machine time is set by how much output can be inspected and signed, not by how much can be produced.</p>
+          <p>Usable machine time is set by what can be inspected and signed, not by what can be produced.</p>
         </div>
         <div class="mt-stat">
           <p class="mt-stat-num">One signature</p>
-          <p>Every shipped change has one accountable person. Agents can recommend. They cannot absorb the risk.</p>
+          <p>Every shipped change has one accountable person. Agents recommend; they cannot absorb risk.</p>
         </div>
       </div>
-      <p>The failure mode is not slow work. It is fast work aimed at the wrong target, or work produced faster than it can be checked. Machine Time treats speed as an input. The output is a change I can explain, test, and stand behind.</p>
+      <p>The failure mode: fast work at the wrong target, or produced faster than it can be checked. Speed is an input; the output is a change I can explain, test, and stand behind.</p>
     </div>
   </section>
 
@@ -2108,7 +2108,7 @@ mt_body = """  <section>
     <div class="panel">
       <p class="label">The Factory</p>
       <h2>The line: eight stations, each one gated</h2>
-      <p>Machine Time runs as a software factory. Every job travels the same line of stations, in order, and each station ends at a gate: a check with witnessed evidence, not a claim. Work moves only when the gate in front of it passes. Intent before production, evidence before review, signature before release.</p>
+      <p>Machine Time runs as a software factory. Every job travels the same line, in order, each station ending at a gate: a check with witnessed evidence, not a claim. Work moves only when the gate ahead passes. Intent before production, evidence before review, signature before release.</p>
       <div class="mt-line" id="mt-line">
         <div class="mt-line-head"><span>The line, running</span><span class="mt-line-counts"><span id="mt-shipped">Shipped 0</span><span id="mt-returned">Returned 0</span><span>Escapes 0</span></span></div>
         <div class="mt-flowlane" id="mt-flowlane">
@@ -2125,17 +2125,17 @@ mt_body = """  <section>
           <button type="button" class="mt-station" data-st="7"><span class="mt-st-num">08</span><span class="mt-st-name">Ship</span></button>
         </div>
         <p class="mt-line-read" id="mt-line-read"></p>
-        <p class="mt-note">Jobs travel left to right. Build holds two at a time, check holds one: when check is busy, everything behind it waits. A job that fails check loops back to build instead of shipping. Nothing routes around a gate, so escapes stay at zero. Select a station to read its gate.</p>
+        <p class="mt-note">Jobs travel left to right. Build holds two at a time, check one; when check is busy, everything behind waits. A failed job loops back to build. Nothing routes around a gate: escapes stay at zero. Select a station to read its gate.</p>
       </div>
       <ol class="mt-steps mt-flow">
-        <li><span class="mt-step-head"><strong>Intake.</strong><span class="mt-clock">Human time</span></span> The job starts as a card in my words: the outcome, the scope, what is out of scope, and where it ships. No card, no start. If direction is missing, one question gets asked before anything else moves. Facts are looked up, never asked.</li>
-        <li><span class="mt-step-head"><strong>Reference and dissection.</strong><span class="mt-clock machine">Machine time</span></span> Any reference gets studied at its source and broken into a numbered feature list: proportions, geometry, light, material, color, and what actually carries the effect. Nothing on the line is built from an impression of a reference.</li>
-        <li><span class="mt-step-head"><strong>Spec.</strong><span class="mt-clock">Human time</span></span> One page: outcome, explicit exclusions, and acceptance checks written before building, each one witnessable on the finished surface. The spec names the parts to reuse, the budget ceiling, and the point where my taste decides.</li>
-        <li><span class="mt-step-head"><strong>Scaffold and parts.</strong><span class="mt-clock machine">Machine time</span></span> The standard project structure, stocked from an inventory of parts that already exist: templates, generators, design systems, prior builds. Rebuilding a part that already exists is a defect, not initiative. A part that has to be fabricated gets its own acceptance check.</li>
-        <li><span class="mt-step-head"><strong>Build.</strong><span class="mt-clock machine">Machine time</span></span> First the ugliest version that runs end to end; the only gate for it is that it runs. Then one layer at a time, each layer small enough to check on its own. One builder owns each artifact end to end. Parallel agents read, research, and check around it, never write over it.</li>
-        <li><span class="mt-step-head"><strong>Check.</strong><span class="mt-clock machine">Machine time</span></span> A checker that did not build the work runs the acceptance checks in a fresh context, against the output itself. The gate is executable evidence, not the checker's opinion: the target checks pass, and no check that passed before the job may fail after it. At least one scenario is written by the checker and never shown to the builder.</li>
-        <li><span class="mt-step-head"><strong>Delivery verification.</strong><span class="mt-clock">Human time</span></span> The exact surface that will be judged gets opened and inspected before anything ships: every width, every state, real fonts, real assets. Anything that could not be witnessed is labeled unconfirmed in the delivery. This station is never delegated and never skipped.</li>
-        <li><span class="mt-step-head"><strong>Ship and record.</strong><span class="mt-clock both">Human + machine</span></span> The job ships with its run record: what was asked, what each gate found, what it cost, and what was not verified. A lesson from a miss becomes a new check at the station that should have caught it, the same day.</li>
+        <li><span class="mt-step-head"><strong>Intake.</strong><span class="mt-clock">Human time</span></span> The job starts as a card in my words: outcome, scope, exclusions, destination. No card, no start. Missing direction gets one question first. Facts are looked up, never asked.</li>
+        <li><span class="mt-step-head"><strong>Reference and dissection.</strong><span class="mt-clock machine">Machine time</span></span> Any reference is studied at its source and broken into a numbered feature list: proportions, geometry, light, material, color, what carries the effect. Nothing is built from an impression.</li>
+        <li><span class="mt-step-head"><strong>Spec.</strong><span class="mt-clock">Human time</span></span> One page: outcome, explicit exclusions, acceptance checks written before building, each witnessable on the finished surface. It names reuse parts, the budget ceiling, and where my taste decides.</li>
+        <li><span class="mt-step-head"><strong>Scaffold and parts.</strong><span class="mt-clock machine">Machine time</span></span> The standard project structure, stocked from existing parts: templates, generators, design systems, prior builds. Rebuilding an existing part is a defect, not initiative. A fabricated part gets its own acceptance check.</li>
+        <li><span class="mt-step-head"><strong>Build.</strong><span class="mt-clock machine">Machine time</span></span> First, the ugliest end-to-end version that runs; its only gate is that it runs. Then one layer at a time, each small enough to check alone. One builder owns each artifact. Parallel agents read, research, and check around it, never write over it.</li>
+        <li><span class="mt-step-head"><strong>Check.</strong><span class="mt-clock machine">Machine time</span></span> A checker that did not build the work runs the acceptance checks in a fresh context against the output itself. The gate is executable evidence, not opinion: target checks pass; no previously passing check fails. At least one scenario is the checker's, never shown to the builder.</li>
+        <li><span class="mt-step-head"><strong>Delivery verification.</strong><span class="mt-clock">Human time</span></span> The exact surface to be judged is opened and inspected before anything ships: every width, every state, real fonts, real assets. Anything unwitnessed is labeled unconfirmed. This station is never delegated, never skipped.</li>
+        <li><span class="mt-step-head"><strong>Ship and record.</strong><span class="mt-clock both">Human + machine</span></span> The job ships with its run record: what was asked, each gate's findings, the cost, what was not verified. A miss becomes a new check at the station that should have caught it, the same day.</li>
       </ol>
     </div>
   </section>
@@ -2143,54 +2143,54 @@ mt_body = """  <section>
   <section>
     <p class="label">Gate law</p>
     <h2>How the line holds</h2>
-    <p class="section-note">Stations are only structure. These are the rules that keep the structure honest.</p>
+    <p class="section-note">Stations are only structure. These rules keep it honest.</p>
     <div class="cards cards-3">
       <article class="card">
         <p class="label card-label">A failed gate stops the job</p>
-        <p>Work never routes around a gate, and the line cannot waive one. Only I can waive a gate, for one named instance, and the waiver and its reason go into the record. Two waivers of the same gate in a month trigger a review of the gate itself.</p>
+        <p>Work never routes around a gate; the line cannot waive one. Only I can, for one named instance, with waiver and reason in the record. Two waivers of the same gate in a month trigger a review of the gate.</p>
       </article>
       <article class="card">
         <p class="label card-label">Work in progress is capped</p>
-        <p>At most two jobs in build, one in check. If a job is waiting in check, no new build starts, even with a build slot free. Flooding the review queue is how parallel production slows itself down, so the line protects the constraint.</p>
+        <p>At most two jobs in build, one in check. A job waiting in check blocks new builds, even with a slot free: flooding the review queue slows parallel production, so the line protects the constraint.</p>
       </article>
       <article class="card">
         <p class="label card-label">Escapes tighten the line</p>
-        <p>An escape is a defect I catch that a station should have caught. Escapes are counted, and each one is answered with a new or tightened check at the responsible station before the next job in that family starts.</p>
+        <p>An escape is a defect I catch that a station should have caught. Each is counted and answered with a new or tightened check at the responsible station, before the next job in that family starts.</p>
       </article>
     </div>
-    <p>Not everything belongs on the line. One-of-one research and invention stay in the job shop, where craft and judgment govern; the line would strangle them. Trivial fixes skip the stations and pass only delivery verification. The line itself is measured: first-pass yield at each gate, escapes, cost per shipped job, and cycle time from intake to ship. The factory is documented as a project in its own right: <a href="factory.html">AI Software Factory &#8599;</a></p>
+    <p>Not everything belongs on the line. One-of-one research and invention stay in the job shop, where craft and judgment govern. Trivial fixes skip the stations and pass only delivery verification. The line is measured: first-pass yield at each gate, escapes, cost per shipped job, cycle time from intake to ship. The factory is documented as its own project: <a href="factory.html">AI Software Factory &#8599;</a></p>
   </section>
 
   <section>
     <p class="label">Verification</p>
     <h2>Reviewing at machine time: the human in the loop</h2>
-    <p class="section-note">Review is the control point. I do not read every generated line, and I do not approve work I have not checked. The review follows a fixed order, so attention goes to fit, proof, and failure paths before style.</p>
+    <p class="section-note">Review is the control point: I do not read every generated line, nor approve work I have not checked. The order is fixed: fit, proof, failure paths before style.</p>
     <ol class="mt-steps mt-checks">
-      <li><strong>Start with the evidence.</strong> A change arrives with the intent, the acceptance criteria, a plain summary of what changed, and the build and test output. If the evidence is missing, the review stops and the work goes back.</li>
-      <li><strong>Clear the machine checks.</strong> Build, tests, lint, static analysis, and security scans pass before I spend attention. A warning that does not block is noise: fix it or remove it, but do not train people to ignore it.</li>
-      <li><strong>Check fit before detail.</strong> The first question is whether the work solved the stated problem without adding behavior nobody asked for. If the fit is wrong, line-level review is wasted time.</li>
-      <li><strong>Inspect the failure paths.</strong> I read the parts that handle errors, permissions, data movement, and recovery closely. Happy paths are easy to generate. Failure paths show whether the work was understood.</li>
-      <li><strong>Audit the proof.</strong> Tests have to prove the acceptance criteria, not just pass. The agent that produced the work does not weaken, delete, or rewrite tests to make its own output look correct.</li>
-      <li><strong>Sign the exact change.</strong> Approval names the change being shipped. It is not approval of the agent, of the approach in general, or of the next change. If the record does not support the signature, the signature does not happen.</li>
+      <li><strong>Start with the evidence.</strong> A change arrives with intent, acceptance criteria, a plain summary, and build and test output. Missing evidence stops the review: the work goes back.</li>
+      <li><strong>Clear the machine checks.</strong> Build, tests, lint, static analysis, and security scans pass before I spend attention. A non-blocking warning is noise: fix or remove it; never train people to ignore it.</li>
+      <li><strong>Check fit before detail.</strong> First: did the work solve the stated problem without adding behavior nobody asked for? If the fit is wrong, line-level review is wasted.</li>
+      <li><strong>Inspect the failure paths.</strong> I read error handling, permissions, data movement, and recovery closely. Happy paths are easy to generate; failure paths show whether the work was understood.</li>
+      <li><strong>Audit the proof.</strong> Tests must prove the acceptance criteria, not just pass. The producing agent never weakens, deletes, or rewrites tests to make its output look correct.</li>
+      <li><strong>Sign the exact change.</strong> Approval names the exact change shipped: not the agent, not the approach in general, not the next change. If the record does not support the signature, it does not happen.</li>
     </ol>
-    <p>This is how the human stays in the loop without becoming the bottleneck for every line: machines clear what they can prove, an independent review hunts for mismatch, and I sign only what the evidence supports.</p>
+    <p>Machines clear what they can prove, an independent review hunts for mismatch, and I sign only what the evidence supports.</p>
   </section>
 
   <section>
     <p class="label">Receipts</p>
     <h2>The receipts</h2>
-    <p class="section-note">The method leaves records that can be inspected after the fact. These are not testimonials. They are live work, build history, and dated entries.</p>
+    <p class="section-note">The method leaves inspectable records: live work, build history, dated entries. Not testimonials.</p>
     <div class="cards">
       <article class="card mt-receipt">
         <p class="label card-label">This site</p>
         <span class="mt-live-tag">Live</span>
-        <p>This site is built and revised with the method. The Living Map essay records the Atlas build: more than thirty iterations shipped in three days, each one checked live before the next one started.</p>
+        <p>This site is built and revised with the method. The Living Map essay records the Atlas build: over thirty iterations shipped in three days, each checked live before the next started.</p>
         <p><a href="blog-the-living-map.html">The Living Map &#8599;</a></p>
       </article>
       <article class="card mt-receipt">
         <p class="label card-label">Atlas</p>
         <span class="mt-live-tag">Live</span>
-        <p>Atlas generates its map from the site's own content. When the content changes, the map changes. It is a working example of a system deriving its structure instead of being maintained by hand.</p>
+        <p>Atlas generates its map from the site's own content: content changes, map changes. A working example of a system deriving its structure instead of hand maintenance.</p>
         <p><a href="latent-sitemap.html">Atlas &#8599;</a></p>
       </article>
     </div>
@@ -2354,11 +2354,11 @@ about_body = """  <section id="about">
     <div class="panel">
     <p class="label">About</p>
     <h1>The short version</h1>
-    <p>I'm Adam Laloge, 23, an engineering test technician at a medical-device lab in Batesville, Indiana. Most of my work goes to building test software: the programs that run the tests, the interfaces technicians use, and the workflows that tie them together.</p>
-    <p>I'm a design technologist. I research the people a system serves, design the interface, and write the code behind it. I started in software development and moved to a UX degree because the design questions turned out to be the interesting ones. The longer version of that is <a href="blog-the-title-is-splitting.html">here</a>.</p>
-    <p>I spend a lot of time researching where design is heading, pushing current tools past what they're supposed to do, and building with AI while the field reinvents itself every few months.</p>
-    <p>I'm finishing a B.S. in UX Design at WGU, done by the end of January. Some projects here started as coursework. I kept building on them until there was a working version, not just a course document. Everything on this site is labeled with where it actually stands.</p>
-    <p>Outside work and school, I photograph landscapes when I get out. I read dark fantasy and historical horror. I do weight training and cardio, I create and cook my own recipes, and I'm learning music theory. I play games when I get the chance. I build things on the side, too. Most of them end up on this site.</p>
+    <p>I'm Adam Laloge, 23, an engineering test technician at a medical-device lab in Batesville, Indiana. I mostly build test software: test-running programs, technician interfaces, and the workflows tying them together.</p>
+    <p>I'm a design technologist: research who a system serves, design the interface, write the code. I started in software development, then moved to a UX degree: the design questions interested me most. The longer version is <a href="blog-the-title-is-splitting.html">here</a>.</p>
+    <p>I research where design is heading, push tools past what they're supposed to do, and build with AI while the field reinvents itself every few months.</p>
+    <p>I'm finishing a B.S. in UX Design at WGU, done end of January. Some projects started as coursework; I kept building until they worked, not just course documents. Everything is labeled with where it stands.</p>
+    <p>Outside work and school: landscape photography, reading dark fantasy and historical horror, weight training and cardio, cooking my own recipes, music theory, games. I build on the side, too; most builds end up here.</p>
     </div>
   </section>
 
