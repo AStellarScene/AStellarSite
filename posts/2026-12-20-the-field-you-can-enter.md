@@ -4,7 +4,7 @@ date: 2026-12-20
 description: The liquid on my home page is one simulated field rendered two ways, with a generative music engine composing underneath it. A brief on the field, the raymarched volume, the morph, the HDR pipeline, and the bus-to-shader bridge.
 ---
 
-The liquid on my home page is not a video and it is not a recording. It is one simulated field, rendered two ways, with a music engine composing underneath it in real time. This is a brief on how it actually works, because the short version keeps sounding like a trick and it is not one.
+The liquid on my home page is not a video and it is not a recording. It is one simulated field, rendered two ways, with a music engine composing underneath it in real time. This is a brief on how it works, because the short version keeps sounding like a trick and it is not one.
 
 <figure>
 <div class="figbox">
@@ -188,7 +188,7 @@ None of this runs in the flat view, under reduced motion, or in the standalone s
 
 ## What runs when none of this can
 
-The home page does not depend on the bundle. The site generator emits the original WebGL1 hero inline, the same shader and simulation the volume build reads as its source, and if WebGL2 or the bundle is unavailable, that engine simply runs, without the expansion controls. The volume is an enhancement layered on a page that already works, which is the only order I trust: the impressive version is allowed to fail, and something honest is standing behind it.
+The home page does not depend on the bundle. The site generator emits the original WebGL1 hero inline, the same shader and simulation the volume build reads as its source, and if WebGL2 or the bundle is unavailable, that engine runs, without the expansion controls. The volume is an enhancement layered on a page that already works, which is the only order I trust: the impressive version is allowed to fail, and something honest is standing behind it.
 
 The proof is a test suite, not a feeling. The build is checked against the WebGL1 fallback for pointer input, ripple decay, the morph states, and the flat view. It runs a long traversal, checks entry edge contrast, camera motion while the liquid is held, quality recovery after overload, byte-exact returns, and the reduced-motion guard. The music checks cover automatic start, delayed audio output, the offbeat response, release on stop, variation across seeds, and a stereo offline render of the hook with and without its lead. When a number in this brief sounds large, it is because a bench or a test put it there.
 

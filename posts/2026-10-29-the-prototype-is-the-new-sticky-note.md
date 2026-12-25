@@ -10,9 +10,9 @@ It's a good method. But the sticky-note board is the tell. The sticky note was t
 
 ## A machine built around scarcity
 
-Read the sprint's structure closely and its real subject is scarcity. Prototyping used to be expensive, a week of developer time to fake one product honestly, so the sprint rations it: four days of thinking stand guard over one day of building because building is the part you can't afford to get wrong twice. User time is rationed just as carefully. Five interviews, one day, scheduled like court dates.
+Read the sprint's structure closely and its real subject is scarcity. Prototyping used to be expensive, a week of developer time to fake one product honestly, so the sprint rations it: four days of thinking stand guard over one day of building because building is the part you can't afford to get wrong twice. User time is rationed as carefully. Five interviews, one day, scheduled like court dates.
 
-The ceremony makes sense when the materials are precious. Of course you argue for three days before touching anything. Touching things was the expensive part.
+The ceremony makes sense when the materials are precious. You argue for three days before touching anything. Touching things was the expensive part.
 
 That has inverted. Implementation is cheap now, not cheaper, cheap, the way sticky notes were cheap. The meeting about whether to build a thing can cost more than building it before lunch.
 

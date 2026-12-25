@@ -4,7 +4,7 @@ date: 2026-11-03
 description: Safekeeping code made sense when rebuilding it cost a million dollars. Compaq paid that in 1982. Cloudflare paid $1,100 for the same kind of job in 2026. What the lock protects now is not what it used to.
 ---
 
-This website is public. Not just the pages. The generator that builds them, every function, every workaround, sits in an open repository for anyone to read. A few years ago that would have felt like leaving the machinery exposed. Lately I notice I don't think about it at all, and I've been trying to work out why.
+This website is public. Not just the pages. The generator that builds them, every function, every workaround, sits in an open repository for anyone to read. A few years ago that would have felt like leaving the machinery exposed. I notice I don't think about it at all, and I've been trying to work out why.
 
 I think it's this: I no longer believe the code is the part worth protecting. Not because code stopped mattering. Because secrecy was never really protecting the code. It was protected by a price.
 

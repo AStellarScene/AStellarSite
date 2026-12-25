@@ -128,7 +128,7 @@ Inside the simulation, the layering is strict. The fog lives on its own offscree
 
 Everything above is prologue to this chapter because the Atlas's most important property is the one you can't see: **nobody places it.** Not me, not a config file of coordinates. An algorithm does, on your device, every time the page loads, and the reason it exists is a crash.
 
-When the blog launched, it added a fifth region, WRITING, to the map's data. The data was generated correctly. The page died anyway: the fog generator kept its per-region color palettes in a hand-written table keyed by region name, WRITING wasn't in it, and the lookup threw during initialization, taking the whole canvas down. The page's chrome rendered fine; the map was simply gone. A hand-keyed table had done exactly what hand-keyed tables do: it waited silently for the next addition and then broke everything at once.
+When the blog launched, it added a fifth region, WRITING, to the map's data. The data was generated correctly. The page died anyway: the fog generator kept its per-region color palettes in a hand-written table keyed by region name, WRITING wasn't in it, and the lookup threw during initialization, taking the whole canvas down. The page's chrome rendered fine; the map was gone. A hand-keyed table had done exactly what hand-keyed tables do: it waited silently for the next addition and then broke everything at once.
 
 My response, given twice that day until it became a standing rule for this site: **for layout, algorithmic changes beat manual quick fixes: the system should automatically develop as more pages and regions are added.** The fixes followed the rule, in both halves of the system:
 

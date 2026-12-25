@@ -1777,31 +1777,31 @@ ATLAS_FIELD_TAG = "<script>" + ATLAS_FIELD_JS_FILE + "</script>"
 PROJECT_CARDS = [
     {"label": 'UWB Radar Research',
      "status": 'Now: Prototype',
-     "blurb": 'Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. Everything above the vendor layer is designed and built from the channel data up: presence detection, fall detection, and contactless vitals.',
+     "blurb": 'Ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield. Everything above the vendor layer is designed and built from the channel data up: presence detection, fall detection, and contactless vitals.',
      "href": 'radar.html', "cta": 'View project &#8599;'},
     {"label": 'Caregiver Demo',
      "status": 'Now: Prototype, in usability testing',
-     "blurb": 'A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down.',
+     "blurb": 'A progressive disclosure UI that consolidates medical device information scattered across systems into one interface: essentials on the surface, readable at a glance under time pressure, depth one layer down.',
      "href": 'caregiver-demo.html', "cta": 'View project &#8599;'},
     {"label": 'Atlas',
      "status": 'Now: Complete',
-     "blurb": "My site itself, drawn as a galaxy instead of listed as pages: every project, photo, book, and post is a point of light set near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as the site grows.",
+     "blurb": "My site, drawn as a galaxy instead of a list of pages: every project, photo, book, and post is a point of light near the things it belongs with, and points connect when you probe them. Nothing is placed by hand; the map generates itself from the site's content and redraws as it grows.",
      "href": 'latent-sitemap.html', "cta": 'Explore Atlas &#8599;'},
     {"label": 'AI Software Factory',
      "status": 'Now: Running',
-     "blurb": 'A two-plant software factory for agentic development, built on a custom process of my own design. Agent teams work through staged briefs with written acceptance checks and independent checker verification, under human-held spec approval, quality, budget, and publish gates.',
+     "blurb": 'A two-plant software factory for agentic development, built on a custom process I designed. Agent teams work through staged briefs with written acceptance checks and independent checker verification. Spec approval, quality, budget, and publish gates stay human-held.',
      "href": 'factory.html', "cta": 'View project &#8599;'},
     {"label": 'Longwire',
      "status": 'Now: Built',
-     "blurb": 'Built to a tight requirement set: super secure, lean, lightweight, and easy to use. A progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.',
+     "blurb": 'Secure remote desktop as a progressive web app: a Rust agent on the Mac streams the desktop to the iPhone over encrypted connections, with no port forwarding. It is being developed into the remote harness for my local agents and the gating engine for their approvals.',
      "href": 'longwire.html', "cta": 'View project &#8599;'},
     {"label": 'Caisson',
      "status": 'Now: Built',
-     "blurb": "The local AI agent gateway, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. Policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.",
+     "blurb": "The local AI agent gateway, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. Policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment.",
      "href": 'caisson.html', "cta": 'View project &#8599;'},
     {"label": 'Manifest',
      "status": 'Now: Built',
-     "blurb": 'The run-record and evidence store for my agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, so any action can be traced to what was asked, what was verified, and who signed off.',
+     "blurb": 'The run-record and evidence store for my agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store. Any action can be traced to what was asked, what was verified, and who signed off.',
      "href": 'manifest.html', "cta": 'View project &#8599;'},
 ]
 FIG_BY_FILE = {c["href"]: i + 1 for i, c in enumerate(PROJECT_CARDS)}
@@ -1861,7 +1861,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
     <div class="hero-content">
       <p class="label">Adam Laloge</p>
       <h1>Design Technologist</h1>
-      <p class="intro">I build the software that tests medical devices, and I design how it feels to use. I'm finishing a B.S. in UX Design at WGU. Most of my work is internal and can't be shown, so I build in the open here, with an honest status line on everything.</p>
+      <p class="intro">I build software that tests medical devices and design how it feels to use. I'm finishing a B.S. in UX Design at WGU. Most of my work is internal and can't be shown, so I build in the open here, with an honest status line on everything.</p>
       <div class="hero-links">
         <a class="pill pill-primary" href="resume.html">Resume &#8599;</a>
         <a class="pill pill-bright" href="work.html">Projects &#8599;</a>
@@ -1885,7 +1885,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
     <div class="panel">
       <p class="label">Featured &middot; Method</p>
       <h2>Work in machine time. Sign in human time.</h2>
-      <p>Machine Time is the method behind everything on this site: agent production run as a software factory, a line of eight gated stations, with intent, verification, and the signature kept in human time. The line runs live on the page. Watch a job travel it, fail check, and loop back instead of shipping.</p>
+      <p>Machine Time is the method behind everything here: agent production as a software factory, eight gated stations, with intent, verification, and the signature kept in human time. The line runs live below. Watch a job travel it, fail check, and loop back instead of shipping.</p>
       <p><a href="machine-time.html">Machine Time &#8599;</a></p>
     </div>
   </section>
@@ -1899,7 +1899,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
   <section id="about">
     <div class="panel">
       <h2>About</h2>
-      <p>I'm 23. I work as an engineering test technician at a medical-device lab in Batesville, Indiana, where most of my time goes to building test software. I'm also finishing a B.S. in UX Design at WGU.</p>
+      <p>I'm 23. I work as an engineering test technician at a medical-device lab in Batesville, Indiana, where most of my time goes to building test software.</p>
       <p><a href="about.html">More about me &#8599;</a></p>
     </div>
   </section>
@@ -1969,14 +1969,14 @@ project("lucent.html", "Lucent Launcher", "In development",
 
 project("radar.html", "UWB Radar Research", "Prototype",
     ["Ultra-wideband radar sensing built on an NXP FRDM-RW612 host with an SR250 shield. The vendor ships on-chip presence detection and raw channel impulse response data; everything above that layer is designed and built from the channel data up.",
-     "The work is detailed scientific research, pushing the limits of algorithm design with novel concepts. The targets are presence detection, fall detection, and contactless vitals."],
+     "Detailed scientific research pushing algorithm design with novel concepts. Targets: presence detection, fall detection, and contactless vitals."],
     ["NXP FRDM-RW612 host with an SR250 shield",
      "Everything above the vendor layer designed and built from the channel data up",
      "Presence detection, fall detection, and contactless vitals",
      "Detailed scientific research: novel algorithm concepts"])
 
 project("caregiver-demo.html", "Caregiver Demo", "Prototype, in usability testing",
-    ["A progressive disclosure UI system that consolidates medical device information scattered across systems into one interface: the essentials on the surface, readable at a glance under time pressure, and the depth one layer down.",
+    ["A progressive disclosure UI that consolidates medical device information scattered across systems into one interface: essentials on the surface, readable at a glance under time pressure, depth one layer down.",
      "Designed and built end-to-end, from research through code, and demonstrated live to executive leadership."],
     ["Medical device information consolidated into one interface",
      "Progressive disclosure: essentials on the surface, depth one layer down",
@@ -1984,7 +1984,7 @@ project("caregiver-demo.html", "Caregiver Demo", "Prototype, in usability testin
      "Demonstrated live to executive leadership"])
 
 project("factory.html", "AI Software Factory", "Running",
-    ["A two-plant software factory for agentic development, built on a custom process of my own design: internal projects run on one agent harness, external projects chiefly on a second.",
+    ["A two-plant software factory for agentic development, built on a custom process I designed: internal projects run on one agent harness, external projects chiefly on a second.",
      "Agent teams work in stages from written briefs with acceptance checks. A separate checker verifies the output before anything is accepted, and the spec, quality, budget, and publish gates stay with me."],
     ["Releases in small staged increments, test suites designed up front",
      "Staged briefs with written acceptance checks",
@@ -1992,8 +1992,8 @@ project("factory.html", "AI Software Factory", "Running",
      "Spec approval, quality, budget, and publish gates held by me"])
 
 project("longwire.html", "Longwire", "Built",
-    ["Built to a tight requirement set: super secure, lean, lightweight, and easy to use, with nothing extra. It is a progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding.",
-     "H.265 video with H.264 fallback keeps latency at game-streaming levels. The control surface is first-class: easy mouse cursor control and zooming, designed for touch from the start.",
+    ["Built to a tight requirement set, with nothing extra. A progressive web app first, built on the latest web technology and encryption: a Rust agent on the Mac streams the desktop to the iPhone, with no port forwarding.",
+     "H.265 video with H.264 fallback keeps latency at game-streaming levels. The control surface is designed for touch from the start: cursor control and zooming.",
      "It is being developed into the remote harness for my local agents and the gating engine for their approvals, so agent work can be steered and signed off from anywhere."],
     ["Progressive web app first, latest web technology and encryption",
      "Rust agent on the Mac, no port forwarding",
@@ -2001,7 +2001,7 @@ project("longwire.html", "Longwire", "Built",
      "Touch-first control surface: cursor control and zooming"])
 
 project("caisson.html", "Caisson", "Built",
-    ["The sealed crossing between my local agents and the cloud, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. All agent traffic crosses one local gateway, where policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.",
+    ["The crossing between my local agents and the cloud, and Longwire's peer: where Longwire is the control plane, Caisson is the traffic boundary. All agent traffic crosses one local gateway, where policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment.",
      "Every crossing is logged with its cost, latency, and policy decision.",
      "Where it stands: built. If the cloud side is unreachable, local work continues on local models alone."],
     ["One crossing point: all agent traffic crosses one local gateway",
@@ -2010,7 +2010,7 @@ project("caisson.html", "Caisson", "Built",
      "Local work continues on local models if the cloud is unreachable"])
 
 project("manifest.html", "Manifest", "Built",
-    ["The record of the system, and the third piece alongside Longwire and Caisson: every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, and Caisson's crossing log lands in the same record.",
+    ["The record of the system, and the third piece alongside Longwire and Caisson: every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store. Caisson's crossing log lands in the same record.",
      "Longwire assembles its gate evidence packets from it, so any agent action can be traced to what was asked, what was verified, and who signed off.",
      "Where it stands: built. The record is tamper-evident and never quietly rewritten: a correction is a new entry, not an edit."],
     ["Every run recorded: brief, acceptance checks, checker verdicts, gate decisions, costs",
@@ -2028,7 +2028,7 @@ mt_body = """  <section>
     <div class="panel">
       <p class="label">Machine Time</p>
       <h1>Work in machine time. Sign in human time.</h1>
-      <p>Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs side by side inside the same day.</p>
+      <p>Machine Time is the method I use to build with agents. It splits the work by clock. Human time is serial: one person setting direction, making judgments, and answering for the result. Machine time is parallel: agents producing research, drafts, code, and test runs in the same day.</p>
       <p>The point is not raw speed. The point is control at production speed. Agents can expand the amount of work in motion. They cannot expand the amount of work I can honestly verify. The method keeps those two numbers from pretending to be the same.</p>
       <div class="mt-lanes" id="mt-clocks">
         <div class="mt-lane-head"><span>Human time &middot; one lane</span><span class="mt-count" id="mt-h-count">0 of 8 blocks</span></div>
@@ -2354,10 +2354,10 @@ about_body = """  <section id="about">
     <div class="panel">
     <p class="label">About</p>
     <h1>The short version</h1>
-    <p>I'm Adam Laloge, 23, an engineering test technician at a medical-device lab in Batesville, Indiana. Most of my work goes to building test software: the programs that run the tests, the interfaces the technicians use, and the workflows that tie them together.</p>
+    <p>I'm Adam Laloge, 23, an engineering test technician at a medical-device lab in Batesville, Indiana. Most of my work goes to building test software: the programs that run the tests, the interfaces technicians use, and the workflows that tie them together.</p>
     <p>I'm a design technologist. I research the people a system serves, design the interface, and write the code behind it. I started in software development and moved to a UX degree because the design questions turned out to be the interesting ones. The longer version of that is <a href="blog-the-title-is-splitting.html">here</a>.</p>
     <p>I spend a lot of time researching where design is heading, pushing current tools past what they're supposed to do, and building with AI while the field reinvents itself every few months.</p>
-    <p>I'm finishing a B.S. in UX Design at WGU, done by the end of January. Some of the projects here started as coursework. I kept building on them until there was a working version, not just a course document, and everything on this site is labeled with where it actually stands.</p>
+    <p>I'm finishing a B.S. in UX Design at WGU, done by the end of January. Some projects here started as coursework. I kept building on them until there was a working version, not just a course document. Everything on this site is labeled with where it actually stands.</p>
     <p>Outside work and school, I photograph landscapes when I get out. I read dark fantasy and historical horror. I do weight training and cardio, I create and cook my own recipes, and I'm learning music theory. I play games when I get the chance. I build things on the side, too. Most of them end up on this site.</p>
     </div>
   </section>

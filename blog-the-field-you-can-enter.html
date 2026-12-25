@@ -52,7 +52,7 @@
     <p class="post-meta">December 20, 2026 &middot; 13 min read</p>
     <h1>The Field You Can Enter</h1>
     <div class="post-body">
-<p class="lede">The liquid on my home page is not a video and it is not a recording. It is one simulated field, rendered two ways, with a music engine composing underneath it in real time. This is a brief on how it actually works, because the short version keeps sounding like a trick and it is not one.</p>
+<p class="lede">The liquid on my home page is not a video and it is not a recording. It is one simulated field, rendered two ways, with a music engine composing underneath it in real time. This is a brief on how it works, because the short version keeps sounding like a trick and it is not one.</p>
 <figure>
 <div class="figbox">
 <svg viewBox="0 0 720 250" role="img" aria-label="System overview diagram">
@@ -217,7 +217,7 @@
 </figure>
 
 <h2>What runs when none of this can</h2>
-<p>The home page does not depend on the bundle. The site generator emits the original WebGL1 hero inline, the same shader and simulation the volume build reads as its source, and if WebGL2 or the bundle is unavailable, that engine simply runs, without the expansion controls. The volume is an enhancement layered on a page that already works, which is the only order I trust: the impressive version is allowed to fail, and something honest is standing behind it.</p>
+<p>The home page does not depend on the bundle. The site generator emits the original WebGL1 hero inline, the same shader and simulation the volume build reads as its source, and if WebGL2 or the bundle is unavailable, that engine runs, without the expansion controls. The volume is an enhancement layered on a page that already works, which is the only order I trust: the impressive version is allowed to fail, and something honest is standing behind it.</p>
 <p>The proof is a test suite, not a feeling. The build is checked against the WebGL1 fallback for pointer input, ripple decay, the morph states, and the flat view. It runs a long traversal, checks entry edge contrast, camera motion while the liquid is held, quality recovery after overload, byte-exact returns, and the reduced-motion guard. The music checks cover automatic start, delayed audio output, the offbeat response, release on stop, variation across seeds, and a stereo offline render of the hook with and without its lead. When a number in this brief sounds large, it is because a bench or a test put it there.</p>
 <p>The home page was supposed to be an introduction, the small thing before the work. I keep building it like it is the work, and I have stopped being sure it is not.</p>
     </div>

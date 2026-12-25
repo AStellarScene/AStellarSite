@@ -4,7 +4,7 @@ date: 2026-11-15
 description: I learned radar signal processing by building a radar device and asking questions at the moment each problem appeared. It is the opposite of studying first, and it is much faster.
 ---
 
-I started building a radar device knowing almost nothing about radar. The job I gave it was simple to say: tell me whether someone is in the room, where they are, and whether they are breathing. No camera, no wearable, just radio energy and whatever I could pull back out of it. I assumed I would have to study the field first and build second. That is not what happened.
+I started building a radar device knowing almost nothing about radar. The job I gave it was simple to say: tell me whether someone is in the room, where they are, and whether they are breathing. No camera, no wearable, radio energy and whatever I could pull back out of it. I assumed I would have to study the field first and build second. That is not what happened.
 
 ## Blocked, in order
 

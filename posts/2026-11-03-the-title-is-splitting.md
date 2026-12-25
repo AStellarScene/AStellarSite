@@ -6,7 +6,7 @@ description: Design engineer and UX designer sound like the same job with differ
 
 ## The question
 
-I'm finishing a UX degree, and lately I've been wondering whether the job the degree names will still exist in that shape when I get there. Not because the work is disappearing. Because it's splitting into two versions of itself, and only one of them is the one I actually do.
+I'm finishing a UX degree, and lately I've been wondering whether the job the degree names will still exist in that shape when I get there. Not because the work is disappearing. Because it's splitting into two versions of itself, and only one is the one I do.
 
 ## What a UX designer is
 

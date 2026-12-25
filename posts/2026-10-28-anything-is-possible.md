@@ -12,7 +12,7 @@ description: This site did not exist four days ago. It was built in the open, wi
 
 Four days ago this website did not exist. Not "was under construction": did not exist. No domain doing anything, no pages, no code. Tonight it has a hand-built generator, a gallery of AI-art worlds joined by a liquid seam that took nine engine versions to get right, a sitemap drawn as a living latent space that lays itself out with a constraint solver, and a blog, which you are reading, and which did not exist this morning. I am an engineering test technician. I am finishing a degree at night. I built all of this in the margins of a work week, with an AI as my pair.
 
-I want to write down what that actually feels like because I think it's the most important thing that has happened to how I work, and I don't think it's hype. I think it's a permanent change in the distance between an idea and a thing.
+I want to write down what that feels like because I think it's the most important thing that has happened to how I work, and I don't think it's hype. I think it's a permanent change in the distance between an idea and a thing.
 
 <div class="statband">
 <div class="stat"><b>4</b><span>Days, from nothing to this</span></div>
@@ -62,7 +62,7 @@ Each of those used to be a *project*. Together they were a team's quarter, or a 
 
 What changed is not typing speed. It's the loop.
 
-The loop used to be: want a thing → wonder if you can build it → find out, slowly, alone, mostly by failing in the dark. The loop now is: want a thing → have it, roughly, within the hour → hold it up to the light on a real device → say *that's not it* → have the next version before the frustration cools. The two technical articles on this blog ([The Liquid Seam](blog-the-liquid-seam.html), [The Living Map](blog-the-living-map.html)) are really just transcripts of that loop running hot: seven rendered variants to convict one shading term of drawing a one-pixel line; thirty iterations in three days on a map whose touch model kept losing arguments with a phone.
+The loop used to be: want a thing → wonder if you can build it → find out, slowly, alone, mostly by failing in the dark. The loop now is: want a thing → have it, roughly, within the hour → hold it up to the light on a real device → say *that's not it* → have the next version before the frustration cools. The two technical articles on this blog ([The Liquid Seam](blog-the-liquid-seam.html), [The Living Map](blog-the-living-map.html)) are transcripts of that loop running hot: seven rendered variants to convict one shading term of drawing a one-pixel line; thirty iterations in three days on a map whose touch model kept losing arguments with a phone.
 
 Notice what my job became inside that loop. I didn't write most of the code. I supplied the things a machine can't: the questions (*how is this a real latent space? explain it*), the standards (*nothing under the title card; the fog is perfect, stop touching it*), and the verdicts: screenshots from my phone, my tablet, my monitor, saying *banding here, stutter there, this one's right*. Taste, interrogation, and judgment. The implementation, the part that used to take the years, became the cheap part.
 

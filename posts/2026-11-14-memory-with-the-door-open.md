@@ -20,7 +20,7 @@ The sorting is the part I had to think about. An entry has to be one of six thin
 
 A learning is something evidence taught, where an event settled the question. Last night the fog on the Atlas map stuttered in motion, and the cause turned out to be the alpha falloff of the fog sprites running past the edge of their canvas, so every stamp carried a hard rim. That is a learning. It has a date and a mechanism.
 
-A decision is a fork that got settled. It stands until I reverse it on purpose. A pattern is a rule that kept showing up across different problems until it was worth writing down once, like verifying the rendered page instead of trusting the file. A note is a stance, one line, no evidence behind it and no fork. A signal is just current state, a version number, a status. Personality is the traits underneath the rest. They do not change from one day to the next.
+A decision is a fork that got settled. It stands until I reverse it on purpose. A pattern is a rule that kept showing up across different problems until it was worth writing down once, like verifying the rendered page instead of trusting the file. A note is a stance, one line, no evidence behind it and no fork. A signal is current state, a version number, a status. Personality is the traits underneath the rest. They do not change from one day to the next.
 
 An item lives in exactly one feed. When it matures, it moves. A note that gains evidence becomes a learning. A learning that generalizes becomes a pattern. Nothing gets copied into two places.
 
