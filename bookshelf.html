@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=147">
+<link rel="stylesheet" href="styles.css?v=148">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -50,26 +50,10 @@
   <section id="bookshelf">
     <p class="label">Bookshelf</p>
     <h1>The bookshelf</h1>
-    <p class="section-note">My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting. Drag or swipe through the covers. Tap one to bring it to the front.</p>
+    <p class="section-note">My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting.</p>
     <div class="flow-block">
       <p class="label flow-label">Reading</p>
       <div class="panel flow-panel">
-      <div class="flow-cap book-detail" aria-live="polite">
-        <div class="fc-top">
-          <p class="label fc-status bd-status">The bar</p>
-          <div class="fc-side">
-            <span class="fc-count bd-count">1 / 1</span>
-            <div class="fc-nav">
-              <button class="fc-arrow bd-prev" type="button" aria-label="Previous book">&#8249;</button>
-              <button class="fc-arrow bd-next" type="button" aria-label="Next book">&#8250;</button>
-            </div>
-          </div>
-        </div>
-        <h2 class="fc-title bd-title">Between Two Fires</h2>
-        <p class="fc-meta">by <span class="bd-author">Christopher Buehlman</span></p>
-        <p class="fc-blurb bd-blurb">The bar, and it is not close. Plague-era France, a disgraced knight, a girl who hears voices, and heaven and hell fighting over both of them in the mud. I measure everything else I read against this one.</p>
-        <div class="fc-progress"><span class="fc-bar bd-bar"></span></div>
-      </div>
       <div class="flow-scene">
         <div class="flow-floor" aria-hidden="true"></div>
         <div class="flow-track" tabindex="0" aria-label="Reading cover flow">
@@ -92,27 +76,23 @@
         </div>
         <p class="flow-hint">Drag or swipe to browse</p>
       </div>
-      </div>
-    </div>
-    <div class="flow-block">
-      <p class="label flow-label">To read</p>
-      <div class="panel flow-panel">
       <div class="flow-cap book-detail" aria-live="polite">
         <div class="fc-top">
-          <p class="label fc-status bd-status">Up next</p>
           <div class="fc-side">
-            <span class="fc-count bd-count">1 / 6</span>
+            <span class="fc-count bd-count">1 / 1</span>
             <div class="fc-nav">
               <button class="fc-arrow bd-prev" type="button" aria-label="Previous book">&#8249;</button>
               <button class="fc-arrow bd-next" type="button" aria-label="Next book">&#8250;</button>
             </div>
           </div>
         </div>
-        <h2 class="fc-title bd-title">The Shadow of the Gods</h2>
-        <p class="fc-meta">by <span class="bd-author">John Gwynne</span></p>
-        <p class="fc-blurb bd-blurb">Norse grimdark: dead gods, and dragons coming back into a world that got used to them being gone. Everyone I trust says the trilogy only gets better from here, so it sits near the front of the line.</p>
-        <div class="fc-progress"><span class="fc-bar bd-bar"></span></div>
+        <p class="fc-blurb bd-blurb">The bar, and it is not close. Plague-era France, a disgraced knight, a girl who hears voices, and heaven and hell fighting over both of them in the mud. I measure everything else I read against this one.</p>
       </div>
+      </div>
+    </div>
+    <div class="flow-block">
+      <p class="label flow-label">To read</p>
+      <div class="panel flow-panel">
       <div class="flow-scene">
         <div class="flow-floor" aria-hidden="true"></div>
         <div class="flow-track" tabindex="0" aria-label="To read cover flow">
@@ -215,6 +195,18 @@
         </div>
         <p class="flow-hint">Drag or swipe to browse</p>
       </div>
+      <div class="flow-cap book-detail" aria-live="polite">
+        <div class="fc-top">
+          <div class="fc-side">
+            <span class="fc-count bd-count">1 / 6</span>
+            <div class="fc-nav">
+              <button class="fc-arrow bd-prev" type="button" aria-label="Previous book">&#8249;</button>
+              <button class="fc-arrow bd-next" type="button" aria-label="Next book">&#8250;</button>
+            </div>
+          </div>
+        </div>
+        <p class="fc-blurb bd-blurb">Norse grimdark: dead gods, and dragons coming back into a world that got used to them being gone. Everyone I trust says the trilogy only gets better from here, so it sits near the front of the line.</p>
+      </div>
       </div>
     </div>
     <p class="section-note">The to-read shelf is the shortlist I'm picking between. I haven't started one yet; when I do, it moves to the top shelf.</p>
@@ -239,12 +231,8 @@
     var track = block.querySelector('.flow-track');
     if (!track) return;
     var detail = {
-      status: block.querySelector('.bd-status'),
-      title: block.querySelector('.bd-title'),
-      author: block.querySelector('.bd-author'),
       blurb: block.querySelector('.bd-blurb'),
       count: block.querySelector('.bd-count'),
-      bar: block.querySelector('.bd-bar'),
       cap: block.querySelector('.flow-cap')
     };
     var items = Array.prototype.slice.call(track.querySelectorAll('.cov'));
@@ -258,12 +246,8 @@
         x.setAttribute('aria-pressed', j === i ? 'true' : 'false');
       });
       var b = items[i];
-      detail.status.textContent = b.getAttribute('data-status');
-      detail.title.textContent = b.getAttribute('data-title');
-      detail.author.textContent = b.getAttribute('data-author');
       detail.blurb.textContent = b.getAttribute('data-blurb');
       if (detail.count) detail.count.textContent = (i + 1) + ' / ' + items.length;
-      if (detail.bar) detail.bar.style.width = ((i + 1) / items.length * 100) + '%';
       if (detail.cap) { detail.cap.classList.remove('swap'); void detail.cap.offsetWidth; detail.cap.classList.add('swap'); }
     }
 

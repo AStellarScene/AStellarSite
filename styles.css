@@ -963,7 +963,6 @@ section.hero {
 }
 
 /* Photography gallery */
-.gal-chips { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin: var(--sp-2) 0 var(--sp-3); }
 .chip {
   min-height: 44px;
   font-family: var(--mono);
@@ -998,6 +997,7 @@ section.hero {
 .pflow-track {
   position: relative;
   display: flex;
+  height: 700px; /* locked stage: sp-7 top pad + 440px items + 212px reflection pad, at every selection */
   align-items: flex-start;
   gap: var(--sp-5);
   overflow-x: auto;
@@ -1043,11 +1043,11 @@ section.hero {
 .pcov.selected { border-color: var(--status); box-shadow: 0 0 0 1px var(--status), 0 22px 30px rgba(var(--rgb-black), 0.5); }
 .pcov:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-/* Shared flow caption: the hierarchy under each Cover Flow stage.
-   Status/group label and counter up top, a large title, a mono meta
-   line, one dim blurb, and a hairline progress bar. No box. */
+/* Shared flow caption: the single control band under each Cover Flow
+   stage. Counter and prev/next arrows in one row, then the title
+   (photography only) and one dim blurb. No box. */
 .flow-cap { margin-top: var(--sp-3); }
-.fc-top { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); }
+.fc-top { display: flex; justify-content: flex-end; align-items: center; gap: var(--sp-4); }
 .fc-side { display: flex; flex-direction: row; align-items: center; gap: var(--sp-4); flex: 0 0 auto; }
 .fc-count { font-family: var(--mono); font-size: var(--t-label); letter-spacing: 0.14em; color: var(--dim); }
 .fc-nav { display: flex; gap: var(--sp-2); }
@@ -1066,9 +1066,15 @@ section.hero {
   cursor: pointer;
 }
 .pd-arrow:hover, .fc-arrow:hover { border-color: var(--accent); color: var(--accent); }
-.fc-title { margin: var(--sp-2) 0 0; font-size: var(--t-title); font-weight: 600; line-height: 1.15; color: var(--heading); }
+.fc-title { margin: var(--sp-2) 0 0; font-family: var(--sans); font-size: var(--t-lede); font-weight: 600; line-height: 1.15; color: var(--heading); }
 .fc-meta { font-family: var(--mono); font-size: var(--t-cap); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); margin: var(--sp-2) 0 0; }
 .fc-blurb { color: var(--dim); margin: var(--sp-3) 0 0; max-width: 920px; }
+/* Fixed caption heights: the blurb box reserves the longest item's
+   line count per breakpoint (photo alts: 2 lines here, 3 on phones;
+   the longest book blurb: 3 here, 6 on phones), so stepping between
+   items never changes the panel height. */
+.photo-detail .fc-blurb { min-height: 48px; }
+.book-detail .fc-blurb { min-height: 72px; }
 .fc-progress { height: 2px; background: rgba(var(--rgb-white), 0.10); border-radius: 2px; margin-top: var(--sp-4); overflow: hidden; }
 .fc-bar { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width 0.45s cubic-bezier(0.34, 1.3, 0.4, 1); }
 .flow-cap.swap .fc-title { animation: capRise 0.38s cubic-bezier(0.22, 1.2, 0.36, 1) both; }
@@ -1085,14 +1091,15 @@ section.hero {
 }
 @media (max-width: 760px) {
   .pcov { height: 232px; }
-  .pflow-track { gap: var(--sp-4); padding: var(--sp-6) calc(50% - 116px) 118px; }
-  .fc-title { font-size: var(--t-sec); }
+  .pflow-track { gap: var(--sp-4); padding: var(--sp-6) calc(50% - 116px) 118px; height: 382px; }
+  .photo-detail .fc-blurb { min-height: 72px; }
 }
 
-/* The flows live on the site's standard glass panel: caption first,
-   stage below, the stage bleeding to the panel's side edges. */
+/* The flows live on the site's standard glass panel: stage first,
+   the caption band below it, the stage bleeding to the panel's side
+   edges. */
 .flow-panel { padding: var(--sp-5) var(--sp-5) var(--sp-2); margin: var(--sp-3) 0 var(--sp-5); }
-.flow-panel .flow-cap { margin-top: 0; }
+.flow-panel .flow-cap { margin-top: var(--sp-3); }
 .flow-panel .flow-scene, .flow-panel .pflow-scene { margin-left: calc(var(--sp-5) * -1); margin-right: calc(var(--sp-5) * -1); }
 .flow-panel .flow-hint { padding: 0 var(--sp-5); }
 /* Bookshelf shelves: the block's margin-top owns shelf separation, and
@@ -1190,6 +1197,7 @@ section.hero {
 .flow-track {
   position: relative;
   display: flex;
+  height: 432px; /* locked stage: sp-7 top pad + 252px covers + 132px reflection pad, at every selection */
   align-items: flex-start;
   gap: var(--sp-6);
   overflow-x: auto;
@@ -1362,7 +1370,8 @@ section.hero {
 @media (max-width: 760px) {
   .cov { width: 132px; height: 198px; }
   .cov-title { font-size: var(--t-h3); }
-  .flow-track { gap: var(--sp-5); padding: var(--sp-6) calc(50% - 66px) 109px; }
+  .flow-track { gap: var(--sp-5); padding: var(--sp-6) calc(50% - 66px) 109px; height: 339px; }
+  .book-detail .fc-blurb { min-height: 144px; }
 }
 
 /* Pass B — Fluid Reactive (bookshelf cover flow). A floor glow under

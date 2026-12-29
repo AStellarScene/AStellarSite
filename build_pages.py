@@ -76,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=147">
+{schema}<link rel="stylesheet" href="styles.css?v=148">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 {extra_head}</head>
 <body>
@@ -3519,9 +3519,15 @@ def flow_block(label, books):
     return """    <div class="flow-block">
       <p class="label flow-label">%s</p>
       <div class="panel flow-panel">
+      <div class="flow-scene">
+        <div class="flow-floor" aria-hidden="true"></div>
+        <div class="flow-track" tabindex="0" aria-label="%s cover flow">
+%s
+        </div>
+        <p class="flow-hint">Drag or swipe to browse</p>
+      </div>
       <div class="flow-cap book-detail" aria-live="polite">
         <div class="fc-top">
-          <p class="label fc-status bd-status">%s</p>
           <div class="fc-side">
             <span class="fc-count bd-count">1 / %d</span>
             <div class="fc-nav">
@@ -3530,20 +3536,10 @@ def flow_block(label, books):
             </div>
           </div>
         </div>
-        <h2 class="fc-title bd-title">%s</h2>
-        <p class="fc-meta">by <span class="bd-author">%s</span></p>
         <p class="fc-blurb bd-blurb">%s</p>
-        <div class="fc-progress"><span class="fc-bar bd-bar"></span></div>
-      </div>
-      <div class="flow-scene">
-        <div class="flow-floor" aria-hidden="true"></div>
-        <div class="flow-track" tabindex="0" aria-label="%s cover flow">
-%s
-        </div>
-        <p class="flow-hint">Drag or swipe to browse</p>
       </div>
       </div>
-    </div>""" % (label, f["s"], len(books), f["t"], f["a"], f["b"], label, items)
+    </div>""" % (label, label, items, len(books), f["b"])
 
 _flow_blocks = []
 for _label, _statuses in FLOWS:
@@ -3554,7 +3550,7 @@ for _label, _statuses in FLOWS:
 bookshelf_body = """  <section id="bookshelf">
     <p class="label">Bookshelf</p>
     <h1>The bookshelf</h1>
-    <p class="section-note">My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting. Drag or swipe through the covers. Tap one to bring it to the front.</p>
+    <p class="section-note">My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting.</p>
 %s
     <p class="section-note">The to-read shelf is the shortlist I'm picking between. I haven't started one yet; when I do, it moves to the top shelf.</p>
   </section>""" % "\n".join(_flow_blocks)
@@ -3570,12 +3566,8 @@ BOOKSHELF_JS = """<script>
     var track = block.querySelector('.flow-track');
     if (!track) return;
     var detail = {
-      status: block.querySelector('.bd-status'),
-      title: block.querySelector('.bd-title'),
-      author: block.querySelector('.bd-author'),
       blurb: block.querySelector('.bd-blurb'),
       count: block.querySelector('.bd-count'),
-      bar: block.querySelector('.bd-bar'),
       cap: block.querySelector('.flow-cap')
     };
     var items = Array.prototype.slice.call(track.querySelectorAll('.cov'));
@@ -3589,12 +3581,8 @@ BOOKSHELF_JS = """<script>
         x.setAttribute('aria-pressed', j === i ? 'true' : 'false');
       });
       var b = items[i];
-      detail.status.textContent = b.getAttribute('data-status');
-      detail.title.textContent = b.getAttribute('data-title');
-      detail.author.textContent = b.getAttribute('data-author');
       detail.blurb.textContent = b.getAttribute('data-blurb');
       if (detail.count) detail.count.textContent = (i + 1) + ' / ' + items.length;
-      if (detail.bar) detail.bar.style.width = ((i + 1) / items.length * 100) + '%';
       if (detail.cap) { detail.cap.classList.remove('swap'); void detail.cap.offsetWidth; detail.cap.classList.add('swap'); }
     }
 
