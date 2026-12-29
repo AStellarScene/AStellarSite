@@ -2357,7 +2357,7 @@ about_body = """  <section id="about">
     <p>I'm Adam Laloge, 23, an engineering test technician at a medical-device lab in Batesville, Indiana. I mostly build test software: test-running programs, technician interfaces, and the workflows tying them together.</p>
     <p>I'm a design technologist: research who a system serves, design the interface, write the code. I started in software development, then moved to a UX degree: the design questions interested me most. The longer version is <a href="blog-the-title-is-splitting.html">here</a>.</p>
     <p>I research where design is heading, push tools past what they're supposed to do, and build with AI while the field reinvents itself every few months.</p>
-    <p>I'm finishing a B.S. in UX Design at WGU, done end of January. Some projects started as coursework; I kept building until they worked, not just course documents. Everything is labeled with where it stands.</p>
+    <p>I'm finishing a B.S. in UX Design at WGU, done end of January. Some projects started as coursework. I kept building until they worked. Everything is labeled with where it stands.</p>
     <p>Outside work and school: landscape photography, reading dark fantasy and historical horror, weight training and cardio, cooking my own recipes, music theory, games. I build on the side, too; most builds end up here.</p>
     </div>
   </section>

@@ -72,7 +72,7 @@ Before the attempts, here is the acceptance bar because several failures below a
 
 ## Dead end one: pure CSS
 
-The most attractive idea is always the one with no shader in it, so CSS got a full research pass: a dedicated deep-dive into every mechanism that could plausibly share a moving edge between two images. The findings were not close:
+The most attractive idea is always the one with no shader in it, so CSS got a full research pass, every mechanism that could plausibly share a moving edge between two images. The findings were not close:
 
 | Technique | Moves pixels? | One shared edge? | Safari | Verdict |
 |---|---|---|---|---|
