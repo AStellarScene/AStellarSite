@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=149">
+<link rel="stylesheet" href="styles.css?v=150">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -39,7 +39,6 @@
           <a href="photography.html">Photography</a>
           <a href="bookshelf.html">Bookshelf</a>
           <a href="blog.html" class="active" aria-current="page">Blog</a>
-          <a href="dreams.html">Dreamscape</a>
         </div>
       </div>
     </nav>
@@ -92,11 +91,6 @@
       <h2><a href="blog-anything-is-possible.html">Anything Is Possible</a></h2>
       <p class="post-meta">October 28, 2026 &middot; 11 min read</p>
       <p>This site did not exist four days ago. It was built in the open, with AI, at a pace that would have been absurd a few years ago.</p>
-    </article>
-    <article class="post-card">
-      <h2><a href="blog-the-liquid-seam.html">The Liquid Seam</a></h2>
-      <p class="post-meta">October 28, 2026 &middot; 27 min read</p>
-      <p>The Dreamscape&#x27;s worlds melt into each other along living seams. This is the full technical story: the concept, the dead ends, two silent shader deaths, and the bisection that hunted a one-pixel line.</p>
     </article>
     <article class="post-card">
       <h2><a href="blog-the-living-map.html">The Living Map</a></h2>
@@ -268,16 +262,15 @@
   }
 
   /* Header condense: past a short scroll the bar becomes a floating
-     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
-     in flow over their live canvases. */
+     glass pill. Skipped on Atlas, whose header stays in flow over
+     the live canvas. */
   var header = document.querySelector('.site-header');
   var inner = document.querySelector('.header-inner');
   var ticking = false;
   function onScroll() {
     ticking = false;
     if (!header) return;
-    var live = root.classList.contains('latent-live') ||
-               document.body.classList.contains('sitemap-body');
+    var live = document.body.classList.contains('sitemap-body');
     header.classList.toggle('condensed', !live && window.scrollY > 32);
   }
   window.addEventListener('scroll', function () {

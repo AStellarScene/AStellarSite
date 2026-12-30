@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=149">
+<link rel="stylesheet" href="styles.css?v=150">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -39,7 +39,6 @@
           <a href="photography.html">Photography</a>
           <a href="bookshelf.html">Bookshelf</a>
           <a href="blog.html" class="active" aria-current="page">Blog</a>
-          <a href="dreams.html">Dreamscape</a>
         </div>
       </div>
     </nav>
@@ -470,16 +469,15 @@
   }
 
   /* Header condense: past a short scroll the bar becomes a floating
-     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
-     in flow over their live canvases. */
+     glass pill. Skipped on Atlas, whose header stays in flow over
+     the live canvas. */
   var header = document.querySelector('.site-header');
   var inner = document.querySelector('.header-inner');
   var ticking = false;
   function onScroll() {
     ticking = false;
     if (!header) return;
-    var live = root.classList.contains('latent-live') ||
-               document.body.classList.contains('sitemap-body');
+    var live = document.body.classList.contains('sitemap-body');
     header.classList.toggle('condensed', !live && window.scrollY > 32);
   }
   window.addEventListener('scroll', function () {
