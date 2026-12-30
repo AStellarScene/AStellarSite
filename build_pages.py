@@ -76,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=148">
+{schema}<link rel="stylesheet" href="styles.css?v=149">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 {extra_head}</head>
 <body>
@@ -432,7 +432,7 @@ def page(fname, title, desc, active, body, extra_js="", schema="", og_image="htt
     open(os.path.join(SITE, fname), "w").write(html)
     print("wrote", fname, len(html))
 
-DESC = "The personal site of Adam Laloge, design engineer: projects built in the open, photography, and notes."
+DESC = "The personal site of Adam Laloge, design technologist: projects built in the open, photography, and notes."
 
 PERSON_LD = """<script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "Person", "name": "Adam Laloge", "url": "https://adamlaloge.com/", "image": "https://adamlaloge.com/art/hero-card.jpg", "email": "mailto:hello@adamlaloge.com", "jobTitle": "Design Technologist", "worksFor": {"@type": "Organization", "name": "Baxter International"}, "sameAs": ["https://github.com/AStellarScene"]}
@@ -443,7 +443,7 @@ WORK_DESC = "Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, At
 ABOUT_DESC = "About Adam Laloge: a design technologist in a medical-device test lab, finishing a UX degree at WGU. Builds test software and AI systems; reads dark fantasy."
 PROJ_DESCS = {
     "lucent.html": "Lucent Launcher, by Adam Laloge: a native Minecraft launcher in Rust and GTK4, with a vendored core that installs Vanilla, Fabric, Quilt, Forge, and NeoForge.",
-    "radar.html": "UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.",
+    "radar.html": "UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield. Targets: presence detection, fall detection, and contactless vitals. Designed and built from the channel data up.",
     "caregiver-demo.html": "A progressive disclosure UI system by Adam Laloge that consolidates medical device information, built to make it easier to care for patients.",
     "factory.html": "The AI Software Factory, by Adam Laloge: a two-plant agentic development system. Agent teams work from staged briefs with written acceptance checks and independent checker verification; the gates stay human.",
     "longwire.html": "Longwire, by Adam Laloge: a lean, secure remote desktop, progressive web app first. A Rust agent on the Mac streams the desktop to an iPhone over the latest web technology and encryption, with no port forwarding.",
@@ -1777,7 +1777,7 @@ ATLAS_FIELD_TAG = "<script>" + ATLAS_FIELD_JS_FILE + "</script>"
 PROJECT_CARDS = [
     {"label": 'UWB Radar Research',
      "status": 'Now: Prototype',
-     "blurb": 'Ultra-wideband radar that detects presence, falls, and contactless vitals.',
+     "blurb": 'Ultra-wideband radar with presence detection, fall detection, and contactless vitals as targets.',
      "href": 'radar.html', "cta": 'View project &#8599;'},
     {"label": 'Caregiver Demo',
      "status": 'Now: Prototype, in usability testing',
@@ -1861,7 +1861,7 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
     <div class="hero-content">
       <p class="label">Adam Laloge</p>
       <h1>Design Technologist</h1>
-      <p class="intro">I build medical-device test software, designing its feel. I'm finishing a B.S. in UX Design at WGU. Most is internal, can't be shown: I build openly here, honest status line on everything.</p>
+      <p class="intro">I design and build the software that tests medical devices, and I'm finishing a B.S. in UX Design at WGU (Expected Spring 2027). Most of that work is internal, so this is where I build in the open.</p>
       <div class="hero-links">
         <a class="pill pill-primary" href="resume.html">Resume &#8599;</a>
         <a class="pill pill-bright" href="work.html">Projects &#8599;</a>
@@ -1970,30 +1970,22 @@ project("lucent.html", "Lucent Launcher", "In development",
 project("radar.html", "UWB Radar Research", "Prototype",
     ["Ultra-wideband radar sensing on an NXP FRDM-RW612 host with SR250 shield. Vendor layer: on-chip presence detection, raw channel impulse response. Everything above it is built from channel data up.",
      "Research focus: novel algorithm design. Targets: presence detection, fall detection, contactless vitals."],
-    ["NXP FRDM-RW612 host with an SR250 shield",
-     "Everything above the vendor layer designed and built from the channel data up",
-     "Presence detection, fall detection, and contactless vitals",
+    ["Designed and built from the channel data up",
      "Detailed scientific research: novel algorithm concepts"])
 
 project("caregiver-demo.html", "Caregiver Demo", "Prototype, in usability testing",
     ["Progressive disclosure UI: scattered medical device information, one interface. Essentials up front, glanceable under time pressure, depth below.",
      "Built end to end, research through code, demonstrated live to executive leadership."],
-    ["Medical device information consolidated into one interface",
-     "Progressive disclosure: essentials on the surface, depth one layer down",
-     "Designed and built end to end, research through code",
-     "Demonstrated live to executive leadership"])
+    ["Designed and built end to end, research through code"])
 
 project("factory.html", "AI Software Factory", "Running",
     ["A two-plant factory for agentic development, on my own process: internal projects on one agent harness, external projects chiefly on a second.",
      "Teams work in stages: written briefs, acceptance checks, independent checking before acceptance. Spec, quality, budget, and publish gates stay with me."],
-    ["Releases in small staged increments, test suites designed up front",
-     "Staged briefs with written acceptance checks",
-     "Independent checker verification before anything ships",
-     "Spec approval, quality, budget, and publish gates held by me"])
+    ["Releases in small staged increments, test suites designed up front"])
 
 project("longwire.html", "Longwire", "Built",
-    ["Progressive web app first, encrypted: a Rust agent on the Mac streams the desktop to the iPhone, no port forwarding.",
-     "H.265 video, H.264 fallback: latency at game-streaming levels. Touch-first controls: cursor and zoom.",
+    ["A Rust agent on the Mac streams the desktop to the iPhone.",
+     "Latency at game-streaming levels.",
      "Becoming the remote harness for my local agents and their approval-gating engine: agent work steered and signed off from anywhere."],
     ["Progressive web app first, with encryption",
      "Rust agent on the Mac, no port forwarding",
@@ -2001,18 +1993,16 @@ project("longwire.html", "Longwire", "Built",
      "Touch-first control surface: cursor control and zooming"])
 
 project("caisson.html", "Caisson", "Built",
-    ["Longwire's peer, the traffic boundary: all agent traffic crosses one local gateway, where policy decides: local open-weight models, cloud agents, or never leaves. Longwire is the control plane.",
-     "Every crossing is logged: cost, latency, policy decision.",
-     "Where it stands: built. If the cloud is unreachable, local work continues on local models alone."],
+    ["Longwire's peer, the traffic boundary. Longwire is the control plane.",
+     "Where it stands: built."],
     ["One crossing point: all agent traffic crosses one local gateway",
      "Policy decides: local open-weight model, cloud agent, or never leaves",
      "Every crossing logged with cost, latency, and policy decision",
      "Local work continues on local models if the cloud is unreachable"])
 
 project("manifest.html", "Manifest", "Built",
-    ["Third piece alongside Longwire and Caisson: every run writes brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, Caisson's crossing log included.",
-     "Longwire assembles gate evidence packets from it: any action traces to what was asked, verified, signed off.",
-     "Where it stands: built. The record is tamper-evident, never quietly rewritten: a correction is a new entry, not an edit."],
+    ["Third piece alongside Longwire and Caisson: one local store.",
+     "Where it stands: built."],
     ["Every run recorded: brief, acceptance checks, checker verdicts, gate decisions, costs",
      "Caisson's crossing log lands in the same record",
      "Gate evidence packets assembled for Longwire from the record",
@@ -4064,7 +4054,7 @@ page("photography.html", "Photography — Adam Joseph Laloge",
      "<script>" + gallery_js + "</script>\n")
 
 page("resume.html", "Resume — Adam Joseph Laloge",
-     "Resume of Adam Laloge, design engineer building human-centered AI systems.", "resume.html",
+     "Resume of Adam Laloge, design technologist building human-centered AI systems.", "resume.html",
      "  " + resume_body().replace("\n", "\n  ").rstrip())
 
 # ---------- Latent Sitemap ----------

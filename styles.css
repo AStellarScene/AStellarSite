@@ -1823,8 +1823,11 @@ ul.plain { list-style: none; padding-left: 0; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: repeat(var(--rows, 2), 1fr);
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+  /* Full-bleed without 100vw: 100vw can exceed the layout viewport
+     on phones and shift the quilt, clipping the tile labels. */
+  width: calc(100% + 2 * var(--wrap-pad));
+  margin-left: calc(-1 * var(--wrap-pad));
+  margin-right: calc(-1 * var(--wrap-pad));
   margin-bottom: var(--sp-3);
   height: calc(var(--rows, 2) * 62vh + 10px); /* band-heights + the old 10px gap; --rows is generator-derived from the slice count */
   min-height: 770px;
@@ -2131,10 +2134,21 @@ html.latent-live[data-world="watch"] .world-ambient {
   }
   .slice-title {
     writing-mode: horizontal-tb;
-    left: 18px;
-    bottom: 14px;
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
+    max-width: calc(100% - 32px);
     transform: none;
+    white-space: normal;
   }
+}
+/* Keep GL slices unclipped after the later portrait clip-path rules.
+   Those rules otherwise win on equal specificity and can cut tile labels. */
+.quilt.gl-live .slice,
+.quilt.gl-live .slice:nth-of-type(n),
+.quilt.gl-live .slice:nth-child(n),
+.quilt.gl-live .slice:nth-child(even):not(:first-child) {
+  clip-path: none;
 }
 
 
@@ -2333,6 +2347,8 @@ body.sitemap-body .latent-scrollzone {
    blockquote, or a raw .statband block. */
 .post-body p { margin: 0 0 var(--sp-4); }
 .post-body .lede { font-size: var(--t-lede); line-height: 1.5; color: var(--heading); }
+.post-body .post-note { border-left: 3px solid var(--accent); padding: var(--sp-2) 0 var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-5); color: var(--heading); }
+.post-body .post-note strong { color: var(--accent); }
 .post-body h2 { margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: 1px solid var(--hairline); font-size: var(--t-post-h2); }
 .post-body h3 { margin-top: var(--sp-6); font-size: var(--t-lede); color: var(--heading); }
 .post-body blockquote { font-size: var(--t-lede); line-height: 1.5; font-style: italic; color: var(--heading); margin: var(--sp-6) 0; padding: var(--sp-2) var(--sp-5); }

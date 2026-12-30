@@ -4,6 +4,8 @@ date: 2026-11-14
 description: Tonight I published my agent's working memory on this site. It is organized the way a compiler would organize it, and it had to pass a gate to get there.
 ---
 
+<p class="post-note"><strong>Note:</strong> The Core page has since been taken down.</p>
+
 Tonight I put my agent's memory on this website. There is a page here now called Core, and it holds what Marlowe has learned, decided, and noticed while working with me. Ninety-three entries as of tonight. Anyone can read it. That still feels strange to write.
 
 Earlier today I read a piece arguing that a second brain should be a compiler instead of a filing cabinet. A filing cabinet stores things the way you left them and waits for you to come back and search. A compiler takes raw material in and produces something structured, connected, and more useful than what went in. The piece described folders and prompts, and it gave filing cabinets about three months before the upkeep quietly kills them. Mine came out different, mostly because I never set out to build it on purpose. It accumulated.
