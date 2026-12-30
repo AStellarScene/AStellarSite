@@ -1777,7 +1777,7 @@ ATLAS_FIELD_TAG = "<script>" + ATLAS_FIELD_JS_FILE + "</script>"
 PROJECT_CARDS = [
     {"label": 'UWB Radar Research',
      "status": 'Now: Prototype',
-     "blurb": 'Ultra-wideband radar with presence detection, fall detection, and contactless vitals as targets.',
+     "blurb": 'Ultra-wideband radar research aimed at presence, fall, and contactless vital-sign detection.',
      "href": 'radar.html', "cta": 'View project &#8599;'},
     {"label": 'Caregiver Demo',
      "status": 'Now: Prototype, in usability testing',
@@ -1968,41 +1968,41 @@ project("lucent.html", "Lucent Launcher", "In development",
      "Microsoft sign-in held in the system keyring"])
 
 project("radar.html", "UWB Radar Research", "Prototype",
-    ["Ultra-wideband radar sensing on an NXP FRDM-RW612 host with SR250 shield. Vendor layer: on-chip presence detection, raw channel impulse response. Everything above it is built from channel data up.",
-     "Research focus: novel algorithm design. Targets: presence detection, fall detection, contactless vitals."],
-    ["Designed and built from the channel data up",
-     "Detailed scientific research: novel algorithm concepts"])
+    ["Ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield."],
+    ["Vendor layer: on-chip presence detection, raw channel impulse response",
+     "Everything above the vendor layer designed and built from the channel data up",
+     "Research focus: novel algorithm design",
+     "Targets: presence detection, fall detection, contactless vitals"])
 
 project("caregiver-demo.html", "Caregiver Demo", "Prototype, in usability testing",
-    ["Progressive disclosure UI: scattered medical device information, one interface. Essentials up front, glanceable under time pressure, depth below.",
-     "Built end to end, research through code, demonstrated live to executive leadership."],
-    ["Designed and built end to end, research through code"])
+    ["A progressive disclosure UI that consolidates scattered medical device information into one interface."],
+    ["Essentials up front, glanceable under time pressure, depth below",
+     "Designed and built end to end, research through code",
+     "Demonstrated live to executive leadership"])
 
 project("factory.html", "AI Software Factory", "Running",
-    ["A two-plant factory for agentic development, on my own process: internal projects on one agent harness, external projects chiefly on a second.",
-     "Teams work in stages: written briefs, acceptance checks, independent checking before acceptance. Spec, quality, budget, and publish gates stay with me."],
-    ["Releases in small staged increments, test suites designed up front"])
+    ["A two-plant factory for agentic development, on my own process. Internal projects run on one agent harness; external projects chiefly on a second."],
+    ["Teams work in stages: written briefs, acceptance checks, independent checking before acceptance",
+     "Spec, quality, budget, and publish gates stay with me",
+     "Releases in small staged increments, test suites designed up front"])
 
 project("longwire.html", "Longwire", "Built",
-    ["A Rust agent on the Mac streams the desktop to the iPhone.",
-     "Latency at game-streaming levels.",
-     "Becoming the remote harness for my local agents and their approval-gating engine: agent work steered and signed off from anywhere."],
-    ["Progressive web app first, with encryption",
-     "Rust agent on the Mac, no port forwarding",
+    ["A remote desktop, progressive web app first. A Rust agent on the Mac streams the desktop to the iPhone."],
+    ["Encrypted, with no port forwarding",
      "H.265 video with H.264 fallback",
-     "Touch-first control surface: cursor control and zooming"])
+     "Latency at game-streaming levels",
+     "Touch-first control surface: cursor control and zooming",
+     "Becoming the remote harness for my local agents and their approval-gating engine: agent work steered and signed off from anywhere"])
 
 project("caisson.html", "Caisson", "Built",
-    ["Longwire's peer, the traffic boundary. Longwire is the control plane.",
-     "Where it stands: built."],
+    ["Longwire's peer, the traffic boundary. Longwire is the control plane."],
     ["One crossing point: all agent traffic crosses one local gateway",
      "Policy decides: local open-weight model, cloud agent, or never leaves",
      "Every crossing logged with cost, latency, and policy decision",
      "Local work continues on local models if the cloud is unreachable"])
 
 project("manifest.html", "Manifest", "Built",
-    ["Third piece alongside Longwire and Caisson: one local store.",
-     "Where it stands: built."],
+    ["The third piece alongside Longwire and Caisson: one local store."],
     ["Every run recorded: brief, acceptance checks, checker verdicts, gate decisions, costs",
      "Caisson's crossing log lands in the same record",
      "Gate evidence packets assembled for Longwire from the record",
