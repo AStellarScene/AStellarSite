@@ -20,7 +20,7 @@
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
 <link rel="stylesheet" href="styles.css?v=155">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
-<link rel="stylesheet" href="photography.css?v=1">
+<link rel="stylesheet" href="photography.css?v=3">
 </head>
 <body>
 <canvas id="ambient" aria-hidden="true"></canvas>
@@ -62,7 +62,7 @@
           </div>
         </div>
         <p class="photo-live" id="pd-live" aria-live="polite">Sunset Through the Grass</p>
-        <div class="panel flow-panel">
+        <div class="flow-panel">
           <div class="pflow-scene">
             <div class="pflow-track" id="pflow-track" tabindex="0" aria-label="Photo flow: drag or swipe, tap a photo to view, or focus and use the arrow keys"></div>
           </div>
@@ -103,68 +103,302 @@
   var track = document.getElementById('pflow-track');
   if (!track) return;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var items = [], list = PHOTOS.slice(), current = -1, holdUntil = 0;
+  var list = PHOTOS.slice();
+  var items = [], centers = [], widths = [], loop = 0, gap = 24;
+  var pos = 0, vel = 0, current = 0, settled = true;
+  var mode = 'idle'; // idle, drag, settle, spin
+  var raf = 0, lastT = 0, holdUntil = 0;
   var live = document.getElementById('pd-live');
   var countEl = document.getElementById('pd-count');
+  var pane = { open: false, idx: 0, el: null, img: null, title: null, count: null };
+  var drag = null, dragged = false;
+  var spinDir = 0, keyHold = null, reduceHold = null;
+  var wheelVel = 0, wheelTimer = null, wheelLast = 0;
+  var settleFrom = 0, settleTo = 0, settleStart = 0, settleDur = 320, settleIdx = 0;
+  var settleEase = 'cubic';
+  var lastWarm = -1;
+  var N = list.length;
 
-  var animatingUntil = 0;
-  function center(idx, behavior) {
-    var it = items[idx];
-    if (!it) return;
-    var tr = track.getBoundingClientRect(), r = it.getBoundingClientRect();
-    animatingUntil = Date.now() + (behavior === 'auto' ? 60 : 480);
-    track.scrollTo({ left: track.scrollLeft + (r.left + r.width / 2) - (tr.left + tr.width / 2), behavior: behavior || 'smooth' });
+  function mod(i) { return ((i % N) + N) % N; }
+  function wrapPos(x) {
+    if (!loop) return 0;
+    x = x % loop;
+    if (x < 0) x += loop;
+    return x;
   }
-  function layout() {
-    var mid = track.scrollLeft + track.clientWidth / 2, best = -1, bestD = 1e9;
+  function circDelta(from, to) {
+    var d = wrapPos(to) - wrapPos(from);
+    if (d > loop / 2) d -= loop;
+    if (d < -loop / 2) d += loop;
+    return d;
+  }
+  function cardHeight() {
+    return window.matchMedia('(max-width: 760px)').matches ? 232 : 440;
+  }
+  function maxCardScale(w, stageW) {
+    var mobile = window.matchMedia('(max-width: 760px)').matches;
+    var maxW = stageW - (mobile ? 56 : 0);
+    return Math.min(1.13, maxW / Math.max(1, w));
+  }
+  function measure() {
+    var mobile = window.matchMedia('(max-width: 760px)').matches;
+    var h = cardHeight();
+    // Desktop gap is 24px on a 440px card. Keep at least that ratio
+    // on shorter cards so mobile spacing does not pack tighter.
+    gap = Math.max(mobile ? 18 : 24, 24 * h / 440);
+    var stageW = track.clientWidth || 1;
+    var x = 0;
+    widths = [];
+    centers = [];
+    list.forEach(function (p, i) {
+      var w = h * p.w / p.h;
+      widths[i] = w;
+      // Space by the largest rendered width, including the active scale,
+      // so a portrait card beside a landscape card keeps a real gap.
+      var slot = w * maxCardScale(w, stageW);
+      centers[i] = x + slot / 2;
+      x += slot + gap;
+      if (items[i]) {
+        items[i].style.width = w + 'px';
+        items[i].style.height = h + 'px';
+        items[i].style.marginLeft = (-w / 2) + 'px';
+      }
+    });
+    loop = x;
+  }
+  function nearestIndex(at) {
+    var best = 0, bestD = 1e9;
+    for (var i = 0; i < N; i++) {
+      var d = Math.abs(circDelta(at, centers[i]));
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+  function hold() { holdUntil = Date.now() + 10000; }
+  function warm(idx, dir) {
+    lastWarm = mod(idx);
+    for (var k = 0; k <= 4; k++) {
+      var i = mod(idx + dir * k);
+      var p = list[i];
+      if (items[i]) {
+        var photo = items[i].querySelector('img.pcov-photo');
+        var refl = items[i].querySelector('img.refl');
+        if (photo) { photo.loading = 'eager'; if (photo.decode) photo.decode().catch(function () {}); }
+        if (refl) { refl.loading = 'eager'; if (refl.decode) refl.decode().catch(function () {}); }
+      } else {
+        var img = new Image();
+        img.src = p.src;
+        if (img.decode) img.decode().catch(function () {});
+      }
+    }
+  }
+  function cardStep() { return loop / Math.max(1, N); }
+  function maxVel() { return 6.4 * cardStep() / 1000; }
+  function clipPage() {
+    if (document.querySelector('.photo-page-clip')) return;
+    var main = document.querySelector('main');
+    var footer = document.querySelector('.site-footer');
+    if (!main || !main.parentNode) return;
+    var shell = document.createElement('div');
+    shell.className = 'photo-page-clip';
+    main.parentNode.insertBefore(shell, main);
+    shell.appendChild(main);
+    if (footer) shell.appendChild(footer);
+  }
+  function announce(idx) {
+    var p = list[idx];
+    if (countEl) countEl.textContent = (idx + 1) + ' / ' + N;
+    if (live) live.textContent = p.title;
+  }
+  function layout(forceExact) {
+    var stageW = track.clientWidth;
+    var best = nearestIndex(pos);
+    if (forceExact) best = current;
     items.forEach(function (it, i) {
-      var c = it.offsetLeft + it.offsetWidth / 2;
-      var off = (c - mid) / it.offsetWidth;
+      var d = circDelta(pos, centers[i]);
+      if (forceExact && i === current) d = 0;
+      var off = d / Math.max(1, widths[i] * maxCardScale(widths[i], stageW));
       var aoff = Math.abs(off);
-      // Transform and z-index only: per-frame filters are what made the
-      // bookshelf janky, and the rule carries over. The centered photo
-      // also swells on a cosine falloff so the hierarchy reads at once.
       var sc = 1 + 0.13 * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(-1, Math.min(1, off))));
-      if (sc * it.offsetWidth > track.clientWidth) sc = track.clientWidth / it.offsetWidth; // the swell never pushes the centered photo past the stage edges
-      it.style.transform = 'rotateY(' + Math.max(-55, Math.min(55, off * -48)).toFixed(1) + 'deg) translateZ(' + (-Math.min(200, aoff * 70)).toFixed(0) + 'px) scale(' + sc.toFixed(3) + ')';
-      it.style.zIndex = String(100 - Math.round(aoff * 10));
+      var cap = maxCardScale(widths[i], stageW);
+      if (sc > cap) sc = cap;
+      if (forceExact && i === current) {
+        off = 0;
+        aoff = 0;
+        sc = cap;
+      }
+      var narrow = window.matchMedia('(max-width: 760px)').matches;
+      var maxRot = narrow ? 36 : 46;
+      var rot = Math.max(-maxRot, Math.min(maxRot, off * (narrow ? -32 : -40)));
+      if (forceExact && i === current) rot = 0;
+      // Push the card back by the depth its rotated edge swings forward,
+      // so the near edge cannot cross a neighbour's plane.
+      var swing = Math.abs(Math.sin(rot * Math.PI / 180)) * (widths[i] * sc / 2);
+      var tz = forceExact && i === current ? 0 : -(18 + swing);
+      it.style.transform = 'translateX(' + d.toFixed(2) + 'px) rotateY(' + rot.toFixed(2) + 'deg) translateZ(' + tz.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+      it.style.zIndex = String(2000 - Math.round(Math.abs(d)));
       var titleEl = it.querySelector('.pcov-title');
       if (titleEl && !reduced) {
-        // Parallax: the title lags the card, so it travels a little less.
         var lag = Math.max(-12, Math.min(12, off * 7));
         titleEl.style.setProperty('--title-lag', lag.toFixed(2) + 'px');
       }
-      if (aoff < bestD) { bestD = aoff; best = i; }
+      var vis = Math.abs(d) < stageW * 0.5 + widths[i];
+      it.style.visibility = vis ? 'visible' : 'hidden';
     });
-    if (best !== current && best >= 0) {
+    if (best !== current) {
       current = best;
       items.forEach(function (it, i) { it.classList.toggle('selected', i === current); });
-      var p = list[current];
-      if (countEl) countEl.textContent = (current + 1) + ' / ' + list.length;
-      if (live) live.textContent = p.title;
+      if (countEl) countEl.textContent = (current + 1) + ' / ' + N;
+      if (mode === 'spin' || mode === 'settle' || mode === 'drag') {
+        warm(current, vel < 0 || spinDir < 0 ? -1 : 1);
+      }
+    }
+    track.classList.toggle('settled', !!forceExact && mode === 'idle');
+    track.classList.toggle('spinning', mode === 'spin' || mode === 'coast');
+  }
+  function stopRaf() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  function tick(now) {
+    raf = 0;
+    if (!lastT) lastT = now;
+    var dt = Math.min(32, now - lastT);
+    lastT = now;
+    if (mode === 'spin') {
+      var cruise = 2.8 * cardStep() / 1000; // px per ms, a few cards a second
+      var targetV = spinDir * cruise;
+      vel += (targetV - vel) * Math.min(1, dt / 320);
+      pos = wrapPos(pos + vel * dt);
+      layout(false);
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    if (mode === 'settle') {
+      var t = Math.min(1, (now - settleStart) / settleDur);
+      var e = settleEase === 'quad' ? (1 - Math.pow(1 - t, 2)) : (1 - Math.pow(1 - t, 3));
+      pos = settleFrom + (settleTo - settleFrom) * e;
+      vel = 0;
+      layout(false);
+      if (t >= 1) finish(settleIdx);
+      else raf = requestAnimationFrame(tick);
+      return;
     }
   }
-  var ticking = false, settleTimer = null;
-  function onScroll() {
-    if (track.scrollTop !== 0) track.scrollTop = 0; // the stage never scrolls vertically; reflections overflow downward and focus jumps must not shift the row
-    if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; layout(); }); }
-    // Settle: once scrolling rests, glide the nearest photo the last bit
-    // into center. CSS snap fought the scripted centering, so JS owns it.
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(function () {
-      if (Date.now() < animatingUntil || pane.open) return;
-      if (current >= 0) {
-        var it = items[current], tr = track.getBoundingClientRect(), r = it.getBoundingClientRect();
-        if (Math.abs((r.left + r.width / 2) - (tr.left + tr.width / 2)) > 3) center(current);
-      }
-    }, 150);
+  function kick() {
+    if (!raf) { lastT = 0; raf = requestAnimationFrame(tick); }
   }
-  track.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  function finish(idx) {
+    idx = mod(idx);
+    current = idx;
+    pos = centers[idx];
+    vel = 0;
+    mode = 'idle';
+    settled = true;
+    stopRaf();
+    items.forEach(function (it, i) { it.classList.toggle('selected', i === current); });
+    layout(true);
+    announce(current);
+    warm(current, 1);
+    warm(current, -1);
+  }
+  function beginSettleTo(idx, dest, v0) {
+    idx = mod(idx);
+    settleIdx = idx;
+    settleFrom = pos;
+    settleTo = dest;
+    settleStart = performance.now();
+    var dist = Math.abs(dest - pos);
+    var speed = Math.abs(v0);
+    settled = false;
+    if (reduced) { finish(idx); return; }
+    if (speed > 0.2 && dist > 2) {
+      // Quadratic ease-out starts at slope 2, so duration 2*dist/speed
+      // leaves the card at the release speed and stops on the target.
+      settleEase = 'quad';
+      settleDur = Math.max(320, Math.min(2600, 2 * dist / speed));
+    } else {
+      settleEase = 'cubic';
+      settleDur = Math.max(250, Math.min(380, 250 + dist * 0.18));
+    }
+    mode = 'settle';
+    kick();
+  }
+  function beginSettle(idx) {
+    idx = mod(idx);
+    beginSettleTo(idx, pos + circDelta(pos, centers[idx]), 0);
+  }
+  function step(dir) {
+    hold();
+    beginSettle(mod(current + dir));
+  }
+  function startSpin(dir) {
+    if (reduced) return;
+    hold();
+    spinDir = dir;
+    mode = 'spin';
+    settled = false;
+    warm(current, dir);
+    kick();
+  }
+  function stopReduceHold() {
+    if (reduceHold) { clearInterval(reduceHold); reduceHold = null; }
+  }
+  function startReduceHold(dir) {
+    stopReduceHold();
+    step(dir);
+    reduceHold = setInterval(function () { step(dir); }, 460);
+  }
+  function releaseSpin() {
+    if (mode !== 'spin') return;
+    var v = vel;
+    spinDir = 0;
+    releaseMomentum(v);
+  }
+  function directedDest(from, idx, travel) {
+    var base = centers[idx];
+    if (!loop) return base;
+    if (Math.abs(travel) < 10) return from + circDelta(from, base);
+    var projected = from + travel;
+    var n = Math.round((projected - base) / loop);
+    var dest = base + n * loop;
+    if (travel > 0 && dest < from - 0.5) dest += loop;
+    if (travel < 0 && dest > from + 0.5) dest -= loop;
+    return dest;
+  }
+  function releaseMomentum(vx) {
+    // vx is gallery velocity in px/ms. A hard flick keeps going in
+    // that direction, including across the wrap, and the landing card
+    // is chosen from the projected stop so the ease ends on it.
+    var cap = maxVel();
+    if (vx > cap) vx = cap;
+    if (vx < -cap) vx = -cap;
+    vel = vx;
+    if (reduced || Math.abs(vx) < 0.16) {
+      beginSettle(nearestIndex(pos));
+      return;
+    }
+    var stepPx = cardStep();
+    var vCards = Math.abs(vx) * 1000 / stepPx;
+    // Slow flicks travel a card or two. A flick near the cap can
+    // cross most of the loop and wrap, without becoming unreadable.
+    var cards = Math.min(14, Math.max(1, vCards * vCards / 3.1));
+    var travel = (vx < 0 ? -1 : 1) * cards * stepPx;
+    var idx = nearestIndex(pos + travel);
+    var dest = directedDest(pos, idx, travel);
+    if (vx > 0 && dest < pos + 4) {
+      idx = mod(idx + 1);
+      dest = directedDest(pos, idx, travel + stepPx);
+    } else if (vx < 0 && dest > pos - 4) {
+      idx = mod(idx - 1);
+      dest = directedDest(pos, idx, travel - stepPx);
+    }
+    beginSettleTo(idx, dest, vx);
+  }
+  function releaseDrag(vx) {
+    releaseMomentum(vx);
+  }
 
-  function hold() { holdUntil = Date.now() + 10000; }
-  function build(filter) {
-    list = PHOTOS.filter(function (p) { return filter === 'all' || p.group === filter; });
+  function build() {
     track.innerHTML = '';
     items = list.map(function (p, i) {
       var b = document.createElement('button');
@@ -176,6 +410,7 @@
       img.className = 'pcov-photo';
       img.src = p.src; img.alt = ''; img.draggable = false;
       img.loading = i < 4 ? 'eager' : 'lazy';
+      img.decoding = 'async';
       b.appendChild(img);
       var fade = document.createElement('span');
       fade.className = 'pcov-fade';
@@ -193,139 +428,168 @@
       b.appendChild(refl);
       b.addEventListener('click', function () {
         if (dragged) { dragged = false; return; }
-        hold(); center(i, 'auto'); openPane(i);
+        hold();
+        beginSettle(i);
+        openPane(i);
       });
       track.appendChild(b);
       return b;
     });
-    current = -1;
-    requestAnimationFrame(function () { track.scrollLeft = 0; center(0, 'auto'); layout(); });
+    measure();
+    clipPage();
+    current = 0;
+    pos = centers[0];
+    finish(0);
   }
-  ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { track.addEventListener(ev, hold, { passive: true }); });
-  // Wheel routing — each axis does its own job:
-  // - Trackpad sideways swipe: the flow glides on deltaX, and the events
-  //   are captured whole so the page never moves mid-gesture.
-  // - Trackpad vertical scroll: never intercepted. The page scrolls and
-  //   the flow is pinned, so diagonal drift can't wiggle it.
-  // - Mouse wheel (line/page mode, or a coarse full-size first step):
-  //   vertical notches convert to a sideways glide — a wheel has no
-  //   sideways to give.
-  // The axis is judged once per gesture from its first deltas and held
-  // until the stream goes quiet (~140ms); judging event-by-event
-  // flip-flopped on diagonal trackpad input. While the viewing pane is
-  // open the wheel is ignored entirely.
-  var wheelTarget = null, wheelRaf = null;
-  var gesture = null, gestureTimer = null;
-  function stopWheel() {
-    wheelTarget = null;
-    if (wheelRaf) { cancelAnimationFrame(wheelRaf); wheelRaf = null; }
-  }
-  function stepWheel() {
-    if (wheelTarget === null) { wheelRaf = null; return; }
-    if (typeof pane !== 'undefined' && pane && pane.open) { stopWheel(); return; }
-    var diff = wheelTarget - track.scrollLeft;
-    if (Math.abs(diff) < 0.6) {
-      track.scrollLeft = wheelTarget;
-      wheelTarget = null;
-      wheelRaf = null;
-      return;
-    }
-    track.scrollLeft += diff * 0.22;
-    wheelRaf = requestAnimationFrame(stepWheel);
-  }
-  function armGesture() {
-    clearTimeout(gestureTimer);
-    gestureTimer = setTimeout(function () { gesture = null; }, 140);
-  }
-  track.addEventListener('wheel', function (e) {
-    if (typeof pane !== 'undefined' && pane && pane.open) return;
-    if (e.ctrlKey) return; // trackpad pinch-zoom: not ours to take
-    var dx = e.deltaX, dy = e.deltaY;
-    if (e.deltaMode === 1) { dx *= 24; dy *= 24; }              // lines to px
-    else if (e.deltaMode === 2) { dx *= track.clientWidth; dy *= track.clientWidth; }
-    armGesture();
-    if (!gesture) {
-      gesture = { ax: 0, ay: 0, bx: 0, by: 0, axis: null,
-                  mouse: e.deltaMode !== 0 || Math.abs(e.deltaY) >= 50 || Math.abs(e.deltaX) >= 50,
-                  left: track.scrollLeft };
-    }
-    var g = gesture;
-    g.ax += Math.abs(dx); g.ay += Math.abs(dy); g.bx += dx; g.by += dy;
-    if (!g.axis) {
-      if (!g.mouse && Math.max(g.ax, g.ay) < 8) return;  // too small to judge yet
-      g.axis = g.ax > g.ay ? 'x' : (g.mouse ? 'convert' : 'y');
-      if (g.axis === 'y') stopWheel();                   // a page scroll cancels any glide
-      dx = g.bx; dy = g.by;                              // spend the buffered deltas whole
-    }
-    if (g.axis === 'y') {
-      if (track.scrollLeft !== g.left) track.scrollLeft = g.left;
-      return;
-    }
-    var d = g.axis === 'x' ? dx : dy;
-    if (!d) return;
-    var max = track.scrollWidth - track.clientWidth;
-    if (max <= 0) return;
-    var base = wheelTarget !== null ? wheelTarget : track.scrollLeft;
-    var target = Math.max(0, Math.min(max, base + d));
-    if (Math.abs(target - track.scrollLeft) < 1) { stopWheel(); return; }
-    e.preventDefault();
-    hold();
-    wheelTarget = target;
-    if (reduced) {
-      track.scrollLeft = wheelTarget;
-      wheelTarget = null;
-      return;
-    }
-    if (!wheelRaf) wheelRaf = requestAnimationFrame(stepWheel);
-  }, { passive: false });
-  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
-    track.addEventListener(ev, stopWheel, { passive: true });
-  });
-  function stepBy(dir) {
-    hold();
-    if (dir < 0) center(Math.max(0, current - 1));
-    else center(Math.min(items.length - 1, current + 1));
-  }
-  track.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight') { stepBy(1); e.preventDefault(); }
-    if (e.key === 'ArrowLeft') { stepBy(-1); e.preventDefault(); }
-  });
-  document.getElementById('pd-prev').addEventListener('click', function () { stepBy(-1); });
-  document.getElementById('pd-next').addEventListener('click', function () { stepBy(1); });
-  // Mouse drag: touch already pans the overflow track. A short move
-  // still counts as a tap so tap-to-view keeps working.
-  var drag = null, dragged = false;
-  track.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'touch' || e.button) return;
-    drag = { x: e.clientX, left: track.scrollLeft, id: e.pointerId };
+
+  function onPointerDown(e) {
+    if (pane.open) return;
+    if (e.pointerType === 'mouse' && e.button) return;
+    stopRaf();
+    mode = 'drag';
+    settled = false;
     dragged = false;
-  });
-  track.addEventListener('pointermove', function (e) {
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pos: pos, t: performance.now(), vx: 0, axis: null };
+    try { track.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function onPointerMove(e) {
     if (!drag || e.pointerId !== drag.id) return;
     var dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 5) dragged = true;
-    if (!dragged) return;
+    var dy = e.clientY - drag.y;
+    if (!drag.axis) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    if (drag.axis !== 'x') return;
+    e.preventDefault();
+    dragged = true;
     hold();
-    track.scrollLeft = drag.left - dx;
-  });
-  function endDrag(e) {
-    if (!drag || (e && e.pointerId !== drag.id)) return;
-    drag = null;
+    var now = performance.now();
+    var dt = Math.max(8, now - drag.t);
+    var next = drag.pos - dx;
+    var instant = (next - pos) / dt;
+    drag.vx = drag.vx * 0.35 + instant * 0.65;
+    drag.t = now;
+    pos = wrapPos(next);
+    vel = drag.vx;
+    layout(false);
   }
-  track.addEventListener('pointerup', endDrag);
-  track.addEventListener('pointercancel', endDrag);
-  document.addEventListener('keydown', function (e) {
+  function onPointerUp(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var vx = drag.axis === 'x' ? drag.vx : 0;
+    if (performance.now() - drag.t > 90) vx = 0;
+    var wasDrag = dragged && drag.axis === 'x';
+    drag = null;
+    if (!wasDrag) {
+      if (mode === 'drag') finish(current);
+      return;
+    }
+    releaseDrag(vx);
+  }
+  track.addEventListener('pointerdown', onPointerDown);
+  track.addEventListener('pointermove', onPointerMove);
+  track.addEventListener('pointerup', onPointerUp);
+  track.addEventListener('pointercancel', onPointerUp);
+
+  track.addEventListener('wheel', function (e) {
+    if (pane.open || e.ctrlKey) return;
+    var dx = e.deltaX, dy = e.deltaY;
+    if (e.deltaMode === 1) { dx *= 24; dy *= 24; }
+    else if (e.deltaMode === 2) { dx *= track.clientWidth; dy *= track.clientWidth; }
+    var use = Math.abs(dx) > Math.abs(dy) ? dx : ((e.deltaMode !== 0 || Math.abs(dy) >= 50) ? dy : 0);
+    if (!use) return;
+    e.preventDefault();
+    hold();
+    stopRaf();
+    mode = 'drag';
+    settled = false;
+    var now = performance.now();
+    var dt = Math.max(8, now - (wheelLast || now));
+    wheelVel = use / dt;
+    wheelLast = now;
+    pos = wrapPos(pos + use);
+    layout(false);
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(function () {
+      releaseDrag(wheelVel);
+      wheelVel = 0;
+    }, reduced ? 40 : 90);
+  }, { passive: false });
+
+  function bindArrow(btn, dir) {
+    var timer = null, held = false, downAt = 0;
+    function clear() {
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      downAt = performance.now();
+      held = false;
+      clear();
+      timer = setTimeout(function () {
+        held = true;
+        if (reduced) startReduceHold(dir);
+        else startSpin(dir);
+      }, 250);
+    });
+    function release() {
+      clear();
+      if (held) {
+        held = false;
+        if (reduced) stopReduceHold();
+        else releaseSpin();
+      } else if (downAt) {
+        step(dir);
+      }
+      downAt = 0;
+    }
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('pointerleave', function () {
+      if (downAt) release();
+    });
+    btn.addEventListener('click', function (e) { e.preventDefault(); });
+  }
+  bindArrow(document.getElementById('pd-prev'), -1);
+  bindArrow(document.getElementById('pd-next'), 1);
+
+  function onKeyDown(e) {
     if (pane.open) return;
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.target === track) return;
-    stepBy(e.key === 'ArrowRight' ? 1 : -1);
     e.preventDefault();
+    var dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (e.repeat || keyHold) return;
+    keyHold = { dir: dir, spun: false, timer: setTimeout(function () {
+      if (!keyHold) return;
+      keyHold.spun = true;
+      if (reduced) startReduceHold(dir);
+      else startSpin(dir);
+    }, 250) };
+  }
+  function onKeyUp(e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (!keyHold) return;
+    clearTimeout(keyHold.timer);
+    if (keyHold.spun) {
+      if (reduced) stopReduceHold();
+      else releaseSpin();
+    } else {
+      step(keyHold.dir);
+    }
+    keyHold = null;
+  }
+  document.addEventListener('keydown', onKeyDown);
+  document.addEventListener('keyup', onKeyUp);
+
+  window.addEventListener('resize', function () {
+    var idx = current;
+    measure();
+    finish(idx);
   });
 
   // --- Full viewing pane -------------------------------------------------
-  var pane = { open: false, idx: 0, el: null, img: null, title: null, count: null };
   function paneEndRect(p) {
     var vw = window.innerWidth, vh = window.innerHeight;
     var maxW = vw * 0.92, maxH = vh * 0.78;
@@ -355,35 +619,35 @@
     document.addEventListener('keydown', function (e) {
       if (!pane.open) return;
       if (e.key === 'Escape') closePane();
-      if (e.key === 'ArrowRight') paneShow(Math.min(items.length - 1, pane.idx + 1));
-      if (e.key === 'ArrowLeft') paneShow(Math.max(0, pane.idx - 1));
+      if (e.key === 'ArrowRight') paneShow(mod(pane.idx + 1));
+      if (e.key === 'ArrowLeft') paneShow(mod(pane.idx - 1));
     });
   }
   function paneShow(idx) {
-    pane.idx = idx;
-    var p = list[idx];
-    pane.img.src = list[idx].src;
+    pane.idx = mod(idx);
+    var p = list[pane.idx];
+    pane.img.src = p.src;
     pane.img.alt = p.alt;
     pane.title.textContent = p.title;
-    pane.count.textContent = (idx + 1) + ' / ' + list.length;
+    pane.count.textContent = (pane.idx + 1) + ' / ' + N;
     setRect(pane.img, paneEndRect(p));
   }
   function openPane(idx) {
     if (!pane.el) buildPane();
-    var p = list[idx], itemImg = items[idx].querySelector('img.pcov-photo') || items[idx].querySelector('img');
+    idx = mod(idx);
+    var p = list[idx], itemImg = items[idx].querySelector('img.pcov-photo');
     var start = itemImg.getBoundingClientRect();
     pane.open = true;
     holdUntil = Date.now() + 60000;
     pane.el.style.display = 'block';
     pane.img.src = p.src; pane.img.alt = p.alt;
     pane.title.textContent = p.title;
-    pane.count.textContent = (idx + 1) + ' / ' + list.length;
+    pane.count.textContent = (idx + 1) + ' / ' + N;
     pane.idx = idx;
-    if (reduced) {
-      setRect(pane.img, paneEndRect(p));
-    } else {
+    if (reduced) setRect(pane.img, paneEndRect(p));
+    else {
       setRect(pane.img, { left: start.left, top: start.top, width: start.width, height: start.height });
-      void pane.img.offsetWidth; // commit the start rect, then fly
+      void pane.img.offsetWidth;
       setRect(pane.img, paneEndRect(p));
     }
     requestAnimationFrame(function () { pane.el.classList.add('open'); });
@@ -393,17 +657,15 @@
     if (!pane.open) return;
     pane.open = false;
     hold();
-    center(pane.idx, 'auto');
-    var itemImg = items[pane.idx].querySelector('img.pcov-photo') || items[pane.idx].querySelector('img');
+    finish(pane.idx);
+    var itemImg = items[pane.idx].querySelector('img.pcov-photo');
     var back = itemImg.getBoundingClientRect();
     if (!reduced) setRect(pane.img, { left: back.left, top: back.top, width: back.width, height: back.height });
     pane.el.classList.remove('open');
     document.body.style.overflow = '';
     setTimeout(function () { if (!pane.open) pane.el.style.display = 'none'; }, reduced ? 0 : 340);
   }
-  build('all');
-  // Deep link (from Atlas): #photo-<slug> opens that photo directly in
-  // the viewing pane instead of just landing on the gallery.
+  build();
   (function () {
     var m = /^#photo-(.+)$/.exec(location.hash || '');
     if (!m) return;
@@ -414,13 +676,13 @@
     if (idx < 0) return;
     hold();
     requestAnimationFrame(function () {
-      requestAnimationFrame(function () { center(idx, 'auto'); openPane(idx); });
+      requestAnimationFrame(function () { finish(idx); openPane(idx); });
     });
   })();
   if (!reduced) {
     setInterval(function () {
-      if (document.hidden || Date.now() < holdUntil || items.length < 2) return;
-      center((current + 1) % items.length);
+      if (document.hidden || pane.open || mode !== 'idle' || Date.now() < holdUntil || N < 2) return;
+      beginSettle(mod(current + 1));
     }, 5000);
   }
 })();
