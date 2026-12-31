@@ -581,8 +581,6 @@ def parse_args():
     p.add_argument("--themes", default="dark,light")
     p.add_argument("--pages", default="", help="Optional comma-separated page subset")
     p.add_argument("--assertions-only", action="store_true")
-    p.add_argument("--skip-base-assertions", action="store_true",
-                   help="Record base screenshots/assertions but fail only on head")
     return p.parse_args()
 
 
@@ -654,8 +652,21 @@ def main():
                     pw, browser_name, base_url, pages, out_dir, "base", assertions_js, freeze_js
                 )
                 base_results.extend(recs)
-                if not args.skip_base_assertions:
-                    failures.extend(fails)
+                # Base failures are recorded for the report, but the check
+                # fails on head assertions so a fix PR is not blocked by
+                # bugs that already exist on main.
+                for fail in fails:
+                    fail = dict(fail)
+                    fail["side"] = "base"
+                    warnings.append({
+                        "code": "base-" + fail.get("code", "assert"),
+                        "message": fail.get("message", ""),
+                        "page": fail.get("page"),
+                        "browser": fail.get("browser"),
+                        "width": fail.get("width"),
+                        "theme": fail.get("theme"),
+                        "side": "base",
+                    })
                 warnings.extend(warns)
                 log("Capturing head in %s" % browser_name)
                 recs, fails, warns = capture_side(
