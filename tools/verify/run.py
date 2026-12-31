@@ -399,7 +399,13 @@ def capture_page(page, base_url, name, browser_name, width, theme, out_dir, side
     try:
         page.goto(base_url + name, wait_until="networkidle", timeout=NAV_TIMEOUT_MS)
         page.evaluate("() => document.fonts && document.fonts.ready")
-        page.wait_for_timeout(150)
+        page.evaluate(
+            """() => Promise.race([
+              Promise.all([...document.images].map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => { img.onload = img.onerror = resolve; }))),
+              new Promise((resolve) => setTimeout(resolve, 2000))
+            ])"""
+        )
+        page.wait_for_timeout(200)
         page.evaluate(
             """() => {
               document.querySelectorAll('section, .card, .panel, .post-card, article').forEach((el) => el.classList.add('in'));
@@ -419,7 +425,8 @@ def capture_page(page, base_url, name, browser_name, width, theme, out_dir, side
                 "theme": theme,
                 "side": side,
             })
-        # Nav / menus
+        page.screenshot(path=str(shot_path), full_page=False, timeout=NAV_TIMEOUT_MS)
+        # Nav / menus after the screenshot so open menus do not enter the diff.
         nav_fail = check_nav(page, width)
         if nav_fail:
             failures.append({
@@ -431,7 +438,6 @@ def capture_page(page, base_url, name, browser_name, width, theme, out_dir, side
                 "theme": theme,
                 "side": side,
             })
-        page.screenshot(path=str(shot_path), full_page=False, timeout=NAV_TIMEOUT_MS)
     except Exception as exc:
         failures.append({
             "code": "visit",
@@ -504,7 +510,7 @@ def check_nav(page, width):
             if toggle.count() == 0:
                 return "Mobile menu button is missing"
             toggle.click(timeout=3000)
-            page.wait_for_timeout(80)
+            page.wait_for_timeout(200)
             opened = page.evaluate(
                 """() => {
                   const nav = document.querySelector('#site-nav, .site-header nav');
@@ -524,7 +530,7 @@ def check_nav(page, width):
         if btn.count() == 0:
             return "Personal menu button is missing"
         btn.click(timeout=3000)
-        page.wait_for_timeout(80)
+        page.wait_for_timeout(250)
         opened = page.evaluate(
             """() => {
               const drop = document.querySelector('.nav-dropdown');
@@ -532,7 +538,7 @@ def check_nav(page, width):
               if (!drop) return 'Personal dropdown missing';
               const s = getComputedStyle(drop);
               const r = drop.getBoundingClientRect();
-              const open = (item && item.classList.contains('open')) || (s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.5);
+              const open = (item && item.classList.contains('open')) || (s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.5 && s.display !== 'none');
               if (!open || r.height < 20) return 'Personal dropdown did not open';
               const links = [...drop.querySelectorAll('a')].filter(a => a.getBoundingClientRect().height > 0);
               if (links.length < 2) return 'Personal dropdown opened without links';

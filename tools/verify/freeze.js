@@ -6,7 +6,18 @@
     return s / 4294967296;
   };
 
+  const style = document.createElement("style");
+  style.setAttribute("data-verify-freeze", "1");
+  style.textContent = "*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important} .hero-orbit{transform:none!important}";
+
+  const attach = () => {
+    const root = document.head || document.documentElement;
+    if (!root) return;
+    if (!root.contains(style)) root.appendChild(style);
+  };
+
   const pause = () => {
+    attach();
     try {
       document.getAnimations({ subtree: true }).forEach((a) => {
         try { a.pause(); } catch (e) {}
@@ -17,6 +28,7 @@
     });
   };
 
+  attach();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", pause);
   } else {
