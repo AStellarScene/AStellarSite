@@ -6,9 +6,9 @@ description: Every page on this site comes out of a single Python program. As of
 
 ## How a page gets made
 
-There is no CMS behind this site, and no build server. Every page, the home page, the projects, the bookshelf, the Dreamscape, the Atlas, is written out by one Python program. I change the program, run it, and push what it produces. If a page looks wrong, the bug is in the generator, and fixing it there fixes it everywhere.
+There is no CMS behind this site, and no build server. Every page, the home page, the projects, the bookshelf, the Atlas, is written out by one Python program. I change the program, run it, and push what it produces. If a page looks wrong, the bug is in the generator, and fixing it there fixes it everywhere.
 
-The Atlas is the clearest example. Nobody places those points by hand. The generator reads the site's own content (every photo, book, artwork, and project) and puts a point in the nebula for each one. Add a book to the shelf and the map grows a point the next time the site builds.
+The Atlas is the clearest example. Nobody places those points by hand. The generator reads the site's own content (every photo, book, and project) and puts a point in the nebula for each one. Add a book to the shelf and the map grows a point the next time the site builds.
 
 ## Now the blog too
 

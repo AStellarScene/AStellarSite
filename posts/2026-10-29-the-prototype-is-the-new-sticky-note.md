@@ -18,9 +18,9 @@ That has inverted. Implementation is cheap now, not cheaper, cheap, the way stic
 
 ## Thursday collapsed
 
-The tools I've adopted in the last year inverted that. Building the fake is now the cheap part, sometimes the cheapest part of the whole loop. This website's hardest visual problem, a seam between two worlds rendered in a shader, went through half a dozen serious attempts in a single day: each one built, shipped, and looked at on a real phone, then kept or thrown away. My resume stopped being a document I edit and became a small system I regenerate. A few years ago, at my skill level, working alone, none of that was slower. It was impossible.
+The tools I've adopted in the last year inverted that. Building the fake is now the cheap part, sometimes the cheapest part of the whole loop. This website's Atlas went through half a dozen serious attempts in a single day: each one built, shipped, and looked at on a real phone, then kept or thrown away. My resume stopped being a document I edit and became a small system I regenerate. A few years ago, at my skill level, working alone, none of that was slower. It was impossible.
 
-So the mechanism itself changed. The sticky note didn't die; it got promoted. The prototype is the new sticky note: cheap enough to be disposable, real enough to argue with. Discussion used to happen *about* representations: sketches of a seam, notes describing a screen. Now it happens inside the medium. You don't sketch the seam. You build six seams and judge them on the phone, where they'll actually live.
+So the mechanism itself changed. The sticky note didn't die; it got promoted. The prototype is the new sticky note: cheap enough to be disposable, real enough to argue with. Discussion used to happen *about* representations: sketches of a map, notes describing a screen. Now it happens inside the medium. You don't sketch the map. You build six versions and judge them on the phone, where they'll actually live.
 
 That's why, when the course schedules a full day for the prototype, I can feel the ground shift. Thursday fits in an afternoon now. Thursday fits between dinner and bed.
 

@@ -13,7 +13,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
    share one frosted-glass treatment over a living ambient (a breathing
    beam and drifting specks), so the glass always has light to blur.
    Base #0A0A0A, text #F2F2F2 / #C9C9C9, one hero-hue accent #CE5C69.
-   Content itself (photos, covers, Atlas fog, Dreamscape worlds) stays
+   Content itself (photos, covers, Atlas fog) stays
    unglassed and keeps its own color.
    Tokens: --accent = labels/links/focus. --status = status lines only. */
 
@@ -83,7 +83,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
   --t-display: 32px;
   /* Motion: one signature curve and three durations carry every
      chrome transition (nav, buttons, links, cards, dropdown, reveal).
-     Canvas-internal animation (Atlas, Dreamscape) keeps its own. */
+     Canvas-internal animation (Atlas) keeps its own. */
   --ease-sig: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-1: 120ms;
   --dur-2: 280ms;
@@ -147,8 +147,8 @@ body {
 /* Ambient canvas (JS): a breathing diagonal beam and drifting specks
    behind every content page, so the glass panels have moving light to
    blur. Fixed, behind main and the footer; the header pill floats
-   above it. Atlas and Dreamscape run their own full-page canvases and
-   never get this element. */
+   above it. Atlas runs its own full-page canvas and
+   never gets this element. */
 #ambient {
   position: fixed;
   inset: 0;
@@ -248,7 +248,7 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
   color: var(--heading);
 }
 /* The fixed header overlays the page top, so main carries the offset.
-   Pages whose header stays in flow (Atlas, Dreamscape) or whose first
+   Pages whose header stays in flow (Atlas) or whose first
    block is the full-screen hero opt out. */
 main.wrap { padding-top: calc(var(--sp-4) + var(--pill-h) + var(--sp-4)); }
 @media (max-width: 760px) {
@@ -1163,7 +1163,7 @@ section.hero {
 
 /* Frosted glass is the button standard (Adam, 2026-10-26): a translucent
    tint in the button's own color, a backdrop blur, and a lit top edge.
-   Applies to UI chrome only — book covers, photos, and artwork slices
+   Applies to UI chrome only — book covers and photos
    are content, not buttons, and stay unglassed. */
 .pill, .chip, .nav-toggle, .pd-arrow, .fc-arrow, .pane-close {
   backdrop-filter: blur(10px) saturate(1.4);
@@ -1932,8 +1932,8 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Scroll reveal: sections start lowered and transparent, and rise in
    once as they enter the viewport (JS adds .rv-on to <html>, then .in
-   per section). The hero and the live-canvas pages (Atlas, Dreamscape)
-   are exempt: their sections are overlay heads and worlds over a live
+   per section). The hero and the live-canvas page (Atlas)
+   are exempt: their sections are overlay heads over a live
    canvas and must be present from the first frame. */
 html.rv-on main section { opacity: 0; transform: translateY(14px); }
 html.rv-on main section.in {
@@ -1974,7 +1974,7 @@ html.rv-on main:has(> #latent-map) .panel { opacity: 1; transform: none; }
    Light mode (Adam, 2026-11-17): full monochrome. Graphite ink on
    graph paper, white glass, gray structure. Color stays where it
    already lives: inside content (hero liquid, photos, covers, the
-   Atlas and Dreamscape canvases). Chrome carries no hue at all:
+   Atlas canvas). Chrome carries no hue at all:
    --accent remaps to graphite, so every label, link, rail and focus
    ring goes monochrome with one move. Dark-content zones (the hero
    pane) re-scope their own tokens back to the dark values. */
@@ -2171,9 +2171,8 @@ html[data-theme="light"] .map-group li a:hover { color: var(--heading); }
    vocabulary is the site's own Atlas linework (rings, nodes,
    links) extended into layout. Chrome only: content keeps its
    own color, the accent is spent on one node, and no surface
-   gains a texture. Scoped to main.atlas so the Atlas map page
-   and Dreamscape, which run their own full-page canvases, keep
-   their own composition. */
+   gains a texture. Scoped to main.atlas so the Atlas map page,
+   which runs its own full-page canvas, keeps its own composition. */
 :root { --tick: rgba(var(--rgb-white), 0.30); --tick-hero: rgba(var(--rgb-white), 0.34); }
 html[data-theme="light"] { --tick: rgba(var(--rgb-ink), 0.32); }
 
