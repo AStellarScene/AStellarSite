@@ -314,7 +314,9 @@ main:has(> #latent-map) { padding-top: 0; }
   background: none;
   border: 0;
   margin-left: var(--sp-5);
-  padding: var(--sp-2) var(--sp-1);
+  /* The caret's ink sits right of the label group. Shift the pair
+     1px left without changing the trigger's box. */
+  padding: var(--sp-2) calc(var(--sp-1) + 1px) var(--sp-2) calc(var(--sp-1) - 1px);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -581,7 +583,11 @@ section.hero {
 .pill {
   display: inline-block;
   min-height: 44px;
-  padding: var(--sp-2) var(--sp-5);
+  /* Titillium Web's ascent is taller than its descent, so equal
+     padding leaves the label above the pill center. Safari sits the
+     caps higher than Chrome; 2.2px splits that difference and keeps
+     the total padding, and the pill height, unchanged. */
+  padding: calc(var(--sp-2) + 2.2px) calc(var(--sp-5) - 0.6px) calc(var(--sp-2) - 2.2px) calc(var(--sp-5) + 0.6px);
   border-radius: 999px;
   border: 1px solid rgba(var(--rgb-white), 0.22);
   color: var(--heading);
@@ -1098,6 +1104,12 @@ section.hero {
   line-height: 1;
   padding: 0;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* The chevron glyph sits low in Safari. A 3px bottom pad lifts it
+     by 1.5px without changing the 44px circle. */
+  padding-bottom: 3px;
 }
 .pd-arrow:hover, .fc-arrow:hover { border-color: var(--accent); color: var(--accent); }
 .fc-title { margin: var(--sp-2) 0 0; font-family: var(--sans); font-size: var(--t-lede); font-weight: 600; line-height: 1.15; color: var(--heading); }
@@ -1193,6 +1205,12 @@ section.hero {
   font-size: var(--t-h2);
   line-height: 1;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  /* The multiplication sign sits low in Safari. Lift it 1px. */
+  padding-bottom: 2px;
 }
 .pane-close:hover { border-color: var(--accent); color: var(--accent); }
 
