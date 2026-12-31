@@ -50,6 +50,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
      starts are the same value. */
   --pill-h: 58.75px;
   --pill-h-m: 66px;
+  /* Gap from the viewport top to the nav pill. The gap from the
+     pill bottom to the first heading's cap ink is three times this value. */
+  --nav-edge: var(--sp-4);
+  --nav-content-gap: calc(var(--nav-edge) * 3);
   /* Spacing scale, 4px base: margins, padding and gaps derive from
      these steps. Larger one-off offsets (cover-flow stage geometry)
      stay literal by exception. */
@@ -199,7 +203,7 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
   /* The pill is the resting geometry too, not just the condensed one:
      the bar's glass and cursor glow are contained in the pill shape
      at all times, never a full-width rectangle. */
-  margin-top: var(--sp-4);
+  margin-top: var(--nav-edge);
   padding: var(--sp-2) var(--sp-4);
   border-radius: 999px;
   background: transparent;
@@ -246,7 +250,7 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
   --nav-glass-solid: rgb(var(--rgb-raised));
 }
 .site-header.condensed .header-inner {
-  margin-top: var(--sp-4);
+  margin-top: var(--nav-edge);
   padding: var(--sp-2) var(--sp-4);
   border-radius: 999px;
   border-color: var(--nav-glass-border);
@@ -275,9 +279,9 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
 /* The fixed header overlays the page top, so main carries the offset.
    Pages whose header stays in flow (Atlas) or whose first
    block is the full-screen hero opt out. */
-main.wrap { padding-top: calc(var(--sp-4) + var(--pill-h) + var(--sp-4)); }
+main.wrap { padding-top: calc(var(--nav-edge) + var(--pill-h) + var(--nav-content-gap)); }
 @media (max-width: 760px) {
-  main.wrap { padding-top: calc(var(--sp-4) + var(--pill-h-m) + var(--sp-4)); }
+  main.wrap { padding-top: calc(var(--nav-edge) + var(--pill-h-m) + var(--nav-content-gap)); }
 }
 main:has(> .hero),
 main:has(> #latent-map) { padding-top: 0; }
@@ -467,7 +471,31 @@ section {
   margin-top: var(--sp-8);
   scroll-margin-top: 96px;
 }
-section:first-of-type { border-top: none; margin-top: 0; }
+section:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+/* First heading: drop the top margin and the line-gap above the caps
+   so the visible ink, not the line box, sits --nav-content-gap below the bar. */
+main.wrap > section:first-of-type h1,
+main.wrap > article.post h1,
+main.wrap > #resume h1 {
+  /* text-box leaves a little Michroma leading; pull the ink up so
+     the cap top, not the line box, lands on the shared gap. */
+  margin-top: -1px;
+}
+@media (min-width: 761px) {
+  /* About and the resume keep a little more Michroma leading at the
+     desktop size. One extra pixel puts their cap ink on the same gap. */
+  main.wrap > section:first-of-type .panel h1,
+  main.wrap > #resume h1 {
+    margin-top: -2px;
+  }
+}
+@supports (text-box: trim-start cap alphabetic) {
+  main.wrap > section:first-of-type h1,
+  main.wrap > article.post h1,
+  main.wrap > #resume h1 {
+    text-box: trim-start cap alphabetic;
+  }
+}
 
 /* (Hero block lives below, with the pane geometry.) */
 html, body { overflow-x: clip; }
@@ -679,6 +707,11 @@ section.hero {
 @media (max-width: 760px) {
   .panel { padding: var(--sp-5) var(--sp-5); border-radius: var(--r-lg); }
   .card { padding: var(--sp-5) var(--sp-5); }
+}
+/* First panel top padding was part of the nav-to-heading gap. */
+main.wrap > section:first-of-type > .panel:first-child,
+main.wrap > #resume {
+  padding-top: 0;
 }
 
 /* Degree panel: the homepage's one big numeral, the storage-meter
@@ -1957,8 +1990,7 @@ body.sitemap-body .latent-scrollzone {
 
 /* Post pages: <article> is not a <section>, so it misses the section
    top padding every other page gets -- give it the same rhythm. */
-.post { padding-top: var(--sp-8); }
-@media (max-width: 760px) { .post { padding-top: var(--sp-7); } }
+.post { padding-top: 0; }
 
 /* Resume page: rendered from resume-data.json by build_pages.py (v70) */
 .res-summary { max-width: 68ch; }
@@ -2324,7 +2356,7 @@ main.atlas > section:not(:first-of-type)::after {
   justify-content: space-between;
   gap: var(--sp-4);
   flex-wrap: wrap;
-  margin-top: calc(var(--sp-4) + var(--pill-h) + var(--sp-4));
+  margin-top: calc(var(--nav-edge) + var(--pill-h) + var(--nav-content-gap));
   font-family: var(--mono);
   font-size: var(--t-cap);
   letter-spacing: 0.14em;
@@ -2371,7 +2403,7 @@ main.atlas section.hero {
 }
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 @media (max-width: 760px) {
-  .plate-bar { margin-top: calc(var(--sp-4) + var(--pill-h-m) + var(--sp-4)); }
+  .plate-bar { margin-top: calc(var(--nav-edge) + var(--pill-h-m) + var(--nav-content-gap)); }
   .hero-orbit { width: 104px; height: 104px; top: var(--sp-5); right: var(--sp-5); }
 }
 @media (prefers-reduced-motion: reduce) {
