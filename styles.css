@@ -530,8 +530,7 @@ section.hero {
     linear-gradient(to top, rgba(var(--rgb-black), 0.32), rgba(var(--rgb-black), 0.15) 52%, transparent 80%),
     radial-gradient(120% 95% at 16% 90%, rgba(var(--rgb-scrim), 0.62), rgba(var(--rgb-scrim), 0.26) 55%, transparent 76%);
 }
-.hero-content h1 { font-size: clamp(34px, 5.2vw, 52px); margin: var(--sp-3) 0 var(--sp-4); }
-.hero-content .label { color: var(--heading); }
+.hero-content h1 { font-size: clamp(34px, 5.2vw, 52px); margin: 0 0 var(--sp-4); }
 @media (max-width: 760px) {
   section.hero { margin-top: var(--sp-9); border-radius: var(--r-xl); min-height: 80svh; }
   .hero-content { padding: var(--sp-6) var(--sp-5); }
@@ -636,6 +635,17 @@ section.hero {
 .card:hover { box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.13), 0 24px 48px rgba(var(--rgb-black), 0.45); border-color: rgba(var(--rgb-white), 0.32); transform: translateY(-3px); }
 .card p { margin: var(--sp-2) 0; }
 .card-label { font-size: var(--t-sm); }
+/* Project card titles use the existing h3 step in Michroma. The
+   homepage titles are h3 and the work-page titles are h2, so both
+   share this rule and the outline stays sequential. */
+.card .card-title {
+  font-family: "Michroma", var(--sans);
+  font-size: var(--t-h3);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--heading);
+  margin: 0 0 var(--sp-2);
+}
 .status {
   font-family: var(--mono);
   font-size: var(--t-label);
@@ -2350,37 +2360,12 @@ main.atlas section.hero {
   .hero-orbit { animation: none; }
 }
 
-/* Card spec header: the label and the figure mark on one ruled
-   line — the glyph is the card's own position in the index,
-   drawn as a node on a ring. */
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  border-bottom: 1px solid var(--hairline);
-  padding-bottom: var(--sp-2);
-  margin-bottom: var(--sp-3);
-}
-.card-fig {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  flex: none;
-  color: var(--dim);
-  font-family: var(--mono);
-  font-size: var(--t-cap);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.card-fig svg { display: block; }
-
 /* Spec-sheet bars and plate footers: the project panel carries
-   a header bar (project name, figure number) and a ruled
-   footer row; blog posts close on the same footer row. */
+   a header bar (figure number) and a ruled footer row; blog
+   posts close on the same footer row. */
 .spec-bar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--sp-4);
   flex-wrap: wrap;
   border-bottom: 1px solid var(--hairline);
