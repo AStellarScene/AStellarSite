@@ -103,6 +103,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
   --rgb-ink: 19, 20, 26;
   --rgb-slate: 24, 26, 34;
   --rgb-paper: 252, 252, 250;
+  /* Nav bar glass. The Personal dropdown and the mobile sheet read
+     these same tokens, so they stay matched to the bar at rest and
+     when the bar condenses on scroll. */
+  --nav-glass-bg: rgba(var(--rgb-base), 0.52);
+  --nav-glass-blur: blur(14px) saturate(1.3);
+  --nav-glass-border: rgba(var(--rgb-white), 0.07);
+  --nav-glass-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.05), 0 10px 30px rgba(var(--rgb-black), 0.35);
+  --nav-glass-solid: rgb(var(--rgb-base));
   /* Surface ladder: the panel gradient's effective steps over --base
      are --surface-2 (top) and --surface-1 (bottom). */
   --surface-1: #111111;
@@ -194,14 +202,27 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
   margin-top: var(--sp-4);
   padding: var(--sp-2) var(--sp-4);
   border-radius: 999px;
-  background: rgba(var(--rgb-base), 0.52);
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  border: 1px solid rgba(var(--rgb-white), 0.07);
-  box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.05), 0 10px 30px rgba(var(--rgb-black), 0.35);
+  background: transparent;
+  border: 1px solid var(--nav-glass-border);
+  box-shadow: var(--nav-glass-shadow);
+  isolation: isolate;
   transition: margin-top var(--dur-2) var(--ease-sig), padding var(--dur-2) var(--ease-sig),
     background-color var(--dur-2) var(--ease-sig), border-color var(--dur-2) var(--ease-sig),
     box-shadow var(--dur-2) var(--ease-sig), border-radius var(--dur-2) var(--ease-sig);
+}
+/* Glass lives on a pseudo-element so the bar is not a backdrop root.
+   The dropdown and the mobile sheet are descendants of the bar; if the
+   bar itself frosts, their blur can only sample the bar. */
+.header-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--nav-glass-bg);
+  backdrop-filter: var(--nav-glass-blur);
+  -webkit-backdrop-filter: var(--nav-glass-blur);
+  z-index: -1;
+  pointer-events: none;
 }
 /* Cursor glow inside the bar: a soft light that follows the pointer,
    lit only when the pill is condensed or the bar is hovered. */
@@ -217,15 +238,19 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
 }
 .site-header.condensed .header-inner::after,
 .site-header:hover .header-inner::after { opacity: 1; }
+.site-header.condensed {
+  --nav-glass-bg: rgba(var(--rgb-raised), 0.78);
+  --nav-glass-blur: blur(18px) saturate(1.35);
+  --nav-glass-border: var(--panel-border);
+  --nav-glass-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.08), 0 18px 44px rgba(var(--rgb-black), 0.5);
+  --nav-glass-solid: rgb(var(--rgb-raised));
+}
 .site-header.condensed .header-inner {
   margin-top: var(--sp-4);
   padding: var(--sp-2) var(--sp-4);
   border-radius: 999px;
-  background: rgba(var(--rgb-raised), 0.78);
-  backdrop-filter: blur(18px) saturate(1.35);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
-  border-color: var(--panel-border);
-  box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.08), 0 18px 44px rgba(var(--rgb-black), 0.5);
+  border-color: var(--nav-glass-border);
+  box-shadow: var(--nav-glass-shadow);
 }
 @media (max-width: 760px) {
   /* On phones the pill keeps the same content edges as everything
@@ -307,12 +332,12 @@ main:has(> #latent-map) { padding-top: 0; }
   min-width: 216px;
   padding: var(--sp-3) var(--sp-2) var(--sp-2);
   border-radius: 0 0 26px 26px;
-  background: rgba(var(--rgb-panel-dark), 0.85);
-  backdrop-filter: blur(16px) saturate(1.35);
-  -webkit-backdrop-filter: blur(16px) saturate(1.35);
-  border: 1px solid var(--panel-border);
+  background: var(--nav-glass-bg);
+  backdrop-filter: var(--nav-glass-blur);
+  -webkit-backdrop-filter: var(--nav-glass-blur);
+  border: 1px solid var(--nav-glass-border);
   border-top: none;
-  box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.05), 0 18px 44px rgba(var(--rgb-black), 0.5);
+  box-shadow: var(--nav-glass-shadow);
   opacity: 0;
   visibility: hidden;
   clip-path: inset(-40px -40px 100% -40px);
@@ -1606,11 +1631,11 @@ ul.plain { list-style: none; padding-left: 0; }
     align-items: stretch;
     padding: var(--sp-2) var(--sp-4);
     border-radius: var(--r-lg);
-    background: rgba(var(--rgb-raised), 0.92);
-    backdrop-filter: blur(18px) saturate(1.35);
-    -webkit-backdrop-filter: blur(18px) saturate(1.35);
-    border: 1px solid var(--panel-border);
-    box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.08), 0 18px 44px rgba(var(--rgb-black), 0.5);
+    background: var(--nav-glass-bg);
+    backdrop-filter: var(--nav-glass-blur);
+    -webkit-backdrop-filter: var(--nav-glass-blur);
+    border: 1px solid var(--nav-glass-border);
+    box-shadow: var(--nav-glass-shadow);
     z-index: 60;
   }
   .site-header nav.open { display: flex; }
@@ -2033,22 +2058,32 @@ html[data-theme="light"] #ambient { display: none; }
 html[data-theme="light"] ::selection { background: var(--accent); color: var(--base); }
 
 /* Header chrome on paper */
+html[data-theme="light"] {
+  --nav-glass-bg: rgba(var(--rgb-paper), 0.62);
+  --nav-glass-border: rgba(var(--rgb-ink), 0.12);
+  --nav-glass-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.85), 0 10px 30px rgba(var(--rgb-slate), 0.12);
+  --nav-glass-solid: rgb(var(--rgb-paper));
+}
 html[data-theme="light"] .header-inner {
-  background: rgba(var(--rgb-paper), 0.62);
-  border-color: rgba(var(--rgb-ink), 0.12);
-  box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.85), 0 10px 30px rgba(var(--rgb-slate), 0.12);
+  border-color: var(--nav-glass-border);
+  box-shadow: var(--nav-glass-shadow);
+}
+html[data-theme="light"] .site-header.condensed {
+  --nav-glass-bg: rgba(var(--rgb-paper), 0.86);
+  --nav-glass-border: var(--panel-border);
+  --nav-glass-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.9), 0 18px 44px rgba(var(--rgb-slate), 0.16);
+  --nav-glass-solid: rgb(var(--rgb-paper));
 }
 html[data-theme="light"] .site-header.condensed .header-inner {
-  background: rgba(var(--rgb-paper), 0.86);
-  border-color: var(--panel-border);
-  box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.9), 0 18px 44px rgba(var(--rgb-slate), 0.16);
+  border-color: var(--nav-glass-border);
+  box-shadow: var(--nav-glass-shadow);
 }
 html[data-theme="light"] .site-header.condensed nav a:hover,
 html[data-theme="light"] .site-header.condensed .nav-drop-btn:hover { background: rgba(var(--rgb-ink), 0.06); }
 html[data-theme="light"] .site-header.condensed nav a.active { background: rgba(var(--rgb-ink), 0.09); }
 html[data-theme="light"] .nav-dropdown {
-  background: rgba(var(--rgb-paper), 0.92);
-  box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.9), 0 18px 44px rgba(var(--rgb-slate), 0.18);
+  background: var(--nav-glass-bg);
+  box-shadow: var(--nav-glass-shadow);
 }
 html[data-theme="light"] .site-header nav .nav-dropdown a:hover { background: rgba(var(--rgb-ink), 0.05); }
 html[data-theme="light"] .theme-toggle {
@@ -2059,8 +2094,21 @@ html[data-theme="light"] .theme-toggle {
 html[data-theme="light"] .theme-toggle:hover { border-color: rgba(var(--rgb-ink), 0.4); }
 @media (max-width: 760px) {
   html[data-theme="light"] .site-header nav {
-    background: rgba(var(--rgb-paper), 0.94);
-    box-shadow: inset 0 1px 0 rgba(var(--rgb-white), 0.9), 0 18px 44px rgba(var(--rgb-slate), 0.18);
+    background: var(--nav-glass-bg);
+    box-shadow: var(--nav-glass-shadow);
+  }
+}
+
+/* Solid nav glass when the browser cannot frost the backdrop. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header-inner::before,
+  .nav-dropdown {
+    background: var(--nav-glass-solid);
+  }
+}
+@media (max-width: 760px) {
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header nav { background: var(--nav-glass-solid); }
   }
 }
 
