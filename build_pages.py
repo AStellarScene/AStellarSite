@@ -52,6 +52,381 @@ photo_section = photo_section.replace("<h2>Off the clock</h2>", "<h1>Off the clo
 photo_section = re.sub(r'^[ \t]*<p class="label">Photography</p>\n',
                        '', photo_section, count=1, flags=re.M)
 
+# Photography layout is owned here so a rebuild cannot restore the
+# old caption band from a stale stored page. Extraction above still
+# runs, and still requires var PHOTOS on photography.html for Atlas.
+PHOTO_SECTION = """<section id="photography">
+      <div class="photo-head">
+        <div class="photo-head-copy">
+          <h1>Off the clock</h1>
+          <p class="section-note">Landscapes and sunsets. All of these are my own photographs.</p>
+        </div>
+        <div class="photo-head-controls">
+          <span class="fc-count" id="pd-count">1 / 19</span>
+          <div class="fc-nav">
+            <button class="pd-arrow" id="pd-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12.4 4.6L7 10l5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="pd-arrow" id="pd-next" type="button" aria-label="Next photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7.6 4.6L13 10l-5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <p class="photo-live" id="pd-live" aria-live="polite">Sunset Through the Grass</p>
+      <div class="panel flow-panel">
+        <div class="pflow-scene">
+          <div class="pflow-track" id="pflow-track" tabindex="0" aria-label="Photo flow: drag or swipe, tap a photo to view, or focus and use the arrow keys"></div>
+        </div>
+      </div>
+    </section>"""
+PHOTO_GALLERY_JS = """
+(function () {
+  var PHOTOS = [
+    { src: 'photos/sunset-grass.jpg',    title: 'Sunset Through the Grass', group: 'sunsets',   w: 1206, h: 804,  alt: 'Sunset over calm water, seen through silhouetted beach grass' },
+    { src: 'photos/sunset-water.jpg',    title: 'Sun Over Open Water',      group: 'sunsets',   w: 1206, h: 1809, alt: 'Sun low over open water, its reflection running down the frame' },
+    { src: 'photos/pier-lighthouse.jpg', title: 'The Pier',                 group: 'shoreline', w: 1206, h: 804,  alt: 'A long pier to a lighthouse, people walking out over the water' },
+    { src: 'photos/shoreline-bluff.jpg', title: 'From the Bluff',           group: 'shoreline', w: 1206, h: 804,  alt: 'The shoreline from a bluff, blue water over a narrow beach' },
+    { src: 'photos/juniper-berries.jpg', title: 'Juniper Berries',          group: 'details',   w: 1206, h: 804,  alt: 'Juniper branch with blue berries, close up' },
+    { src: 'photos/acorn.jpg',           title: 'Acorn',                    group: 'details',   w: 1206, h: 804,  alt: 'An acorn on sandy ground among fallen leaves, close up' },
+    { src: 'photos/pine-backlit.jpg',    title: 'Pine, Backlit',            group: 'details',   w: 1206, h: 804,  alt: 'Pine branch close up, needles rimmed with low sunlight, spider silk between them' },
+    { src: 'photos/sunset-trees.jpg',    title: 'Sun Through the Trees',    group: 'sunsets',   w: 1206, h: 804,  alt: 'Sun low over open water, framed by silhouetted trees on both sides' },
+    { src: 'photos/meadow-barn.jpg',     title: 'The Meadow',               group: 'sunsets',   w: 1206, h: 804,  alt: 'A meadow at golden hour, split-rail fence in front, a small barn in the light between the trees' },
+    { src: 'photos/winter-path.jpg',     title: 'Winter Path',              group: 'sunsets',   w: 1206, h: 804,  alt: 'A paved path through bare winter trees, sunset glowing at the end of it' },
+    { src: 'photos/field-tree.jpg',      title: 'The Field Tree',           group: 'landscape', w: 1206, h: 804,  alt: 'A bare oak in an open field, a white barn behind it' },
+    { src: 'photos/dunes.jpg',           title: 'The Dunes',                group: 'shoreline', w: 1206, h: 1608, alt: 'Sand dunes and juniper under a wide blue sky' },
+    { src: 'photos/lake-reeds.jpg',      title: 'Reeds on the Lake',        group: 'shoreline', w: 1206, h: 905,  alt: 'Ferns and reeds at the edge of a lake, a small island across the water' },
+    { src: 'photos/harbor-overlook.jpg', title: 'Over the Harbor',          group: 'shoreline', w: 1206, h: 905,  alt: 'Houses above a harbor seen from a hill, a lighthouse across the water' },
+    { src: 'photos/lighthouse-wake.jpg', title: 'The Wake',                 group: 'shoreline', w: 1206, h: 1222, alt: 'A boat wake spreading across open water toward a white lighthouse' },
+    { src: 'photos/ferry-flag.jpg',      title: 'Ferry Flag',               group: 'shoreline', w: 1206, h: 905,  alt: 'An American flag flying from a ferry, a long bridge behind it' },
+    { src: 'photos/the-bridge.jpg',      title: 'The Long Bridge',          group: 'shoreline', w: 1206, h: 905,  alt: 'A green suspension bridge crossing open water under a cloudy sky' },
+    { src: 'photos/autumn-woods.jpg',    title: 'Autumn Woods',             group: 'landscape', w: 1206, h: 905,  alt: 'Golden autumn woods, fallen leaves, late light through the trees' },
+    { src: 'photos/beach-dusk.jpg',      title: 'Beach at Dusk',            group: 'sunsets',   w: 1206, h: 905,  alt: 'A sandy beach curving away at sunset, small waves coming in' }
+  ];
+  var track = document.getElementById('pflow-track');
+  if (!track) return;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = [], list = PHOTOS.slice(), current = -1, holdUntil = 0;
+  var live = document.getElementById('pd-live');
+  var countEl = document.getElementById('pd-count');
+
+  var animatingUntil = 0;
+  function center(idx, behavior) {
+    var it = items[idx];
+    if (!it) return;
+    var tr = track.getBoundingClientRect(), r = it.getBoundingClientRect();
+    animatingUntil = Date.now() + (behavior === 'auto' ? 60 : 480);
+    track.scrollTo({ left: track.scrollLeft + (r.left + r.width / 2) - (tr.left + tr.width / 2), behavior: behavior || 'smooth' });
+  }
+  function layout() {
+    var mid = track.scrollLeft + track.clientWidth / 2, best = -1, bestD = 1e9;
+    items.forEach(function (it, i) {
+      var c = it.offsetLeft + it.offsetWidth / 2;
+      var off = (c - mid) / it.offsetWidth;
+      var aoff = Math.abs(off);
+      // Transform and z-index only: per-frame filters are what made the
+      // bookshelf janky, and the rule carries over. The centered photo
+      // also swells on a cosine falloff so the hierarchy reads at once.
+      var sc = 1 + 0.13 * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(-1, Math.min(1, off))));
+      if (sc * it.offsetWidth > track.clientWidth) sc = track.clientWidth / it.offsetWidth; // the swell never pushes the centered photo past the stage edges
+      it.style.transform = 'rotateY(' + Math.max(-55, Math.min(55, off * -48)).toFixed(1) + 'deg) translateZ(' + (-Math.min(200, aoff * 70)).toFixed(0) + 'px) scale(' + sc.toFixed(3) + ')';
+      it.style.zIndex = String(100 - Math.round(aoff * 10));
+      var titleEl = it.querySelector('.pcov-title');
+      if (titleEl && !reduced) {
+        // Parallax: the title lags the card, so it travels a little less.
+        var lag = Math.max(-12, Math.min(12, off * 7));
+        titleEl.style.setProperty('--title-lag', lag.toFixed(2) + 'px');
+      }
+      if (aoff < bestD) { bestD = aoff; best = i; }
+    });
+    if (best !== current && best >= 0) {
+      current = best;
+      items.forEach(function (it, i) { it.classList.toggle('selected', i === current); });
+      var p = list[current];
+      if (countEl) countEl.textContent = (current + 1) + ' / ' + list.length;
+      if (live) live.textContent = p.title;
+    }
+  }
+  var ticking = false, settleTimer = null;
+  function onScroll() {
+    if (track.scrollTop !== 0) track.scrollTop = 0; // the stage never scrolls vertically; reflections overflow downward and focus jumps must not shift the row
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; layout(); }); }
+    // Settle: once scrolling rests, glide the nearest photo the last bit
+    // into center. CSS snap fought the scripted centering, so JS owns it.
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function () {
+      if (Date.now() < animatingUntil || pane.open) return;
+      if (current >= 0) {
+        var it = items[current], tr = track.getBoundingClientRect(), r = it.getBoundingClientRect();
+        if (Math.abs((r.left + r.width / 2) - (tr.left + tr.width / 2)) > 3) center(current);
+      }
+    }, 150);
+  }
+  track.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  function hold() { holdUntil = Date.now() + 10000; }
+  function build(filter) {
+    list = PHOTOS.filter(function (p) { return filter === 'all' || p.group === filter; });
+    track.innerHTML = '';
+    items = list.map(function (p, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pcov';
+      b.style.setProperty('--ar', p.w + '/' + p.h);
+      b.setAttribute('aria-label', p.title);
+      var img = document.createElement('img');
+      img.className = 'pcov-photo';
+      img.src = p.src; img.alt = ''; img.draggable = false;
+      img.loading = i < 4 ? 'eager' : 'lazy';
+      b.appendChild(img);
+      var fade = document.createElement('span');
+      fade.className = 'pcov-fade';
+      fade.setAttribute('aria-hidden', 'true');
+      b.appendChild(fade);
+      var title = document.createElement('span');
+      title.className = 'pcov-title';
+      title.setAttribute('aria-hidden', 'true');
+      title.textContent = p.title;
+      b.appendChild(title);
+      var refl = document.createElement('img');
+      refl.className = 'refl';
+      refl.src = p.src; refl.alt = ''; refl.setAttribute('aria-hidden', 'true');
+      refl.draggable = false; refl.loading = 'lazy';
+      b.appendChild(refl);
+      b.addEventListener('click', function () {
+        if (dragged) { dragged = false; return; }
+        hold(); center(i, 'auto'); openPane(i);
+      });
+      track.appendChild(b);
+      return b;
+    });
+    current = -1;
+    requestAnimationFrame(function () { track.scrollLeft = 0; center(0, 'auto'); layout(); });
+  }
+  ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { track.addEventListener(ev, hold, { passive: true }); });
+  // Wheel routing — each axis does its own job:
+  // - Trackpad sideways swipe: the flow glides on deltaX, and the events
+  //   are captured whole so the page never moves mid-gesture.
+  // - Trackpad vertical scroll: never intercepted. The page scrolls and
+  //   the flow is pinned, so diagonal drift can't wiggle it.
+  // - Mouse wheel (line/page mode, or a coarse full-size first step):
+  //   vertical notches convert to a sideways glide — a wheel has no
+  //   sideways to give.
+  // The axis is judged once per gesture from its first deltas and held
+  // until the stream goes quiet (~140ms); judging event-by-event
+  // flip-flopped on diagonal trackpad input. While the viewing pane is
+  // open the wheel is ignored entirely.
+  var wheelTarget = null, wheelRaf = null;
+  var gesture = null, gestureTimer = null;
+  function stopWheel() {
+    wheelTarget = null;
+    if (wheelRaf) { cancelAnimationFrame(wheelRaf); wheelRaf = null; }
+  }
+  function stepWheel() {
+    if (wheelTarget === null) { wheelRaf = null; return; }
+    if (typeof pane !== 'undefined' && pane && pane.open) { stopWheel(); return; }
+    var diff = wheelTarget - track.scrollLeft;
+    if (Math.abs(diff) < 0.6) {
+      track.scrollLeft = wheelTarget;
+      wheelTarget = null;
+      wheelRaf = null;
+      return;
+    }
+    track.scrollLeft += diff * 0.22;
+    wheelRaf = requestAnimationFrame(stepWheel);
+  }
+  function armGesture() {
+    clearTimeout(gestureTimer);
+    gestureTimer = setTimeout(function () { gesture = null; }, 140);
+  }
+  track.addEventListener('wheel', function (e) {
+    if (typeof pane !== 'undefined' && pane && pane.open) return;
+    if (e.ctrlKey) return; // trackpad pinch-zoom: not ours to take
+    var dx = e.deltaX, dy = e.deltaY;
+    if (e.deltaMode === 1) { dx *= 24; dy *= 24; }              // lines to px
+    else if (e.deltaMode === 2) { dx *= track.clientWidth; dy *= track.clientWidth; }
+    armGesture();
+    if (!gesture) {
+      gesture = { ax: 0, ay: 0, bx: 0, by: 0, axis: null,
+                  mouse: e.deltaMode !== 0 || Math.abs(e.deltaY) >= 50 || Math.abs(e.deltaX) >= 50,
+                  left: track.scrollLeft };
+    }
+    var g = gesture;
+    g.ax += Math.abs(dx); g.ay += Math.abs(dy); g.bx += dx; g.by += dy;
+    if (!g.axis) {
+      if (!g.mouse && Math.max(g.ax, g.ay) < 8) return;  // too small to judge yet
+      g.axis = g.ax > g.ay ? 'x' : (g.mouse ? 'convert' : 'y');
+      if (g.axis === 'y') stopWheel();                   // a page scroll cancels any glide
+      dx = g.bx; dy = g.by;                              // spend the buffered deltas whole
+    }
+    if (g.axis === 'y') {
+      if (track.scrollLeft !== g.left) track.scrollLeft = g.left;
+      return;
+    }
+    var d = g.axis === 'x' ? dx : dy;
+    if (!d) return;
+    var max = track.scrollWidth - track.clientWidth;
+    if (max <= 0) return;
+    var base = wheelTarget !== null ? wheelTarget : track.scrollLeft;
+    var target = Math.max(0, Math.min(max, base + d));
+    if (Math.abs(target - track.scrollLeft) < 1) { stopWheel(); return; }
+    e.preventDefault();
+    hold();
+    wheelTarget = target;
+    if (reduced) {
+      track.scrollLeft = wheelTarget;
+      wheelTarget = null;
+      return;
+    }
+    if (!wheelRaf) wheelRaf = requestAnimationFrame(stepWheel);
+  }, { passive: false });
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    track.addEventListener(ev, stopWheel, { passive: true });
+  });
+  function stepBy(dir) {
+    hold();
+    if (dir < 0) center(Math.max(0, current - 1));
+    else center(Math.min(items.length - 1, current + 1));
+  }
+  track.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { stepBy(1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { stepBy(-1); e.preventDefault(); }
+  });
+  document.getElementById('pd-prev').addEventListener('click', function () { stepBy(-1); });
+  document.getElementById('pd-next').addEventListener('click', function () { stepBy(1); });
+  // Mouse drag: touch already pans the overflow track. A short move
+  // still counts as a tap so tap-to-view keeps working.
+  var drag = null, dragged = false;
+  track.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || e.button) return;
+    drag = { x: e.clientX, left: track.scrollLeft, id: e.pointerId };
+    dragged = false;
+  });
+  track.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) dragged = true;
+    if (!dragged) return;
+    hold();
+    track.scrollLeft = drag.left - dx;
+  });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    drag = null;
+  }
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  document.addEventListener('keydown', function (e) {
+    if (pane.open) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.target === track) return;
+    stepBy(e.key === 'ArrowRight' ? 1 : -1);
+    e.preventDefault();
+  });
+
+  // --- Full viewing pane -------------------------------------------------
+  var pane = { open: false, idx: 0, el: null, img: null, title: null, count: null };
+  function paneEndRect(p) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var maxW = vw * 0.92, maxH = vh * 0.78;
+    var w = maxW, h = w * p.h / p.w;
+    if (h > maxH) { h = maxH; w = h * p.w / p.h; }
+    return { left: (vw - w) / 2, top: (vh - h) / 2 - 18, width: w, height: h };
+  }
+  function setRect(img, r) {
+    img.style.left = r.left + 'px'; img.style.top = r.top + 'px';
+    img.style.width = r.width + 'px'; img.style.height = r.height + 'px';
+  }
+  function buildPane() {
+    var el = document.createElement('div');
+    el.className = 'pane';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Photo viewer');
+    el.innerHTML = '<img class="pane-img" alt="">' +
+      '<button class="pane-close" type="button" aria-label="Back to the flow">&times;</button>' +
+      '<div class="pane-cap"><span class="pane-title"></span><span class="pane-count"></span></div>';
+    document.body.appendChild(el);
+    pane.el = el;
+    pane.img = el.querySelector('.pane-img');
+    pane.title = el.querySelector('.pane-title');
+    pane.count = el.querySelector('.pane-count');
+    el.addEventListener('click', function () { closePane(); });
+    el.querySelector('.pane-close').addEventListener('click', function (e) { e.stopPropagation(); closePane(); });
+    document.addEventListener('keydown', function (e) {
+      if (!pane.open) return;
+      if (e.key === 'Escape') closePane();
+      if (e.key === 'ArrowRight') paneShow(Math.min(items.length - 1, pane.idx + 1));
+      if (e.key === 'ArrowLeft') paneShow(Math.max(0, pane.idx - 1));
+    });
+  }
+  function paneShow(idx) {
+    pane.idx = idx;
+    var p = list[idx];
+    pane.img.src = list[idx].src;
+    pane.img.alt = p.alt;
+    pane.title.textContent = p.title;
+    pane.count.textContent = (idx + 1) + ' / ' + list.length;
+    setRect(pane.img, paneEndRect(p));
+  }
+  function openPane(idx) {
+    if (!pane.el) buildPane();
+    var p = list[idx], itemImg = items[idx].querySelector('img.pcov-photo') || items[idx].querySelector('img');
+    var start = itemImg.getBoundingClientRect();
+    pane.open = true;
+    holdUntil = Date.now() + 60000;
+    pane.el.style.display = 'block';
+    pane.img.src = p.src; pane.img.alt = p.alt;
+    pane.title.textContent = p.title;
+    pane.count.textContent = (idx + 1) + ' / ' + list.length;
+    pane.idx = idx;
+    if (reduced) {
+      setRect(pane.img, paneEndRect(p));
+    } else {
+      setRect(pane.img, { left: start.left, top: start.top, width: start.width, height: start.height });
+      void pane.img.offsetWidth; // commit the start rect, then fly
+      setRect(pane.img, paneEndRect(p));
+    }
+    requestAnimationFrame(function () { pane.el.classList.add('open'); });
+    document.body.style.overflow = 'hidden';
+  }
+  function closePane() {
+    if (!pane.open) return;
+    pane.open = false;
+    hold();
+    center(pane.idx, 'auto');
+    var itemImg = items[pane.idx].querySelector('img.pcov-photo') || items[pane.idx].querySelector('img');
+    var back = itemImg.getBoundingClientRect();
+    if (!reduced) setRect(pane.img, { left: back.left, top: back.top, width: back.width, height: back.height });
+    pane.el.classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(function () { if (!pane.open) pane.el.style.display = 'none'; }, reduced ? 0 : 340);
+  }
+  build('all');
+  // Deep link (from Atlas): #photo-<slug> opens that photo directly in
+  // the viewing pane instead of just landing on the gallery.
+  (function () {
+    var m = /^#photo-(.+)$/.exec(location.hash || '');
+    if (!m) return;
+    var slug = m[1], idx = -1;
+    PHOTOS.forEach(function (p, i) {
+      if (p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') === slug) idx = i;
+    });
+    if (idx < 0) return;
+    hold();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { center(idx, 'auto'); openPane(idx); });
+    });
+  })();
+  if (!reduced) {
+    setInterval(function () {
+      if (document.hidden || Date.now() < holdUntil || items.length < 2) return;
+      center((current + 1) % items.length);
+    }, 5000);
+  }
+})();
+"""
+photo_section = PHOTO_SECTION
+gallery_js = PHOTO_GALLERY_JS
+
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2964,7 +3339,8 @@ def resume_body():
 page("photography.html", "Photography — Adam Joseph Laloge",
      "Photographs by Adam Laloge: landscapes and sunsets.", "photography.html",
      "  " + photo_section.replace("\n", "\n  ").rstrip(),
-     "<script>" + gallery_js + "</script>\n")
+     "<script>" + gallery_js + "</script>\n",
+     extra_head='<link rel="stylesheet" href="photography.css?v=1">\n')
 
 page("resume.html", "Resume — Adam Joseph Laloge",
      "Resume of Adam Laloge, design technologist building human-centered AI systems.", "resume.html",
