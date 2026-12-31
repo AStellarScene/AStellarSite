@@ -134,22 +134,29 @@ PHOTO_GALLERY_JS = """
   function cardHeight() {
     return window.matchMedia('(max-width: 760px)').matches ? 232 : 440;
   }
-  function spread() {
-    // Mobile cards are wide relative to the stage. Tighten the
-    // rendered spacing so the wrapped neighbours stay in view.
-    return window.matchMedia('(max-width: 760px)').matches ? 0.55 : 1;
+  function maxCardScale(w, stageW) {
+    var mobile = window.matchMedia('(max-width: 760px)').matches;
+    var maxW = stageW - (mobile ? 56 : 0);
+    return Math.min(1.13, maxW / Math.max(1, w));
   }
   function measure() {
-    gap = window.matchMedia('(max-width: 760px)').matches ? 16 : 24;
+    var mobile = window.matchMedia('(max-width: 760px)').matches;
     var h = cardHeight();
+    // Desktop gap is 24px on a 440px card. Keep at least that ratio
+    // on shorter cards so mobile spacing does not pack tighter.
+    gap = Math.max(mobile ? 18 : 24, 24 * h / 440);
+    var stageW = track.clientWidth || 1;
     var x = 0;
     widths = [];
     centers = [];
     list.forEach(function (p, i) {
       var w = h * p.w / p.h;
       widths[i] = w;
-      centers[i] = x + w / 2;
-      x += w + gap;
+      // Space by the largest rendered width, including the active scale,
+      // so a portrait card beside a landscape card keeps a real gap.
+      var slot = w * maxCardScale(w, stageW);
+      centers[i] = x + slot / 2;
+      x += slot + gap;
       if (items[i]) {
         items[i].style.width = w + 'px';
         items[i].style.height = h + 'px';
@@ -207,22 +214,28 @@ PHOTO_GALLERY_JS = """
     var best = nearestIndex(pos);
     if (forceExact) best = current;
     items.forEach(function (it, i) {
-      var d = circDelta(pos, centers[i]) * spread();
+      var d = circDelta(pos, centers[i]);
       if (forceExact && i === current) d = 0;
-      var off = d / Math.max(1, widths[i]);
+      var off = d / Math.max(1, widths[i] * maxCardScale(widths[i], stageW));
       var aoff = Math.abs(off);
       var sc = 1 + 0.13 * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(-1, Math.min(1, off))));
-      var maxW = stageW - (window.matchMedia('(max-width: 760px)').matches ? 56 : 0);
-      if (sc * widths[i] > maxW) sc = maxW / widths[i];
+      var cap = maxCardScale(widths[i], stageW);
+      if (sc > cap) sc = cap;
       if (forceExact && i === current) {
         off = 0;
         aoff = 0;
-        sc = Math.min(1.13, maxW / widths[i]);
+        sc = cap;
       }
-      var rot = Math.max(-55, Math.min(55, off * -48));
+      var narrow = window.matchMedia('(max-width: 760px)').matches;
+      var maxRot = narrow ? 36 : 46;
+      var rot = Math.max(-maxRot, Math.min(maxRot, off * (narrow ? -32 : -40)));
       if (forceExact && i === current) rot = 0;
-      it.style.transform = 'translateX(' + d.toFixed(2) + 'px) rotateY(' + rot.toFixed(2) + 'deg) translateZ(' + (-Math.min(200, aoff * 70)).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
-      it.style.zIndex = String(100 - Math.round(aoff * 10));
+      // Push the card back by the depth its rotated edge swings forward,
+      // so the near edge cannot cross a neighbour's plane.
+      var swing = Math.abs(Math.sin(rot * Math.PI / 180)) * (widths[i] * sc / 2);
+      var tz = forceExact && i === current ? 0 : -(18 + swing);
+      it.style.transform = 'translateX(' + d.toFixed(2) + 'px) rotateY(' + rot.toFixed(2) + 'deg) translateZ(' + tz.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+      it.style.zIndex = String(2000 - Math.round(Math.abs(d)));
       var titleEl = it.querySelector('.pcov-title');
       if (titleEl && !reduced) {
         var lag = Math.max(-12, Math.min(12, off * 7));
@@ -452,7 +465,7 @@ PHOTO_GALLERY_JS = """
     hold();
     var now = performance.now();
     var dt = Math.max(8, now - drag.t);
-    var next = drag.pos - dx / spread();
+    var next = drag.pos - dx;
     var instant = (next - pos) / dt;
     drag.vx = drag.vx * 0.35 + instant * 0.65;
     drag.t = now;
@@ -491,9 +504,9 @@ PHOTO_GALLERY_JS = """
     settled = false;
     var now = performance.now();
     var dt = Math.max(8, now - (wheelLast || now));
-    wheelVel = (use / spread()) / dt;
+    wheelVel = use / dt;
     wheelLast = now;
-    pos = wrapPos(pos + use / spread());
+    pos = wrapPos(pos + use);
     layout(false);
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(function () {

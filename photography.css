@@ -103,7 +103,11 @@
   left: 50%;
   overflow: visible;
   text-align: left;
-  transform-style: preserve-3d;
+  /* Flat cards: the photo, title, and reflection stay on one plane.
+     preserve-3d let those layers cut through neighbouring cards,
+     including the Safari intersection flicker. */
+  transform-style: flat;
+  -webkit-transform-style: flat;
   will-change: transform;
 }
 @media (max-width: 760px) {
