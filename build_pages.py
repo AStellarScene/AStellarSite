@@ -52,6 +52,643 @@ photo_section = photo_section.replace("<h2>Off the clock</h2>", "<h1>Off the clo
 photo_section = re.sub(r'^[ \t]*<p class="label">Photography</p>\n',
                        '', photo_section, count=1, flags=re.M)
 
+# Photography layout is owned here so a rebuild cannot restore the
+# old caption band from a stale stored page. Extraction above still
+# runs, and still requires var PHOTOS on photography.html for Atlas.
+PHOTO_SECTION = """<section id="photography">
+      <div class="photo-head">
+        <div class="photo-head-copy">
+          <h1>Off the clock</h1>
+          <p class="section-note">Landscapes and sunsets. All of these are my own photographs.</p>
+        </div>
+        <div class="photo-head-controls">
+          <span class="fc-count" id="pd-count">1 / 19</span>
+          <div class="fc-nav">
+            <button class="pd-arrow" id="pd-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12.4 4.6L7 10l5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="pd-arrow" id="pd-next" type="button" aria-label="Next photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7.6 4.6L13 10l-5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <p class="photo-live" id="pd-live" aria-live="polite">Sunset Through the Grass</p>
+      <div class="flow-panel">
+        <div class="pflow-scene">
+          <div class="pflow-track" id="pflow-track" tabindex="0" aria-label="Photo flow: drag or swipe, tap a photo to view, or focus and use the arrow keys"></div>
+        </div>
+      </div>
+    </section>"""
+PHOTO_GALLERY_JS = """
+(function () {
+  var PHOTOS = [
+    { src: 'photos/sunset-grass.jpg',    title: 'Sunset Through the Grass', group: 'sunsets',   w: 1206, h: 804,  alt: 'Sunset over calm water, seen through silhouetted beach grass' },
+    { src: 'photos/sunset-water.jpg',    title: 'Sun Over Open Water',      group: 'sunsets',   w: 1206, h: 1809, alt: 'Sun low over open water, its reflection running down the frame' },
+    { src: 'photos/pier-lighthouse.jpg', title: 'The Pier',                 group: 'shoreline', w: 1206, h: 804,  alt: 'A long pier to a lighthouse, people walking out over the water' },
+    { src: 'photos/shoreline-bluff.jpg', title: 'From the Bluff',           group: 'shoreline', w: 1206, h: 804,  alt: 'The shoreline from a bluff, blue water over a narrow beach' },
+    { src: 'photos/juniper-berries.jpg', title: 'Juniper Berries',          group: 'details',   w: 1206, h: 804,  alt: 'Juniper branch with blue berries, close up' },
+    { src: 'photos/acorn.jpg',           title: 'Acorn',                    group: 'details',   w: 1206, h: 804,  alt: 'An acorn on sandy ground among fallen leaves, close up' },
+    { src: 'photos/pine-backlit.jpg',    title: 'Pine, Backlit',            group: 'details',   w: 1206, h: 804,  alt: 'Pine branch close up, needles rimmed with low sunlight, spider silk between them' },
+    { src: 'photos/sunset-trees.jpg',    title: 'Sun Through the Trees',    group: 'sunsets',   w: 1206, h: 804,  alt: 'Sun low over open water, framed by silhouetted trees on both sides' },
+    { src: 'photos/meadow-barn.jpg',     title: 'The Meadow',               group: 'sunsets',   w: 1206, h: 804,  alt: 'A meadow at golden hour, split-rail fence in front, a small barn in the light between the trees' },
+    { src: 'photos/winter-path.jpg',     title: 'Winter Path',              group: 'sunsets',   w: 1206, h: 804,  alt: 'A paved path through bare winter trees, sunset glowing at the end of it' },
+    { src: 'photos/field-tree.jpg',      title: 'The Field Tree',           group: 'landscape', w: 1206, h: 804,  alt: 'A bare oak in an open field, a white barn behind it' },
+    { src: 'photos/dunes.jpg',           title: 'The Dunes',                group: 'shoreline', w: 1206, h: 1608, alt: 'Sand dunes and juniper under a wide blue sky' },
+    { src: 'photos/lake-reeds.jpg',      title: 'Reeds on the Lake',        group: 'shoreline', w: 1206, h: 905,  alt: 'Ferns and reeds at the edge of a lake, a small island across the water' },
+    { src: 'photos/harbor-overlook.jpg', title: 'Over the Harbor',          group: 'shoreline', w: 1206, h: 905,  alt: 'Houses above a harbor seen from a hill, a lighthouse across the water' },
+    { src: 'photos/lighthouse-wake.jpg', title: 'The Wake',                 group: 'shoreline', w: 1206, h: 1222, alt: 'A boat wake spreading across open water toward a white lighthouse' },
+    { src: 'photos/ferry-flag.jpg',      title: 'Ferry Flag',               group: 'shoreline', w: 1206, h: 905,  alt: 'An American flag flying from a ferry, a long bridge behind it' },
+    { src: 'photos/the-bridge.jpg',      title: 'The Long Bridge',          group: 'shoreline', w: 1206, h: 905,  alt: 'A green suspension bridge crossing open water under a cloudy sky' },
+    { src: 'photos/autumn-woods.jpg',    title: 'Autumn Woods',             group: 'landscape', w: 1206, h: 905,  alt: 'Golden autumn woods, fallen leaves, late light through the trees' },
+    { src: 'photos/beach-dusk.jpg',      title: 'Beach at Dusk',            group: 'sunsets',   w: 1206, h: 905,  alt: 'A sandy beach curving away at sunset, small waves coming in' }
+  ];
+  var track = document.getElementById('pflow-track');
+  if (!track) return;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var list = PHOTOS.slice();
+  var items = [], centers = [], widths = [], loop = 0, gap = 24;
+  var pos = 0, vel = 0, current = 0, settled = true;
+  var mode = 'idle'; // idle, drag, settle, spin
+  var raf = 0, lastT = 0, holdUntil = 0;
+  var live = document.getElementById('pd-live');
+  var countEl = document.getElementById('pd-count');
+  var pane = { open: false, idx: 0, el: null, img: null, title: null, count: null };
+  var drag = null, dragged = false;
+  var spinDir = 0, keyHold = null, reduceHold = null;
+  var wheelVel = 0, wheelTimer = null, wheelLast = 0;
+  var settleFrom = 0, settleTo = 0, settleStart = 0, settleDur = 320, settleIdx = 0;
+  var settleEase = 'cubic';
+  var lastWarm = -1;
+  var N = list.length;
+
+  function mod(i) { return ((i % N) + N) % N; }
+  function wrapPos(x) {
+    if (!loop) return 0;
+    x = x % loop;
+    if (x < 0) x += loop;
+    return x;
+  }
+  function circDelta(from, to) {
+    var d = wrapPos(to) - wrapPos(from);
+    if (d > loop / 2) d -= loop;
+    if (d < -loop / 2) d += loop;
+    return d;
+  }
+  function cardHeight() {
+    return window.matchMedia('(max-width: 760px)').matches ? 232 : 440;
+  }
+  function maxCardScale(w, stageW) {
+    var mobile = window.matchMedia('(max-width: 760px)').matches;
+    var maxW = stageW - (mobile ? 56 : 0);
+    return Math.min(1.13, maxW / Math.max(1, w));
+  }
+  function measure() {
+    var mobile = window.matchMedia('(max-width: 760px)').matches;
+    var h = cardHeight();
+    // Desktop gap is 24px on a 440px card. Keep at least that ratio
+    // on shorter cards so mobile spacing does not pack tighter.
+    gap = Math.max(mobile ? 18 : 24, 24 * h / 440);
+    var stageW = track.clientWidth || 1;
+    var x = 0;
+    widths = [];
+    centers = [];
+    list.forEach(function (p, i) {
+      var w = h * p.w / p.h;
+      widths[i] = w;
+      // Space by the largest rendered width, including the active scale,
+      // so a portrait card beside a landscape card keeps a real gap.
+      var slot = w * maxCardScale(w, stageW);
+      centers[i] = x + slot / 2;
+      x += slot + gap;
+      if (items[i]) {
+        items[i].style.width = w + 'px';
+        items[i].style.height = h + 'px';
+        items[i].style.marginLeft = (-w / 2) + 'px';
+      }
+    });
+    loop = x;
+  }
+  function nearestIndex(at) {
+    var best = 0, bestD = 1e9;
+    for (var i = 0; i < N; i++) {
+      var d = Math.abs(circDelta(at, centers[i]));
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+  function hold() { holdUntil = Date.now() + 10000; }
+  function warm(idx, dir) {
+    lastWarm = mod(idx);
+    for (var k = 0; k <= 4; k++) {
+      var i = mod(idx + dir * k);
+      var p = list[i];
+      if (items[i]) {
+        var photo = items[i].querySelector('img.pcov-photo');
+        var refl = items[i].querySelector('img.refl');
+        if (photo) { photo.loading = 'eager'; if (photo.decode) photo.decode().catch(function () {}); }
+        if (refl) { refl.loading = 'eager'; if (refl.decode) refl.decode().catch(function () {}); }
+      } else {
+        var img = new Image();
+        img.src = p.src;
+        if (img.decode) img.decode().catch(function () {});
+      }
+    }
+  }
+  function cardStep() { return loop / Math.max(1, N); }
+  function maxVel() { return 6.4 * cardStep() / 1000; }
+  function clipPage() {
+    if (document.querySelector('.photo-page-clip')) return;
+    var main = document.querySelector('main');
+    var footer = document.querySelector('.site-footer');
+    if (!main || !main.parentNode) return;
+    var shell = document.createElement('div');
+    shell.className = 'photo-page-clip';
+    main.parentNode.insertBefore(shell, main);
+    shell.appendChild(main);
+    if (footer) shell.appendChild(footer);
+  }
+  function announce(idx) {
+    var p = list[idx];
+    if (countEl) countEl.textContent = (idx + 1) + ' / ' + N;
+    if (live) live.textContent = p.title;
+  }
+  function layout(forceExact) {
+    var stageW = track.clientWidth;
+    var best = nearestIndex(pos);
+    if (forceExact) best = current;
+    items.forEach(function (it, i) {
+      var d = circDelta(pos, centers[i]);
+      if (forceExact && i === current) d = 0;
+      var off = d / Math.max(1, widths[i] * maxCardScale(widths[i], stageW));
+      var aoff = Math.abs(off);
+      var sc = 1 + 0.13 * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(-1, Math.min(1, off))));
+      var cap = maxCardScale(widths[i], stageW);
+      if (sc > cap) sc = cap;
+      if (forceExact && i === current) {
+        off = 0;
+        aoff = 0;
+        sc = cap;
+      }
+      var narrow = window.matchMedia('(max-width: 760px)').matches;
+      var maxRot = narrow ? 36 : 46;
+      var rot = Math.max(-maxRot, Math.min(maxRot, off * (narrow ? -32 : -40)));
+      if (forceExact && i === current) rot = 0;
+      // Push the card back by the depth its rotated edge swings forward,
+      // so the near edge cannot cross a neighbour's plane.
+      var swing = Math.abs(Math.sin(rot * Math.PI / 180)) * (widths[i] * sc / 2);
+      var tz = forceExact && i === current ? 0 : -(18 + swing);
+      it.style.transform = 'translateX(' + d.toFixed(2) + 'px) rotateY(' + rot.toFixed(2) + 'deg) translateZ(' + tz.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+      it.style.zIndex = String(2000 - Math.round(Math.abs(d)));
+      var titleEl = it.querySelector('.pcov-title');
+      if (titleEl && !reduced) {
+        var lag = Math.max(-12, Math.min(12, off * 7));
+        titleEl.style.setProperty('--title-lag', lag.toFixed(2) + 'px');
+      }
+      var vis = Math.abs(d) < stageW * 0.5 + widths[i];
+      it.style.visibility = vis ? 'visible' : 'hidden';
+    });
+    if (best !== current) {
+      current = best;
+      items.forEach(function (it, i) { it.classList.toggle('selected', i === current); });
+      if (countEl) countEl.textContent = (current + 1) + ' / ' + N;
+      if (mode === 'spin' || mode === 'settle' || mode === 'drag') {
+        warm(current, vel < 0 || spinDir < 0 ? -1 : 1);
+      }
+    }
+    track.classList.toggle('settled', !!forceExact && mode === 'idle');
+    track.classList.toggle('spinning', mode === 'spin' || mode === 'coast');
+  }
+  function stopRaf() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  function tick(now) {
+    raf = 0;
+    if (!lastT) lastT = now;
+    var dt = Math.min(32, now - lastT);
+    lastT = now;
+    if (mode === 'spin') {
+      var cruise = 2.8 * cardStep() / 1000; // px per ms, a few cards a second
+      var targetV = spinDir * cruise;
+      vel += (targetV - vel) * Math.min(1, dt / 320);
+      pos = wrapPos(pos + vel * dt);
+      layout(false);
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    if (mode === 'settle') {
+      var t = Math.min(1, (now - settleStart) / settleDur);
+      var e = settleEase === 'quad' ? (1 - Math.pow(1 - t, 2)) : (1 - Math.pow(1 - t, 3));
+      pos = settleFrom + (settleTo - settleFrom) * e;
+      vel = 0;
+      layout(false);
+      if (t >= 1) finish(settleIdx);
+      else raf = requestAnimationFrame(tick);
+      return;
+    }
+  }
+  function kick() {
+    if (!raf) { lastT = 0; raf = requestAnimationFrame(tick); }
+  }
+  function finish(idx) {
+    idx = mod(idx);
+    current = idx;
+    pos = centers[idx];
+    vel = 0;
+    mode = 'idle';
+    settled = true;
+    stopRaf();
+    items.forEach(function (it, i) { it.classList.toggle('selected', i === current); });
+    layout(true);
+    announce(current);
+    warm(current, 1);
+    warm(current, -1);
+  }
+  function beginSettleTo(idx, dest, v0) {
+    idx = mod(idx);
+    settleIdx = idx;
+    settleFrom = pos;
+    settleTo = dest;
+    settleStart = performance.now();
+    var dist = Math.abs(dest - pos);
+    var speed = Math.abs(v0);
+    settled = false;
+    if (reduced) { finish(idx); return; }
+    if (speed > 0.2 && dist > 2) {
+      // Quadratic ease-out starts at slope 2, so duration 2*dist/speed
+      // leaves the card at the release speed and stops on the target.
+      settleEase = 'quad';
+      settleDur = Math.max(320, Math.min(2600, 2 * dist / speed));
+    } else {
+      settleEase = 'cubic';
+      settleDur = Math.max(250, Math.min(380, 250 + dist * 0.18));
+    }
+    mode = 'settle';
+    kick();
+  }
+  function beginSettle(idx) {
+    idx = mod(idx);
+    beginSettleTo(idx, pos + circDelta(pos, centers[idx]), 0);
+  }
+  function step(dir) {
+    hold();
+    beginSettle(mod(current + dir));
+  }
+  function startSpin(dir) {
+    if (reduced) return;
+    hold();
+    spinDir = dir;
+    mode = 'spin';
+    settled = false;
+    warm(current, dir);
+    kick();
+  }
+  function stopReduceHold() {
+    if (reduceHold) { clearInterval(reduceHold); reduceHold = null; }
+  }
+  function startReduceHold(dir) {
+    stopReduceHold();
+    step(dir);
+    reduceHold = setInterval(function () { step(dir); }, 460);
+  }
+  function releaseSpin() {
+    if (mode !== 'spin') return;
+    var v = vel;
+    spinDir = 0;
+    releaseMomentum(v);
+  }
+  function directedDest(from, idx, travel) {
+    var base = centers[idx];
+    if (!loop) return base;
+    if (Math.abs(travel) < 10) return from + circDelta(from, base);
+    var projected = from + travel;
+    var n = Math.round((projected - base) / loop);
+    var dest = base + n * loop;
+    if (travel > 0 && dest < from - 0.5) dest += loop;
+    if (travel < 0 && dest > from + 0.5) dest -= loop;
+    return dest;
+  }
+  function releaseMomentum(vx) {
+    // vx is gallery velocity in px/ms. A hard flick keeps going in
+    // that direction, including across the wrap, and the landing card
+    // is chosen from the projected stop so the ease ends on it.
+    var cap = maxVel();
+    if (vx > cap) vx = cap;
+    if (vx < -cap) vx = -cap;
+    vel = vx;
+    if (reduced || Math.abs(vx) < 0.16) {
+      beginSettle(nearestIndex(pos));
+      return;
+    }
+    var stepPx = cardStep();
+    var vCards = Math.abs(vx) * 1000 / stepPx;
+    // Slow flicks travel a card or two. A flick near the cap can
+    // cross most of the loop and wrap, without becoming unreadable.
+    var cards = Math.min(14, Math.max(1, vCards * vCards / 3.1));
+    var travel = (vx < 0 ? -1 : 1) * cards * stepPx;
+    var idx = nearestIndex(pos + travel);
+    var dest = directedDest(pos, idx, travel);
+    if (vx > 0 && dest < pos + 4) {
+      idx = mod(idx + 1);
+      dest = directedDest(pos, idx, travel + stepPx);
+    } else if (vx < 0 && dest > pos - 4) {
+      idx = mod(idx - 1);
+      dest = directedDest(pos, idx, travel - stepPx);
+    }
+    beginSettleTo(idx, dest, vx);
+  }
+  function releaseDrag(vx) {
+    releaseMomentum(vx);
+  }
+
+  function build() {
+    track.innerHTML = '';
+    items = list.map(function (p, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pcov';
+      b.style.setProperty('--ar', p.w + '/' + p.h);
+      b.setAttribute('aria-label', p.title);
+      var img = document.createElement('img');
+      img.className = 'pcov-photo';
+      img.src = p.src; img.alt = ''; img.draggable = false;
+      img.loading = i < 4 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      b.appendChild(img);
+      var fade = document.createElement('span');
+      fade.className = 'pcov-fade';
+      fade.setAttribute('aria-hidden', 'true');
+      b.appendChild(fade);
+      var title = document.createElement('span');
+      title.className = 'pcov-title';
+      title.setAttribute('aria-hidden', 'true');
+      title.textContent = p.title;
+      b.appendChild(title);
+      var refl = document.createElement('img');
+      refl.className = 'refl';
+      refl.src = p.src; refl.alt = ''; refl.setAttribute('aria-hidden', 'true');
+      refl.draggable = false; refl.loading = 'lazy';
+      b.appendChild(refl);
+      b.addEventListener('click', function () {
+        if (dragged) { dragged = false; return; }
+        hold();
+        beginSettle(i);
+        openPane(i);
+      });
+      track.appendChild(b);
+      return b;
+    });
+    measure();
+    clipPage();
+    current = 0;
+    pos = centers[0];
+    finish(0);
+  }
+
+  function onPointerDown(e) {
+    if (pane.open) return;
+    if (e.pointerType === 'mouse' && e.button) return;
+    stopRaf();
+    mode = 'drag';
+    settled = false;
+    dragged = false;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pos: pos, t: performance.now(), vx: 0, axis: null };
+    try { track.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function onPointerMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    if (!drag.axis) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    if (drag.axis !== 'x') return;
+    e.preventDefault();
+    dragged = true;
+    hold();
+    var now = performance.now();
+    var dt = Math.max(8, now - drag.t);
+    var next = drag.pos - dx;
+    var instant = (next - pos) / dt;
+    drag.vx = drag.vx * 0.35 + instant * 0.65;
+    drag.t = now;
+    pos = wrapPos(next);
+    vel = drag.vx;
+    layout(false);
+  }
+  function onPointerUp(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var vx = drag.axis === 'x' ? drag.vx : 0;
+    if (performance.now() - drag.t > 90) vx = 0;
+    var wasDrag = dragged && drag.axis === 'x';
+    drag = null;
+    if (!wasDrag) {
+      if (mode === 'drag') finish(current);
+      return;
+    }
+    releaseDrag(vx);
+  }
+  track.addEventListener('pointerdown', onPointerDown);
+  track.addEventListener('pointermove', onPointerMove);
+  track.addEventListener('pointerup', onPointerUp);
+  track.addEventListener('pointercancel', onPointerUp);
+
+  track.addEventListener('wheel', function (e) {
+    if (pane.open || e.ctrlKey) return;
+    var dx = e.deltaX, dy = e.deltaY;
+    if (e.deltaMode === 1) { dx *= 24; dy *= 24; }
+    else if (e.deltaMode === 2) { dx *= track.clientWidth; dy *= track.clientWidth; }
+    var use = Math.abs(dx) > Math.abs(dy) ? dx : ((e.deltaMode !== 0 || Math.abs(dy) >= 50) ? dy : 0);
+    if (!use) return;
+    e.preventDefault();
+    hold();
+    stopRaf();
+    mode = 'drag';
+    settled = false;
+    var now = performance.now();
+    var dt = Math.max(8, now - (wheelLast || now));
+    wheelVel = use / dt;
+    wheelLast = now;
+    pos = wrapPos(pos + use);
+    layout(false);
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(function () {
+      releaseDrag(wheelVel);
+      wheelVel = 0;
+    }, reduced ? 40 : 90);
+  }, { passive: false });
+
+  function bindArrow(btn, dir) {
+    var timer = null, held = false, downAt = 0;
+    function clear() {
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      downAt = performance.now();
+      held = false;
+      clear();
+      timer = setTimeout(function () {
+        held = true;
+        if (reduced) startReduceHold(dir);
+        else startSpin(dir);
+      }, 250);
+    });
+    function release() {
+      clear();
+      if (held) {
+        held = false;
+        if (reduced) stopReduceHold();
+        else releaseSpin();
+      } else if (downAt) {
+        step(dir);
+      }
+      downAt = 0;
+    }
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('pointerleave', function () {
+      if (downAt) release();
+    });
+    btn.addEventListener('click', function (e) { e.preventDefault(); });
+  }
+  bindArrow(document.getElementById('pd-prev'), -1);
+  bindArrow(document.getElementById('pd-next'), 1);
+
+  function onKeyDown(e) {
+    if (pane.open) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    e.preventDefault();
+    var dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (e.repeat || keyHold) return;
+    keyHold = { dir: dir, spun: false, timer: setTimeout(function () {
+      if (!keyHold) return;
+      keyHold.spun = true;
+      if (reduced) startReduceHold(dir);
+      else startSpin(dir);
+    }, 250) };
+  }
+  function onKeyUp(e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (!keyHold) return;
+    clearTimeout(keyHold.timer);
+    if (keyHold.spun) {
+      if (reduced) stopReduceHold();
+      else releaseSpin();
+    } else {
+      step(keyHold.dir);
+    }
+    keyHold = null;
+  }
+  document.addEventListener('keydown', onKeyDown);
+  document.addEventListener('keyup', onKeyUp);
+
+  window.addEventListener('resize', function () {
+    var idx = current;
+    measure();
+    finish(idx);
+  });
+
+  // --- Full viewing pane -------------------------------------------------
+  function paneEndRect(p) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var maxW = vw * 0.92, maxH = vh * 0.78;
+    var w = maxW, h = w * p.h / p.w;
+    if (h > maxH) { h = maxH; w = h * p.w / p.h; }
+    return { left: (vw - w) / 2, top: (vh - h) / 2 - 18, width: w, height: h };
+  }
+  function setRect(img, r) {
+    img.style.left = r.left + 'px'; img.style.top = r.top + 'px';
+    img.style.width = r.width + 'px'; img.style.height = r.height + 'px';
+  }
+  function buildPane() {
+    var el = document.createElement('div');
+    el.className = 'pane';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Photo viewer');
+    el.innerHTML = '<img class="pane-img" alt="">' +
+      '<button class="pane-close" type="button" aria-label="Back to the flow">&times;</button>' +
+      '<div class="pane-cap"><span class="pane-title"></span><span class="pane-count"></span></div>';
+    document.body.appendChild(el);
+    pane.el = el;
+    pane.img = el.querySelector('.pane-img');
+    pane.title = el.querySelector('.pane-title');
+    pane.count = el.querySelector('.pane-count');
+    el.addEventListener('click', function () { closePane(); });
+    el.querySelector('.pane-close').addEventListener('click', function (e) { e.stopPropagation(); closePane(); });
+    document.addEventListener('keydown', function (e) {
+      if (!pane.open) return;
+      if (e.key === 'Escape') closePane();
+      if (e.key === 'ArrowRight') paneShow(mod(pane.idx + 1));
+      if (e.key === 'ArrowLeft') paneShow(mod(pane.idx - 1));
+    });
+  }
+  function paneShow(idx) {
+    pane.idx = mod(idx);
+    var p = list[pane.idx];
+    pane.img.src = p.src;
+    pane.img.alt = p.alt;
+    pane.title.textContent = p.title;
+    pane.count.textContent = (pane.idx + 1) + ' / ' + N;
+    setRect(pane.img, paneEndRect(p));
+  }
+  function openPane(idx) {
+    if (!pane.el) buildPane();
+    idx = mod(idx);
+    var p = list[idx], itemImg = items[idx].querySelector('img.pcov-photo');
+    var start = itemImg.getBoundingClientRect();
+    pane.open = true;
+    holdUntil = Date.now() + 60000;
+    pane.el.style.display = 'block';
+    pane.img.src = p.src; pane.img.alt = p.alt;
+    pane.title.textContent = p.title;
+    pane.count.textContent = (idx + 1) + ' / ' + N;
+    pane.idx = idx;
+    if (reduced) setRect(pane.img, paneEndRect(p));
+    else {
+      setRect(pane.img, { left: start.left, top: start.top, width: start.width, height: start.height });
+      void pane.img.offsetWidth;
+      setRect(pane.img, paneEndRect(p));
+    }
+    requestAnimationFrame(function () { pane.el.classList.add('open'); });
+    document.body.style.overflow = 'hidden';
+  }
+  function closePane() {
+    if (!pane.open) return;
+    pane.open = false;
+    hold();
+    finish(pane.idx);
+    var itemImg = items[pane.idx].querySelector('img.pcov-photo');
+    var back = itemImg.getBoundingClientRect();
+    if (!reduced) setRect(pane.img, { left: back.left, top: back.top, width: back.width, height: back.height });
+    pane.el.classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(function () { if (!pane.open) pane.el.style.display = 'none'; }, reduced ? 0 : 340);
+  }
+  build();
+  (function () {
+    var m = /^#photo-(.+)$/.exec(location.hash || '');
+    if (!m) return;
+    var slug = m[1], idx = -1;
+    PHOTOS.forEach(function (p, i) {
+      if (p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') === slug) idx = i;
+    });
+    if (idx < 0) return;
+    hold();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { finish(idx); openPane(idx); });
+    });
+  })();
+  if (!reduced) {
+    setInterval(function () {
+      if (document.hidden || pane.open || mode !== 'idle' || Date.now() < holdUntil || N < 2) return;
+      beginSettle(mod(current + 1));
+    }, 5000);
+  }
+})();
+"""
+photo_section = PHOTO_SECTION
+gallery_js = PHOTO_GALLERY_JS
+
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2964,7 +3601,8 @@ def resume_body():
 page("photography.html", "Photography — Adam Joseph Laloge",
      "Photographs by Adam Laloge: landscapes and sunsets.", "photography.html",
      "  " + photo_section.replace("\n", "\n  ").rstrip(),
-     "<script>" + gallery_js + "</script>\n")
+     "<script>" + gallery_js + "</script>\n",
+     extra_head='<link rel="stylesheet" href="photography.css?v=3">\n')
 
 page("resume.html", "Resume — Adam Joseph Laloge",
      "Resume of Adam Laloge, design technologist building human-centered AI systems.", "resume.html",

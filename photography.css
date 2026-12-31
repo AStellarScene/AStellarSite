@@ -1,0 +1,243 @@
+/* Photography page only. Loaded from photography.html so gallery
+   layout can change without touching shared chrome in styles.css.
+   Header-to-h1 clearance stays on the shared main.wrap / section
+   spacing so a site-wide nav-gap change still applies here. */
+
+#photography .photo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-5);
+}
+#photography .photo-head-copy {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+#photography h1 {
+  margin-bottom: var(--sp-3);
+}
+#photography .section-note {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t-ui);
+}
+#photography .photo-head-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-left: auto;
+}
+#photography .fc-count {
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+#photography .fc-nav { display: flex; gap: var(--sp-2); }
+#photography .pd-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+#photography .pd-arrow svg { display: block; }
+
+#photography .photo-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* No outer stage surface. The flow sits on the page and keeps the
+   content edges of the header row. */
+#photography .flow-panel {
+  padding: 0;
+  margin: var(--sp-6) 0 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#photography .flow-panel::before,
+#photography .flow-panel::after { display: none; }
+#photography .pflow-scene {
+  position: relative;
+  margin: 0;
+  overflow: visible;
+}
+#photography .pflow-scene::before { display: none; }
+
+/* Card band only. Reflections paint below and add no layout height. */
+#photography .pflow-track {
+  position: relative;
+  display: block;
+  height: calc(440px + var(--sp-6) + var(--sp-6));
+  padding: 0;
+  overflow: visible;
+  touch-action: pan-y;
+  perspective: 1400px;
+  cursor: grab;
+}
+#photography .pflow-track.dragging { cursor: grabbing; }
+@media (max-width: 760px) {
+  #photography .flow-panel { margin-top: var(--sp-5); }
+  #photography .pflow-track {
+    height: calc(232px + var(--sp-5) + var(--sp-5));
+  }
+}
+
+#photography .pcov {
+  position: absolute;
+  top: var(--sp-6);
+  left: 50%;
+  overflow: visible;
+  text-align: left;
+  /* Flat cards: the photo, title, and reflection stay on one plane.
+     preserve-3d let those layers cut through neighbouring cards,
+     including the Safari intersection flicker. */
+  transform-style: flat;
+  -webkit-transform-style: flat;
+  will-change: transform;
+}
+@media (max-width: 760px) {
+  #photography .pcov { top: var(--sp-5); }
+}
+#photography .pcov img.pcov-photo {
+  position: relative;
+  z-index: 0;
+}
+#photography .pcov-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 0 0 calc(var(--r-md) - 1px) calc(var(--r-md) - 1px);
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, 0.90) 0%,
+    rgba(10, 10, 10, 0.72) 22%,
+    rgba(10, 10, 10, 0.38) 52%,
+    rgba(10, 10, 10, 0.08) 78%,
+    rgba(10, 10, 10, 0) 100%
+  );
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#photography .pcov-title {
+  position: absolute;
+  left: var(--sp-4);
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  font-family: "Michroma", var(--sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-align: left;
+  color: #F2F2F2;
+  opacity: 0;
+  transform: translate3d(var(--title-lag, 0px), 0, 12px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#photography .pflow-track.settled .pcov.selected .pcov-fade,
+#photography .pflow-track.settled .pcov.selected .pcov-title {
+  opacity: 1;
+}
+#photography .pflow-track.spinning .pcov-fade,
+#photography .pflow-track.spinning .pcov-title {
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+@media (max-width: 760px) {
+  #photography .pcov-title {
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: var(--sp-3);
+    font-size: 11px;
+  }
+  #photography .pcov-fade { height: 62%; }
+}
+
+/* Full reflection, out of flow, faded before the footer text. */
+#photography .pcov .refl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 100%;
+  transform: scaleY(-1);
+  opacity: 0.42;
+  pointer-events: none;
+  filter: brightness(0.8) saturate(0.85);
+  /* Flipped image: fade out before the footer text so the spill
+     stays in the gap and the footer keeps its contrast. */
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.16) 18%, transparent 34%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.16) 18%, transparent 34%);
+}
+html[data-theme="light"] #photography .pcov .refl {
+  opacity: 0.28;
+  filter: brightness(0.92) saturate(0.8);
+}
+
+#photography {
+  padding-bottom: var(--sp-7);
+  overflow: visible;
+}
+body:has(#photography) {
+  overflow-x: clip;
+}
+/* Clip reflection paint at the footer bottom so the spill adds no
+   page scroll. Footer text stays above the reflection. */
+.photo-page-clip {
+  overflow: clip;
+}
+body:has(#photography) .site-footer {
+  position: relative;
+  z-index: 3;
+  margin-top: var(--sp-7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #photography .pcov-fade,
+  #photography .pcov-title {
+    transition: opacity 0.2s linear;
+    transform: none;
+  }
+}
+
+html[data-theme="light"] #photography .pcov-title { color: #F2F2F2; }
+html[data-theme="light"] #photography .pcov-fade {
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, 0.90) 0%,
+    rgba(10, 10, 10, 0.72) 22%,
+    rgba(10, 10, 10, 0.38) 52%,
+    rgba(10, 10, 10, 0.08) 78%,
+    rgba(10, 10, 10, 0) 100%
+  );
+}
+html[data-theme="light"] #photography .flow-panel {
+  background: none;
+  box-shadow: none;
+}
