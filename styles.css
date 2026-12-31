@@ -51,9 +51,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
   --pill-h: 58.75px;
   --pill-h-m: 66px;
   /* Gap from the viewport top to the nav pill. The gap from the
-     pill bottom to the first heading's cap ink is twice this value. */
+     pill bottom to the first heading's cap ink is three times this value. */
   --nav-edge: var(--sp-4);
-  --nav-content-gap: calc(var(--nav-edge) * 2);
+  --nav-content-gap: calc(var(--nav-edge) * 3);
   /* Spacing scale, 4px base: margins, padding and gaps derive from
      these steps. Larger one-off offsets (cover-flow stage geometry)
      stay literal by exception. */
