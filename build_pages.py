@@ -76,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=148">
+{schema}<link rel="stylesheet" href="styles.css?v=151">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 {extra_head}</head>
 <body>
@@ -93,7 +93,6 @@ NAV_PERSONAL = [
     ("photography.html", "Photography"),
     ("bookshelf.html", "Bookshelf"),
     ("blog.html", "Blog"),
-    ("dreams.html", "Dreamscape"),
 ]
 
 def header(active):
@@ -222,16 +221,15 @@ NAV_JS = """<script>
   }
 
   /* Header condense: past a short scroll the bar becomes a floating
-     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
-     in flow over their live canvases. */
+     glass pill. Skipped on Atlas, whose header stays in flow over
+     the live canvas. */
   var header = document.querySelector('.site-header');
   var inner = document.querySelector('.header-inner');
   var ticking = false;
   function onScroll() {
     ticking = false;
     if (!header) return;
-    var live = root.classList.contains('latent-live') ||
-               document.body.classList.contains('sitemap-body');
+    var live = document.body.classList.contains('sitemap-body');
     header.classList.toggle('condensed', !live && window.scrollY > 32);
   }
   window.addEventListener('scroll', function () {
@@ -420,35 +418,35 @@ AMBIENT_JS = """<script>
 
 def page(fname, title, desc, active, body, extra_js="", schema="", og_image="https://adamlaloge.com/art/hero-card.jpg", extra_head=""):
     url = "https://adamlaloge.com/" + ("" if fname == "index.html" else fname)
-    # Atlas and Dreamscape run their own full-page canvases; every
-    # other page gets the ambient beam-and-specks layer behind its
-    # glass.
-    ambient = fname not in ("latent-sitemap.html", "dreams.html")
+    # Atlas runs its own full-page canvas; every other page gets the
+    # ambient beam-and-specks layer behind its glass.
+    ambient = fname != "latent-sitemap.html"
     html = (HEAD.format(title=title, desc=desc, url=url, schema=schema, og_image=og_image, extra_head=extra_head)
             + ('<canvas id="ambient" aria-hidden="true"></canvas>\n' if ambient else "")
             + header(active)
-            + '\n<main class="' + ("wrap" if fname in ("latent-sitemap.html", "dreams.html") else "wrap atlas") + '">\n' + body + '\n</main>\n' + footer(fname)
+            + '\n<main class="' + ("wrap" if fname == "latent-sitemap.html" else "wrap atlas") + '">\n' + body + '\n</main>\n' + footer(fname)
             + extra_js + (AMBIENT_JS if ambient else "") + NAV_JS + THEME_JS + "\n</body>\n</html>\n")
     open(os.path.join(SITE, fname), "w").write(html)
     print("wrote", fname, len(html))
 
-DESC = "The personal site of Adam Laloge, design engineer: projects built in the open, photography, and notes."
+DESC = "The personal site of Adam Laloge, design technologist: projects built in the open, photography, and notes."
 
 PERSON_LD = """<script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "Person", "name": "Adam Laloge", "url": "https://adamlaloge.com/", "image": "https://adamlaloge.com/art/hero-card.jpg", "email": "mailto:hello@adamlaloge.com", "jobTitle": "Design Technologist", "worksFor": {"@type": "Organization", "name": "Baxter International"}, "sameAs": ["https://github.com/AStellarScene"]}
 </script>
 """
 
-WORK_DESC = "Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, Longwire, Caisson, and Manifest. Work projects, with an honest status line on each."
+WORK_DESC = "Projects by Adam Laloge: UWB Radar Research, the Caregiver Demo, Atlas, the AI Software Factory, Longwire, Caisson, Manifest, and Industrial Test HMI. Work projects, with an honest status line on each."
 ABOUT_DESC = "About Adam Laloge: a design technologist in a medical-device test lab, finishing a UX degree at WGU. Builds test software and AI systems; reads dark fantasy."
 PROJ_DESCS = {
     "lucent.html": "Lucent Launcher, by Adam Laloge: a native Minecraft launcher in Rust and GTK4, with a vendored core that installs Vanilla, Fabric, Quilt, Forge, and NeoForge.",
-    "radar.html": "UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.",
+    "radar.html": "UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield. Targets: presence detection, fall detection, and contactless vitals. Designed and built from the channel data up.",
     "caregiver-demo.html": "A progressive disclosure UI system by Adam Laloge that consolidates medical device information, built to make it easier to care for patients.",
     "factory.html": "The AI Software Factory, by Adam Laloge: a two-plant agentic development system. Agent teams work from staged briefs with written acceptance checks and independent checker verification; the gates stay human.",
     "longwire.html": "Longwire, by Adam Laloge: a lean, secure remote desktop, progressive web app first. A Rust agent on the Mac streams the desktop to an iPhone over the latest web technology and encryption, with no port forwarding.",
     "caisson.html": "Caisson, by Adam Laloge: a local AI agent gateway. All agent traffic crosses one local gateway, where policy decides what runs on local open-weight models, what may go to cloud agents, and what never leaves the local environment at all.",
     "manifest.html": "Manifest, by Adam Laloge: a run-record and evidence store for agent systems. Every run writes its brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store.",
+    "industrial-test-hmi.html": "Industrial Test HMI, by Adam Laloge: an embedded HMI for controlling large industrial test equipment, written in Rust with egui for the Raspberry Pi Compute Module.",
 }
 
 
@@ -831,11 +829,19 @@ LIQUID_JS_FILE = r"""
 
 })();
 """
+# Homepage hero expand + music visualizer. Adam asked to review these
+# later: keep the code and assets, and leave the feature off until then.
+# Flip to True to restore the expand button, PLAY control, and soundtrack.
+HERO_EXPAND_MUSIC = False
+
 LIQUID_HEAD = ('<style>\n' + read_page("_volume/preview.css") + '</style>\n'
-               '<script defer src="liquid-hero.js?v=3"></script>\n')
+               '<script defer src="liquid-hero.js?v=4"></script>\n')
 LIQUID_TAG = """<script>
 document.addEventListener("DOMContentLoaded", function () {
-  if (!document.getElementById("fullscreen").hidden) return;
+  var canvas = document.getElementById("liquid");
+  if (canvas && canvas.dataset.heroLive === "1") return;
+  var fs = document.getElementById("fullscreen");
+  if (fs && !fs.hidden) return;
 """ + LIQUID_JS_FILE + """});
 </script>"""
 
@@ -1777,7 +1783,7 @@ ATLAS_FIELD_TAG = "<script>" + ATLAS_FIELD_JS_FILE + "</script>"
 PROJECT_CARDS = [
     {"label": 'UWB Radar Research',
      "status": 'Now: Prototype',
-     "blurb": 'Ultra-wideband radar that detects presence, falls, and contactless vitals.',
+     "blurb": 'Ultra-wideband radar research aimed at presence, fall, and contactless vital-sign detection.',
      "href": 'radar.html', "cta": 'View project &#8599;'},
     {"label": 'Caregiver Demo',
      "status": 'Now: Prototype, in usability testing',
@@ -1803,6 +1809,10 @@ PROJECT_CARDS = [
      "status": 'Now: Built',
      "blurb": "A permanent record of every agent run: asked, verified, signed off.",
      "href": 'manifest.html', "cta": 'View project &#8599;'},
+    {"label": 'Industrial Test HMI',
+     "status": 'Now: Built',
+     "blurb": 'An embedded HMI for controlling large industrial test equipment.',
+     "href": 'industrial-test-hmi.html', "cta": 'View project &#8599;'},
 ]
 FIG_BY_FILE = {c["href"]: i + 1 for i, c in enumerate(PROJECT_CARDS)}
 
@@ -1842,26 +1852,17 @@ def cards_html():
 
 # ---------- Home ----------
 home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / Home</span><span>Canvas &mdash; Liquid Field</span></div>
-  <section class="hero">
+  <section class="hero" data-hero-expand-music="%%HERO_EXPAND%%">
     <div class="liquid-stage"><div class="liquid-frame">
     <canvas id="liquid" aria-hidden="true"></canvas>
-    <div class="liquid-controls">
-      <button id="fullscreen" type="button" aria-label="Enter fullscreen" hidden>
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="expand" d="M12 4h8v8 M4 12v8h8"/>
-          <path class="collapse" d="M15 3v6h6 M3 15h6v6"/>
-        </svg>
-      </button>
-      <button id="music" type="button" hidden>PLAY</button>
-      <span id="liquid-status" role="status"></span>
-    </div>
+    %%HERO_CONTROLS%%
     <div class="hero-vignette" aria-hidden="true"></div>
     <div class="hero-gloss" aria-hidden="true"></div>
     <svg class="hero-orbit" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="26"/><ellipse cx="60" cy="60" rx="54" ry="21" transform="rotate(-24 60 60)"/><line x1="98.5" y1="31.4" x2="60" y2="60" opacity="0.6"/><line x1="60" y1="60" x2="29.4" y2="85.7" opacity="0.6"/><line x1="60" y1="54" x2="60" y2="66"/><line x1="54" y1="60" x2="66" y2="60"/></g><circle cx="60" cy="6" r="2.4" fill="currentColor"/><circle cx="29.4" cy="85.7" r="2.2" fill="currentColor"/><circle cx="98.5" cy="31.4" r="3" fill="var(--accent)"/><circle cx="98.5" cy="31.4" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1"/><circle cx="60" cy="60" r="1.6" fill="currentColor"/></svg>
     <div class="hero-content">
       <p class="label">Adam Laloge</p>
       <h1>Design Technologist</h1>
-      <p class="intro">I build medical-device test software, designing its feel. I'm finishing a B.S. in UX Design at WGU. Most is internal, can't be shown: I build openly here, honest status line on everything.</p>
+      <p class="intro">I design and build the software that tests medical devices, and I'm finishing a B.S. in UX Design at WGU (Expected Spring 2027). Most of that work is internal, so this is where I build in the open.</p>
       <div class="hero-links">
         <a class="pill pill-primary" href="resume.html">Resume &#8599;</a>
         <a class="pill pill-bright" href="work.html">Projects &#8599;</a>
@@ -1920,6 +1921,19 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
       <p>Code and public projects live on GitHub: <a href="https://github.com/AStellarScene">github.com/AStellarScene</a>. Email: <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a>.</p>
     </div>
   </section>"""
+_hero_controls = """    <div class="liquid-controls">
+      <button id="fullscreen" type="button" aria-label="Enter fullscreen" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="expand" d="M12 4h8v8 M4 12v8h8"/>
+          <path class="collapse" d="M15 3v6h6 M3 15h6v6"/>
+        </svg>
+      </button>
+      <button id="music" type="button" hidden>PLAY</button>
+      <span id="liquid-status" role="status"></span>
+    </div>
+""" if HERO_EXPAND_MUSIC else ""
+home_body = home_body.replace("%%HERO_EXPAND%%", "on" if HERO_EXPAND_MUSIC else "off")
+home_body = home_body.replace("%%HERO_CONTROLS%%", _hero_controls)
 home_body = home_body.replace("%%CARDS%%", cards_html())
 page("index.html", "Adam Joseph Laloge", DESC, "index.html",
      home_body, LIQUID_TAG, schema=PERSON_LD, extra_head=LIQUID_HEAD)
@@ -1968,56 +1982,52 @@ project("lucent.html", "Lucent Launcher", "In development",
      "Microsoft sign-in held in the system keyring"])
 
 project("radar.html", "UWB Radar Research", "Prototype",
-    ["Ultra-wideband radar sensing on an NXP FRDM-RW612 host with SR250 shield. Vendor layer: on-chip presence detection, raw channel impulse response. Everything above it is built from channel data up.",
-     "Research focus: novel algorithm design. Targets: presence detection, fall detection, contactless vitals."],
-    ["NXP FRDM-RW612 host with an SR250 shield",
+    ["Ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield."],
+    ["Vendor layer: on-chip presence detection, raw channel impulse response",
      "Everything above the vendor layer designed and built from the channel data up",
-     "Presence detection, fall detection, and contactless vitals",
-     "Detailed scientific research: novel algorithm concepts"])
+     "Research focus: novel algorithm design",
+     "Targets: presence detection, fall detection, contactless vitals"])
 
 project("caregiver-demo.html", "Caregiver Demo", "Prototype, in usability testing",
-    ["Progressive disclosure UI: scattered medical device information, one interface. Essentials up front, glanceable under time pressure, depth below.",
-     "Built end to end, research through code, demonstrated live to executive leadership."],
-    ["Medical device information consolidated into one interface",
-     "Progressive disclosure: essentials on the surface, depth one layer down",
+    ["A progressive disclosure UI that consolidates scattered medical device information into one interface."],
+    ["Essentials up front, glanceable under time pressure, depth below",
      "Designed and built end to end, research through code",
      "Demonstrated live to executive leadership"])
 
 project("factory.html", "AI Software Factory", "Running",
-    ["A two-plant factory for agentic development, on my own process: internal projects on one agent harness, external projects chiefly on a second.",
-     "Teams work in stages: written briefs, acceptance checks, independent checking before acceptance. Spec, quality, budget, and publish gates stay with me."],
-    ["Releases in small staged increments, test suites designed up front",
-     "Staged briefs with written acceptance checks",
-     "Independent checker verification before anything ships",
-     "Spec approval, quality, budget, and publish gates held by me"])
+    ["A two-plant factory for agentic development, on my own process. Internal projects run on one agent harness; external projects chiefly on a second."],
+    ["Teams work in stages: written briefs, acceptance checks, independent checking before acceptance",
+     "Spec, quality, budget, and publish gates stay with me",
+     "Releases in small staged increments, test suites designed up front"])
 
 project("longwire.html", "Longwire", "Built",
-    ["Progressive web app first, encrypted: a Rust agent on the Mac streams the desktop to the iPhone, no port forwarding.",
-     "H.265 video, H.264 fallback: latency at game-streaming levels. Touch-first controls: cursor and zoom.",
-     "Becoming the remote harness for my local agents and their approval-gating engine: agent work steered and signed off from anywhere."],
-    ["Progressive web app first, with encryption",
-     "Rust agent on the Mac, no port forwarding",
+    ["A remote desktop, progressive web app first. A Rust agent on the Mac streams the desktop to the iPhone."],
+    ["Encrypted, with no port forwarding",
      "H.265 video with H.264 fallback",
-     "Touch-first control surface: cursor control and zooming"])
+     "Latency at game-streaming levels",
+     "Touch-first control surface: cursor control and zooming",
+     "Becoming the remote harness for my local agents and their approval-gating engine: agent work steered and signed off from anywhere"])
 
 project("caisson.html", "Caisson", "Built",
-    ["Longwire's peer, the traffic boundary: all agent traffic crosses one local gateway, where policy decides: local open-weight models, cloud agents, or never leaves. Longwire is the control plane.",
-     "Every crossing is logged: cost, latency, policy decision.",
-     "Where it stands: built. If the cloud is unreachable, local work continues on local models alone."],
+    ["Longwire's peer, the traffic boundary. Longwire is the control plane."],
     ["One crossing point: all agent traffic crosses one local gateway",
      "Policy decides: local open-weight model, cloud agent, or never leaves",
      "Every crossing logged with cost, latency, and policy decision",
      "Local work continues on local models if the cloud is unreachable"])
 
 project("manifest.html", "Manifest", "Built",
-    ["Third piece alongside Longwire and Caisson: every run writes brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, Caisson's crossing log included.",
-     "Longwire assembles gate evidence packets from it: any action traces to what was asked, verified, signed off.",
-     "Where it stands: built. The record is tamper-evident, never quietly rewritten: a correction is a new entry, not an edit."],
+    ["The third piece alongside Longwire and Caisson: one local store."],
     ["Every run recorded: brief, acceptance checks, checker verdicts, gate decisions, costs",
      "Caisson's crossing log lands in the same record",
      "Gate evidence packets assembled for Longwire from the record",
      "Append-only and tamper-evident: corrections are new entries, never edits",
      "Full trace: what was asked, what was verified, who signed off"])
+
+project("industrial-test-hmi.html", "Industrial Test HMI", "Built",
+    ["An embedded HMI for controlling large industrial test equipment."],
+    ["Built in Rust with an egui interface",
+     "Runs on a Raspberry Pi Compute Module",
+     "Modular architecture split into separate crates"])
 
 # ---------- Machine Time ----------
 # Adam's working method, developed 2026-11-16: agents supply parallel
@@ -2370,1080 +2380,6 @@ about_body = """  <section id="about">
     </div>
   </section>"""
 page("about.html", "About — Adam Joseph Laloge", ABOUT_DESC, "about.html", about_body)
-
-# ---------- Latent Dreams ----------
-# Layout rule (Adam, 2026-10-25): artwork is added in pairs. Each pair is
-# its own two-image split band; additional pairs stack vertically below.
-# Do not add a third or fourth slice to an existing band.
-latent_body = """  <div class="world-ambient" aria-hidden="true"></div>
-  <section class="latent-head">
-    <p class="label">Dreamscape</p>
-    <h1>Worlds imagined by computers</h1>
-    <p class="section-note">I simply directed them.</p>
-  </section>
-
-  <div class="quilt" id="quilt">
-    <canvas class="dream-gl" aria-hidden="true"></canvas>
-    <button type="button" class="slice" data-world="golden" aria-expanded="false" aria-label="Open The Golden City">
-      <img src="art/golden-city.jpg" alt="A golden city of spires and bridges in the clouds, built around a glowing ring" draggable="false">
-      <span class="slice-title">The Golden City</span>
-      <span class="slice-cap">
-        <strong>The Golden City</strong>
-        <span>A city that climbed into the clouds and never came back down.</span>
-        <span class="slice-hint">Tap again to come back</span>
-      </span>
-    </button>
-    <button type="button" class="slice" data-world="ember" aria-expanded="false" aria-label="Open Obsidian Dragon">
-      <span class="seam" aria-hidden="true"></span>
-      <img src="art/obsidian-dragon.jpg" alt="An obsidian dragon with lava-lit cracks roaring over a burning volcanic valley at night" draggable="false">
-      <span class="slice-title">Obsidian Dragon</span>
-      <span class="slice-cap">
-        <strong>Obsidian Dragon</strong>
-        <span>Stone that woke up burning, over a valley that never cools.</span>
-        <span class="slice-hint">Tap again to come back</span>
-      </span>
-    </button>
-    <button type="button" class="slice" data-world="abyss" aria-expanded="false" aria-label="Open The Drowned Bells">
-      <span class="seam-h" aria-hidden="true"></span>
-      <img src="art/drowned-bells.jpg" alt="A gothic cathedral-city half-drowned in a black ocean at night, its towers above the waterline and glowing teal ruins beneath the surface" draggable="false">
-      <span class="slice-title">The Drowned Bells</span>
-      <span class="slice-cap">
-        <strong>The Drowned Bells</strong>
-        <span>A cathedral-city drowned in a black sea. The windows are still lit.</span>
-        <span class="slice-hint">Tap again to come back</span>
-      </span>
-    </button>
-    <button type="button" class="slice" data-world="shore" aria-expanded="false" aria-label="Open The Far Shore">
-      <span class="seam" aria-hidden="true"></span>
-      <img src="art/far-shore.jpg" alt="A lone traveler on a grassy clifftop path above a calm alien sea, beneath a vast green ringed planet and a bright nebula sky" draggable="false">
-      <span class="slice-title">The Far Shore</span>
-      <span class="slice-cap">
-        <strong>The Far Shore</strong>
-        <span>A green world under a ringed giant, seen for the first time.</span>
-        <span class="slice-hint">Tap again to come back</span>
-      </span>
-          <span class="seam-h" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="slice" data-world="vending" aria-expanded="false" aria-label="Open The Vending Hall">
-      <span class="seam-h" aria-hidden="true"></span>
-      <img src="art/vending-hall.jpg" alt="A vast black warehouse under a radiant glass ceiling, solitary vending machines spaced far apart across a polished floor, receding to the horizon" draggable="false">
-      <span class="slice-title">The Vending Hall</span>
-      <span class="slice-cap">
-        <strong>The Vending Hall</strong>
-        <span>I dreamed this once, and it stayed with me. Everything here was arranged with great care, for no one, for no reason.</span>
-        <span class="slice-hint">Tap again to come back</span>
-      </span>
-    </button>
-    <button type="button" class="slice" data-world="watch" aria-expanded="false" aria-label="Open The Long Watch">
-      <span class="seam" aria-hidden="true"></span>
-      <img src="art/the-long-watch.jpg" alt="Thousands of cameras on tripods spread across a frozen lake at dusk, every one facing a low amber sunset under a deep blue sky" draggable="false">
-      <span class="slice-title">The Long Watch</span>
-      <span class="slice-cap">
-        <strong>The Long Watch</strong>
-        <span>They were set out to watch the sunset, and they never stopped. Devotion does not require a witness.</span>
-        <span class="slice-hint">Tap again to come back</span>
-      </span>
-          <span class="seam-h" aria-hidden="true"></span>
-    </button>
-  </div>
-
-  <p class="flow-hint">Tap a world to step inside &middot; tap again to come back</p>
-
-  <section>
-    <p class="section-note">More worlds arrive as I make them.</p>
-  </section>"""
-latent_js = "<script>\n" + r'''(function () {
-  var quilt = document.querySelector('.quilt');
-  if (!quilt) return;
-  document.documentElement.classList.add('latent-live');
-  // The opened quilt starts below the top bar; CSS needs the bar's real
-  // height so the image is sized to the space under it, fully in view.
-  // One world can be open at a time: opening another closes the first.
-  var header = document.querySelector('.site-header');
-  var slices = Array.prototype.slice.call(quilt.querySelectorAll('.slice'));
-  var openSlice = null;
-  function setBar() {
-    if (!header) return;
-    var h = header.offsetHeight;
-    document.documentElement.style.setProperty('--bar-h', h + 'px');
-    document.documentElement.style.setProperty('--bar-half', (h / 2) + 'px');
-  }
-  window.addEventListener('resize', function () { if (openSlice) setBar(); });
-  function closeOpen() {
-    if (!openSlice) return;
-    openSlice = null;
-    quilt.classList.remove('open');
-    slices.forEach(function (s) {
-      s.classList.remove('active'); s.setAttribute('aria-expanded', 'false');
-    });
-    document.documentElement.removeAttribute('data-world');
-    document.documentElement.classList.remove('world-lock');
-    document.documentElement.style.removeProperty('--bar-h');
-    document.documentElement.style.removeProperty('--bar-half');
-  }
-  function toggle(slice) {
-    if (openSlice === slice) { closeOpen(); return; }
-    closeOpen();
-    setBar();
-    openSlice = slice;
-    quilt.classList.add('open');
-    slices.forEach(function (s) {
-      var on = s === slice;
-      s.classList.toggle('active', on);
-      s.setAttribute('aria-expanded', on ? 'true' : 'false');
-    });
-    document.documentElement.setAttribute('data-world', slice.getAttribute('data-world'));
-    document.documentElement.classList.add('world-lock');
-  }
-  slices.forEach(function (s) {
-    s.addEventListener('click', function () { toggle(s); });
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openSlice) closeOpen(); });
-})();''' + "\n</script>\n" + "<script>\n" + r'''function initDreamQuilt(quilt, canvas) {
-  // Dreamscape liquid-dimensional seam v5: THE QUILT.
-  //
-  // v3/v4 ran one WebGL engine per pair of worlds (own canvas, context,
-  // textures and loop per band). v5 is a single engine for the whole
-  // page: one context, one shader, one clock. The worlds form a grid of
-  // cells whose rectangles are measured from the DOM layout, so the
-  // seam effect is native to the grid: every pair of abutting cells
-  // shares a liquid seam, horizontally AND vertically, including the
-  // cross-junction where four worlds meet. Adding worlds is now data:
-  // more slices in the grid, more cells in the atlas, no new engine.
-  //
-  // The per-seam math is the v3 math untouched -- same wave/slope
-  // functions, same 0.055 band falloff, same refraction and glow terms,
-  // same per-world stage framing (coverUv, focal 0.5/0.68, 1.15
-  // overscan), same drift patterns (alternating by cell, as A/B did),
-  // same exponential clock (tau ~190ms). What changed is the geometry
-  // model: a split scalar became per-cell rectangles easing toward
-  // measured targets on that same clock, and the two textures became
-  // one packed atlas.
-  //
-  // Mobile budget, deliberate:
-  // - One context and one rAF for the whole page (was: one per pair).
-  // - Atlas cells cap at 1024px on small screens (2048 desktop), and
-  //   the packer picks the shelf budget with the smallest POT area.
-  // - DPR step-down [2, 1.75, 1.5] on sustained slow frames, as v4.
-  // - IntersectionObserver + visibility gating, as v4: an off-screen
-  //   quilt costs nothing. The rAF watchdog is kept too.
-  // - Texture sources are read from each slice's own <img> (the v4
-  //   lesson: no hardcoded art paths, ever).
-  //
-  // v6 (2026-10-28): a WebGL2 path runs alongside the atlas. One
-  // texture per world at native size (SRGB8_ALPHA8), so quality no
-  // longer dilutes as worlds are added and no packing budget can
-  // starve a texture-capped device; samples arrive linear, so seam
-  // blends stop dipping dark (the gamma-space mix was darkening
-  // every seam midpoint), and highp fragment precision is
-  // guaranteed. The seam math is untouched. WebGL1-only devices
-  // run the v5 atlas engine exactly as before.
-  if (!quilt || !canvas) return;
-  var slices = Array.prototype.slice.call(quilt.querySelectorAll('.slice'));
-  var N = slices.length, MAXC = 12;
-  if (N < 2 || N > MAXC) return;
-
-  var CTX = { alpha: false, depth: false, stencil: false, antialias: false, powerPreference: 'low-power' };
-  var gl = null, isGL2 = false;
-  try { gl = canvas.getContext('webgl2', CTX); if (gl) isGL2 = true; } catch (e) { gl = null; }
-  if (!gl) { try { gl = canvas.getContext('webgl', CTX); } catch (e) { gl = null; } }
-  if (!gl) return;
-
-  // Dialect ladder. es3 = the WebGL2 dialect (ES 3.00 shaders,
-  // per-world textures, linear blending). If anything in it fails --
-  // too few texture units, or a shader construct a driver rejects --
-  // the engine steps down to the ES 1.00 atlas dialect INSIDE the
-  // same context (tryProgram below) instead of dying to the DOM
-  // fallback. v6.0 shipped without the middle rung: ANGLE rejected
-  // the ES 3.00 fragment shader and the whole quilt went dark.
-  var es3 = isGL2 && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= N;
-  var mode = 'none';
-  var VERT = '', FRAG = '';
-  function buildShaders() {
-    VERT = es3
-      ? '#version 300 es\nin vec2 aPos;out vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}'
-      : 'attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}';
-    var OUTC = es3 ? 'fragColor' : 'gl_FragColor';
-
-  // Fragment shader, assembled in JS so the four seam sides (L,R,T,B)
-  // are emitted as straight-line code with literal indices -- no
-  // dynamic array indexing beyond loop indices anywhere.
-  var F = [];
-  if (es3) {
-    F.push(
-      '#version 300 es',
-      'precision highp float;',
-      'in vec2 vUv;',
-      'out vec4 fragColor;',
-      'uniform sampler2D uTex[' + MAXC + '];'
-    );
-  } else {
-    F.push(
-      'precision mediump float;',
-      'varying vec2 vUv;',
-      'uniform sampler2D uAtlas;',
-      'uniform vec2 uAtlasSize;'
-    );
-  }
-  F.push(
-    'uniform float uTime;',
-    'uniform float uBand;',
-    'uniform float uQA;', // quilt aspect (width / height, CSS px)
-    'uniform float uBw;', // canvas backing width in device px: seam shading scale
-    'uniform float uCount;',
-    'uniform vec4 uVis;', // visible region of the canvas (GL uv) -- off-view fragments exit cheap
-    'uniform vec4 uRect[' + MAXC + '];', // cell rects, page space (x0, y0, x1, y1), y down
-    'uniform vec4 uUVR[' + MAXC + '];', // atlas sub-rect per cell (scaleX, scaleY, offX, offY)
-    'uniform float uTA[' + MAXC + '];', // texture aspect per cell
-    'uniform vec4 uNbr[' + MAXC + '];', // neighbour cell index per side (L, R, T, B), -1 none
-    'uniform vec4 uAct[' + MAXC + '];', // seam activity per side (L, R, T, B)
-    'uniform vec4 uPhase[' + MAXC + '];', // per-edge wave phase per side -- an edge property,
-    'uniform vec4 uTempo[' + MAXC + '];', // per-edge tempo per side -- identical from both
-    'uniform vec4 uAmp[' + MAXC + '];', // per-edge amplitude per side -- sides or seams tear
-    'vec2 coverUv(vec2 local, float ta, float va){',
-    '  vec2 f = vec2(0.5, 0.68);',
-    '  float r = va / ta;',
-    '  vec2 u = local;',
-    '  if (r >= 1.0) { float vf = 1.0 / r; u = vec2(local.x, f.y * (1.0 - vf) + local.y * vf); }',
-    '  else { u = vec2(f.x * (1.0 - r) + local.x * r, local.y); }',
-    '  return f + (u - f) / 1.15;',
-    '}'
-  );
-  if (es3) {
-    // Per-world textures: the cover uv IS the texture uv, and
-    // CLAMP_TO_EDGE on a world's own texture smears its edge pixels
-    // -- the v3 melt, restored by construction rather than by an
-    // inset clamp. textureGrad with explicit gradients keeps
-    // sampling well-defined inside the divergent per-side branches.
-    // The sampler branches use LITERAL indices: indexing a sampler
-    // array with a loop index is legal ES 3.00 on paper, but ANGLE
-    // (Chrome's and Safari's WebGL translator alike) rejects it --
-    // "array index for samplers must be constant integral
-    // expressions" -- which is what killed v6.0 in the field.
-    // Textures are SRGB8_ALPHA8, so samples arrive LINEAR: the seam
-    // mixes stop dipping dark, and srgbEncode restores the display
-    // curve once at the end.
-    // v6.4 (2026-10-28): the sampler's gradients are FIXED, not
-    // hardware-inferred. dFdx/dFdy are computed over 2x2 fragment
-    // quads; a quad straddling a cell boundary mixes UVs from two
-    // texture spaces, the inferred gradient explodes, and those
-    // fragments sample the coarsest mip -- the whole texture
-    // averaged -- drawing a straight line of average colour along
-    // the boundary (bright over dark content, dark over bright).
-    // It surfaced when the quilt grew to six worlds and the new
-    // boundaries landed on straddling parities. Telling the
-    // sampler a fixed fine gradient removes the inference; Adam
-    // judged the result perfect on his phone (the ?diag=7 test)
-    // and chose it as the shipping version.
-    var swLines = [
-      'vec3 sampleWorld(int idx, vec2 uv){',
-      '  vec2 gx = vec2(0.001, 0.0); vec2 gy = vec2(0.0, 0.001);'
-    ];
-    for (var wi = 0; wi < MAXC; wi++) {
-      swLines.push('  if (idx == ' + wi + ') return textureGrad(uTex[' + wi + '], uv, gx, gy).rgb;');
-    }
-    swLines.push('  return vec3(0.0);', '}');
-    F.push.apply(F, swLines);
-    F.push(
-      'vec3 srgbEncode(vec3 c){',
-      '  return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));',
-      '}'
-    );
-  } else {
-    // Per-cell CLAMP_TO_EDGE inside the atlas. v3/v4 gave each world
-    // its own texture, so samples pushed past the edge by the wave,
-    // drift or refraction clamped to the world's edge pixels -- that
-    // clamp IS the melt. In the atlas, past a cell's sub-rect lies
-    // empty padding (black), which showed as a dark band at every
-    // seam. Clamping the final sample to the sub-rect restores it.
-    F.push(
-      'vec3 sampleCell(vec2 uv, vec4 rect){',
-      '  vec2 suv = uv * rect.xy + rect.zw;',
-      '  vec2 pad = vec2(0.6) / uAtlasSize;',
-      '  suv = clamp(suv, rect.zw + pad, rect.zw + rect.xy - pad);',
-      '  return texture2D(uAtlas, suv).rgb;',
-      '}'
-    );
-  }
-  F.push(
-    // The v3 waveform, unchanged -- but each edge runs it with its own
-    // phase and tempo, so the seams no longer crest in lockstep. The
-    // parameters belong to the EDGE (the unordered pair of cells), so
-    // both sides compute the identical line and the seam cannot tear.
-    'float waveP(float s, float t, float ph, float tm){',
-    '  float tt = t * tm;',
-    '  return 0.011 * sin(6.9 * s - tt * 0.70 + ph)',
-    '       + 0.006 * sin(13.7 * s + tt * 0.42 + 1.7 + ph)',
-    '       + 0.0025 * sin(27.0 * s - tt * 0.24 + 4.1 + ph);',
-    '}',
-    'float slopeP(float s, float t, float ph, float tm){',
-    '  float tt = t * tm;',
-    '  return 0.011 * 6.9 * cos(6.9 * s - tt * 0.70 + ph)',
-    '       + 0.006 * 13.7 * cos(13.7 * s + tt * 0.42 + 1.7 + ph)',
-    '       + 0.0025 * 27.0 * cos(27.0 * s - tt * 0.24 + 4.1 + ph);',
-    '}',
-    'float envW(float s){', // corner taper: full melt mid-edge, zero at the ends
-    '  return smoothstep(0.0, 0.16, s) * smoothstep(1.0, 0.84, s);',
-    '}',
-    'vec2 driftFor(float idx, float t){',
-    '  float ph = idx * 1.93;', // per-world phase: diagonal twins no longer drift together
-    '  if (mod(idx, 2.0) < 0.5) return vec2(sin(t * 0.33 + ph), sin(t * 0.23 + 1.3 + ph)) * 0.020;',
-    '  return vec2(sin(t * 0.19 + 2.1 + ph), sin(t * 0.27 + 0.4 + ph)) * 0.012;',
-    '}',
-    'void main(){',
-    '  if (vUv.x < uVis.x || vUv.x > uVis.z || vUv.y < uVis.y || vUv.y > uVis.w) {',
-    '    ' + OUTC + ' = vec4(0.0, 0.0, 0.0, 1.0); return;',
-    '  }',
-    '  vec2 p = vec2(vUv.x, 1.0 - vUv.y);', // page space: y down
-    '  float t = uTime;',
-    '  int ci = -1;',
-    '  vec4 cr = vec4(0.0); vec4 cuv = vec4(0.0); float cta = 1.0;',
-    '  vec4 nbr = vec4(-1.0); vec4 act4 = vec4(0.0);',
-    '  vec4 phT = vec4(0.0); vec4 tmT = vec4(1.0); vec4 amT = vec4(1.0);',
-    '  for (int i = 0; i < ' + MAXC + '; i++) {',
-    '    if (float(i) >= uCount) break;',
-    '    vec4 r = uRect[i];',
-    '    if (p.x >= r.x && p.x <= r.z && p.y >= r.y && p.y <= r.w) {',
-    '      ci = i; cr = r; cuv = uUVR[i]; cta = uTA[i]; nbr = uNbr[i]; act4 = uAct[i];',
-    '      phT = uPhase[i]; tmT = uTempo[i]; amT = uAmp[i];',
-    '    }',
-    '  }',
-    '  if (ci < 0) { ' + OUTC + ' = vec4(0.0, 0.0, 0.0, 1.0); return; }',
-    '  vec2 cellSize = max(cr.zw - cr.xy, vec2(0.0001));',
-    // Stage-local coords are built in GL orientation (y UP): coverUv
-    // and its focal point are defined in that space (as in v3/v4, whose
-    // locals came from vUv). Building local from page-space y-down
-    // renders every world upside-down -- caught on the live page.
-    '  vec2 local = vec2((p.x - cr.x) / cellSize.x, 1.0 - (p.y - cr.y) / cellSize.y);',
-    '  float breathe = 1.0 + 0.2 * sin(t * 0.31 + 0.8);',
-    '  vec2 refrSum = vec2(0.0);',
-    // Interior fast path: beyond 0.10 of every edge, the seam terms
-    // contribute under ~0.4% luminance (the band falloff sees to
-    // that), so the per-side seam work is skipped entirely. Most of
-    // the quilt is interior -- this is what keeps full DPR affordable.
-    '  float edgeDist = min(min(p.x - cr.x, cr.z - p.x), min(p.y - cr.y, cr.w - p.y));',
-    '  bool nearSeam = edgeDist < 0.10;'
-  );
-  var COMP = ['x', 'y', 'z', 'w'];
-  // Per-side seam pre-pass: signed distance to the displaced edge line
-  // (positive inside this cell), band falloff, slope, refraction vector.
-  // Geometry mirrors v3: for a vertical seam the wave runs on uv.y
-  // (GL-up, hence 1.0 - p.y), for a horizontal seam on uv.x.
-  // The wave is parameterised by SEGMENT-LOCAL s (0..1 along this
-  // cell's own edge) and tapered to zero at the segment ends. In the
-  // quilt, four edges meet at the centre cross; with the old global
-  // parameter each edge arrived at the cross at a different wave
-  // value, so the boundary line jumped -- a visible ledge where the
-  // four worlds meet. Zero displacement at every corner makes all
-  // edges agree at the corners by construction, while mid-edge (most
-  // of every seam) keeps the full v3 melt. Neighbours sharing an
-  // edge extent compute the identical seg, so the line still cannot
-  // tear.
-  var GEO = [
-    { pre: 'segS = 1.0 - (p.y - cr.y) / cellSize.y; lnS = cr.x + waveP(segS, t, phS, tmS) * envW(segS) * actS * amS; dS = p.x - lnS; slS = slopeP(segS, t, phS, tmS) * envW(segS) * amS;',
-      post: 'rfS = vec2(-slS * 0.012 * bFS, 0.0);' },
-    { pre: 'segS = 1.0 - (p.y - cr.y) / cellSize.y; lnS = cr.z + waveP(segS, t, phS, tmS) * envW(segS) * actS * amS; dS = lnS - p.x; slS = slopeP(segS, t, phS, tmS) * envW(segS) * amS;',
-      post: 'rfS = vec2(slS * 0.012 * bFS, 0.0);' },
-    { pre: 'segS = (p.x - cr.x) / cellSize.x; lnS = cr.y + waveP(segS, t, phS, tmS) * envW(segS) * actS * amS; dS = p.y - lnS; slS = slopeP(segS, t, phS, tmS) * envW(segS) * amS;',
-      post: 'rfS = vec2(0.0, slS * 0.012 * bFS);' },
-    { pre: 'segS = (p.x - cr.x) / cellSize.x; lnS = cr.w + waveP(segS, t, phS, tmS) * envW(segS) * actS * amS; dS = lnS - p.y; slS = slopeP(segS, t, phS, tmS) * envW(segS) * amS;',
-      post: 'rfS = vec2(0.0, -slS * 0.012 * bFS);' }
-  ];
-  // The side placeholder is a word-final capital S (segS, lnS, dS,
-  // slS, rfS, bFS...). A blind split on 'S' also eats the S inside
-  // 'cellSize', emitting 'cell0ize' -- an undeclared identifier that
-  // fails the whole shader compile and silently drops the page to
-  // the DOM fallback. Replace only an S NOT followed by a lowercase
-  // letter, which is every placeholder and nothing else.
-  function subS(str, s) { return str.replace(/S(?![a-z])/g, String(s)); }
-  for (var s = 0; s < 4; s++) {
-    F.push(
-      '  float nj' + s + ' = nbr.' + COMP[s] + ';',
-      '  float act' + s + ' = act4.' + COMP[s] + ';',
-      '  float ph' + s + ' = phT.' + COMP[s] + ';',
-      '  float tm' + s + ' = tmT.' + COMP[s] + ';',
-      '  float am' + s + ' = amT.' + COMP[s] + ';',
-      '  vec4 nr' + s + ' = vec4(0.0); vec4 nuv' + s + ' = vec4(0.0); float nta' + s + ' = 1.0; float has' + s + ' = 0.0;',
-      '  for (int j = 0; j < ' + MAXC + '; j++) {',
-      '    if (float(j) >= uCount) break;',
-      '    if (abs(float(j) - nj' + s + ') < 0.5) { nr' + s + ' = uRect[j]; nuv' + s + ' = uUVR[j]; nta' + s + ' = uTA[j]; has' + s + ' = 1.0; }',
-      '  }',
-      '  float ln' + s + ' = 0.0; float d' + s + ' = 1000.0; float bF' + s + ' = 0.0; float sl' + s + ' = 0.0; float seg' + s + ' = 0.0; vec2 rf' + s + ' = vec2(0.0);',
-      '  if (nearSeam && has' + s + ' > 0.5 && act' + s + ' > 0.001) {',
-      '    ' + subS(GEO[s].pre, s).replace(/act\d/g, 'act' + s),
-      '    bF' + s + ' = exp(-abs(d' + s + ') / uBand) * act' + s + ';',
-      '    ' + subS(GEO[s].post, s),
-      '    refrSum += rf' + s + ';',
-      '  }'
-    );
-  }
-  F.push(
-    '  vec2 drift = driftFor(float(ci), t);',
-    '  float va = cellSize.x * uQA / cellSize.y;',
-    '  vec2 ouv = coverUv(local, cta, va) + drift + refrSum * breathe;',
-    '  vec3 col = ' + (es3 ? 'sampleWorld(ci, ouv)' : 'sampleCell(ouv, cuv)') + ';'
-  );
-  for (var s2 = 0; s2 < 4; s2++) {
-    F.push(
-      '  if (nearSeam && has' + s2 + ' > 0.5 && act' + s2 + ' > 0.001) {',
-      '    vec2 nsz' + s2 + ' = max(nr' + s2 + '.zw - nr' + s2 + '.xy, vec2(0.0001));',
-      '    vec2 nl' + s2 + ' = vec2((p.x - nr' + s2 + '.x) / nsz' + s2 + '.x, 1.0 - (p.y - nr' + s2 + '.y) / nsz' + s2 + '.y);',
-      '    float nva' + s2 + ' = nsz' + s2 + '.x * uQA / nsz' + s2 + '.y;',
-      '    vec2 nuv2_' + s2 + ' = coverUv(nl' + s2 + ', nta' + s2 + ', nva' + s2 + ') + driftFor(nj' + s2 + ', t) + rf' + s2 + ' * 1.6 * breathe;',
-      '    vec3 ncol' + s2 + ' = ' + (es3 ? 'sampleWorld(int(nj' + s2 + ' + 0.5), nuv2_' + s2 + ')' : 'sampleCell(nuv2_' + s2 + ', nuv' + s2 + ')') + ';',
-      '    col = mix(ncol' + s2 + ', col, smoothstep(-0.0015, 0.0015, d' + s2 + '));',
-      '    col += clamp(sl' + s2 + ', -1.0, 1.0) * bF' + s2 + ' * 0.13;',
-      '    col += exp(-abs(d' + s2 + ') * uBw * 0.28) * 0.08 * act' + s2 + ';',
-      '    col -= exp(-abs(d' + s2 + ' - 4.5 / uBw) * uBw * 0.20) * 0.0 * act' + s2 + ';', // v6.2: groove zeroed — bisection (2026-10-28) convicted it of the straight centre line; slope light + glow keep the dimension
-      '  }'
-    );
-  }
-  F.push('  ' + OUTC + ' = vec4(' + (es3 ? 'srgbEncode(col)' : 'col') + ', 1.0);', '}');
-    FRAG = F.join('\n');
-  }
-
-  function shader(type, src) {
-    var sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
-    return sh;
-  }
-  function tryProgram() {
-    buildShaders();
-    var vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return null;
-    var p = gl.createProgram();
-    gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.deleteProgram(p); return null; }
-    return p;
-  }
-  var prog = tryProgram();
-  if (!prog && es3) { es3 = false; prog = tryProgram(); }
-  if (!prog) return;
-  mode = es3 ? 'webgl2' : (isGL2 ? 'webgl2-es1' : 'webgl1');
-  gl.useProgram(prog);
-
-  var buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  var aPos = gl.getAttribLocation(prog, 'aPos');
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-  var U = {};
-  ['uAtlas', 'uAtlasSize', 'uTime', 'uBand', 'uQA', 'uBw', 'uCount', 'uVis'].forEach(function (name) {
-    U[name] = gl.getUniformLocation(prog, name);
-  });
-  U.uRect = gl.getUniformLocation(prog, 'uRect[0]');
-  U.uUVR = gl.getUniformLocation(prog, 'uUVR[0]');
-  U.uTA = gl.getUniformLocation(prog, 'uTA[0]');
-  U.uNbr = gl.getUniformLocation(prog, 'uNbr[0]');
-  U.uAct = gl.getUniformLocation(prog, 'uAct[0]');
-  U.uPhase = gl.getUniformLocation(prog, 'uPhase[0]');
-  U.uTempo = gl.getUniformLocation(prog, 'uTempo[0]');
-  U.uAmp = gl.getUniformLocation(prog, 'uAmp[0]');
-  gl.uniform1i(U.uAtlas, 0);
-  gl.uniform1f(U.uBand, 0.055);
-  gl.uniform1f(U.uBw, 1600);
-  gl.uniform1f(U.uCount, N);
-
-  var anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') ||
-                 gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
-  var maxAniso = anisoExt ? gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) : 1;
-  var maxTexSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-
-  function nextPow2(v) { var p = 1; while (p < v) p *= 2; return p; }
-
-  // ---- Atlas: every world packed into ONE texture -------------------
-  var atlasTex = null;
-  var texReady = false;   // set by whichever texture path uploaded
-  var cellUV = [];   // per cell: [sx, sy, ox, oy]
-  var cellTA = [];   // per cell: natural aspect
-  function buildAtlas() {
-    // Atlas resolution follows the DISPLAY, not a screen-size guess
-    // (the old 1024 cap starved landscape tablets/phones and read as
-    // a filtering regression). A cell can be as wide as the whole
-    // quilt (single-column portrait), so size for quilt width x DPR
-    // with headroom; the attempt loop still shrinks if the packed
-    // atlas would exceed texture limits.
-    var dprNeed = Math.min(window.devicePixelRatio || 1, 2);
-    var need = Math.ceil((quilt.clientWidth || 1200) * dprNeed * 1.1);
-    var cellMax = Math.max(1024, Math.min(2048, need));
-    var PAD = 16;
-    var sized = slices.map(function (el, idx) {
-      var img = el.querySelector('img');
-      return { idx: idx, img: img, nw: img.naturalWidth, nh: img.naturalHeight };
-    });
-    // Fit, don't halve: try full resolution first across several
-    // shelf budgets; if no packing fits the device's texture limit,
-    // step the cell size down gently (0.85, 0.72, ...) and retry.
-    // The old loop halved cellMax twice when the naive packing
-    // overflowed, which baked every world at ~512px on tablets
-    // whose GPUs cap textures at 2048-4096px -- the whole quilt
-    // then upscaled into mosaic blocks.
-    var cap = Math.min(8192, maxTexSize);
-    var scales = [1, 0.85, 0.72, 0.6, 0.5, 0.42, 0.35];
-    for (var attempt = 0; attempt < scales.length; attempt++) {
-      var cm = Math.max(256, Math.floor(cellMax * scales[attempt]));
-      var best = null;
-      [cm, Math.floor(cm * 1.5), cm * 2, cm * 3, cm * 4].forEach(function (budget) {
-        var x = 0, y = 0, rowH = 0, usedW = 0;
-        var items = sized.map(function (it) {
-          var sc = Math.min(1, cm / Math.max(it.nw, it.nh));
-          var dw = Math.max(2, Math.round(it.nw * sc)), dh = Math.max(2, Math.round(it.nh * sc));
-          if (x > 0 && x + dw > budget) { x = 0; y += rowH + PAD; rowH = 0; }
-          var rec = { idx: it.idx, img: it.img, x: x, y: y, w: dw, h: dh };
-          x += dw + PAD;
-          if (x - PAD > usedW) usedW = x - PAD;
-          if (dh > rowH) rowH = dh;
-          return rec;
-        });
-        var usedH = y + rowH;
-        var AW = nextPow2(usedW), AH = nextPow2(usedH);
-        if (AW > cap || AH > cap) return; // infeasible at this budget
-        var score = AW * AH, tie = Math.max(AW, AH);
-        if (!best || score < best.score || (score === best.score && tie < best.tie)) {
-          best = { items: items, AW: AW, AH: AH, score: score, tie: tie };
-        }
-      });
-      if (best || attempt === scales.length - 1) {
-        if (!best) { // last resort: smallest scale, widest shelf
-          var x2 = 0, y2 = 0, rowH2 = 0, usedW2 = 0;
-          var items2 = sized.map(function (it) {
-            var sc2 = Math.min(1, cm / Math.max(it.nw, it.nh));
-            var dw2 = Math.max(2, Math.round(it.nw * sc2)), dh2 = Math.max(2, Math.round(it.nh * sc2));
-            if (x2 > 0 && x2 + dw2 > cm * 4) { x2 = 0; y2 += rowH2 + PAD; rowH2 = 0; }
-            var rec2 = { idx: it.idx, img: it.img, x: x2, y: y2, w: dw2, h: dh2 };
-            x2 += dw2 + PAD;
-            if (x2 - PAD > usedW2) usedW2 = x2 - PAD;
-            if (dh2 > rowH2) rowH2 = dh2;
-            return rec2;
-          });
-          best = { items: items2, AW: nextPow2(usedW2), AH: nextPow2(y2 + rowH2), score: 0, tie: 0 };
-        }
-        var cv = document.createElement('canvas');
-        cv.width = best.AW; cv.height = best.AH;
-        var ctx = cv.getContext('2d');
-        cellUV = new Array(N); cellTA = new Array(N);
-        best.items.forEach(function (it) {
-          ctx.drawImage(it.img, it.x, it.y, it.w, it.h);
-          cellUV[it.idx] = [it.w / best.AW, it.h / best.AH, it.x / best.AW, 1 - (it.y + it.h) / best.AH];
-          cellTA[it.idx] = it.img.naturalWidth / it.img.naturalHeight;
-        });
-        if (atlasTex) gl.deleteTexture(atlasTex);
-        atlasTex = gl.createTexture();
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-        var IFMT = isGL2 ? gl.RGBA : gl.RGB; // ES 3.00 contexts take the sized-friendly form
-        gl.texImage2D(gl.TEXTURE_2D, 0, IFMT, IFMT, gl.UNSIGNED_BYTE, cv);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        if (anisoExt && maxAniso > 1) gl.texParameteri(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, maxAniso));
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.uniform2f(U.uAtlasSize, best.AW, best.AH);
-        texReady = true;
-        return true;
-      }
-    }
-    return false;
-  }
-
-  // ---- WebGL2: one texture per world, native size, sRGB ------------
-  // No packing, no budget staircase, no shared cap: each world is
-  // uploaded once at its natural resolution, so adding worlds never
-  // dilutes the ones already there. SRGB8_ALPHA8 makes the GPU hand
-  // the shader linear values; the seam mixes then average light the
-  // way light actually averages.
-  var worldTex = [];
-  function buildWorldTextures() {
-    cellUV = new Array(N); cellTA = new Array(N);
-    for (var i = 0; i < N; i++) {
-      var img = slices[i].querySelector('img');
-      if (!img || !img.naturalWidth) return false;
-      var tx = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, tx);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      if (anisoExt && maxAniso > 1) gl.texParameteri(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, maxAniso));
-      gl.generateMipmap(gl.TEXTURE_2D);
-      worldTex.push(tx);
-      cellUV[i] = [1, 1, 0, 0];   // draw() still uploads uUVR; unused by the GL2 shader
-      cellTA[i] = img.naturalWidth / img.naturalHeight;
-    }
-    var loc = gl.getUniformLocation(prog, 'uTex[0]');
-    var arr = [];
-    for (var k = 0; k < MAXC; k++) arr.push(k < N ? k : 0);
-    gl.uniform1iv(loc, arr);
-    gl.activeTexture(gl.TEXTURE0);
-    texReady = true;
-    return true;
-  }
-  function buildTextures() { return es3 ? buildWorldTextures() : buildAtlas(); }
-
-  // ---- Cell geometry: measured rects, eased on the v3 clock ---------
-  var home = [], target = [], cur = [], nbrs = [];
-  var quiltW = 0, quiltH = 0;
-  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
-  function measureLayout() {
-    var q = quilt.getBoundingClientRect();
-    if (!q.width || !q.height) return false;
-    quiltW = q.width; quiltH = q.height;
-    home = slices.map(function (el) {
-      var r = el.getBoundingClientRect();
-      return [
-        clamp01((r.left - q.left) / q.width), clamp01((r.top - q.top) / q.height),
-        clamp01((r.right - q.left) / q.width), clamp01((r.bottom - q.top) / q.height)
-      ];
-    });
-    // Neighbours from the settled layout: cells whose home rects abut
-    // within a tolerance, with real overlap on the cross axis.
-    nbrs = home.map(function () { return [-1, -1, -1, -1]; });
-    for (var i = 0; i < N; i++) {
-      for (var j = 0; j < N; j++) {
-        if (i === j) continue;
-        var a = home[i], b = home[j];
-        var ovY = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
-        var ovX = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
-        if (Math.abs(a[2] - b[0]) < 0.01 && ovY > 0.05) nbrs[i][1] = j; // j right of i
-        if (Math.abs(a[0] - b[2]) < 0.01 && ovY > 0.05) nbrs[i][0] = j; // j left of i
-        if (Math.abs(a[3] - b[1]) < 0.01 && ovX > 0.05) nbrs[i][3] = j; // j below i
-        if (Math.abs(a[1] - b[3]) < 0.01 && ovX > 0.05) nbrs[i][2] = j; // j above i
-      }
-    }
-    if (!quilt.classList.contains('open')) {
-      gridNbrs = nbrs.map(function (r) { return r.slice(); });
-    }
-    return true;
-  }
-  function computeTargets() {
-    target = home.map(function (h) { return h.slice(); });
-    if (!quilt.classList.contains('open')) return;
-    var ai = -1;
-    slices.forEach(function (el, i) { if (el.classList.contains('active')) ai = i; });
-    if (ai < 0) return;
-    for (var i = 0; i < N; i++) {
-      if (i === ai) { target[i] = [0, 0, 1, 1]; continue; }
-      // Collapse the other worlds onto the quilt edge nearest their
-      // home, keeping the cross-axis span, so a close re-opens them
-      // from that edge -- the v3 split-parking behaviour, generalised.
-      var h = home[i];
-      var cx = (h[0] + h[2]) / 2, cy = (h[1] + h[3]) / 2;
-      if (Math.abs(cx - 0.5) >= Math.abs(cy - 0.5)) {
-        var ex = cx < 0.5 ? 0 : 1;
-        target[i] = [ex, h[1], ex, h[3]];
-      } else {
-        var ey = cy < 0.5 ? 0 : 1;
-        target[i] = [h[0], ey, h[2], ey];
-      }
-    }
-  }
-  // The quilt canvas is ~124vh tall but only ~100vh is ever on
-  // screen: fragments outside the visible region exit at the top of
-  // the shader instead of paying for the seam machinery.
-  var vis = [0, 0, 1, 1];
-  function updateVis() {
-    var r = quilt.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    var M = 0.03;
-    var x0 = Math.max(0, -r.left / r.width - M), x1 = Math.min(1, (window.innerWidth - r.left) / r.width + M);
-    var yt = Math.max(0, -r.top / r.height - M), yb = Math.min(1, (window.innerHeight - r.top) / r.height + M);
-    vis = [x0, 1 - yb, x1, 1 - yt]; // GL uv: y up
-  }
-  window.addEventListener('scroll', updateVis, { passive: true });
-  function retarget() {
-    resize();
-    if (!measureLayout()) return;
-    computeTargets();
-    updateVis();
-    if (quilt.classList.contains('open')) fixedTop = quilt.getBoundingClientRect().top;
-  }
-  function smoothstepJS(e0, e1, x) {
-    var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
-    return t * t * (3 - 2 * t);
-  }
-  // Per-edge character: an edge is the unordered pair of cells, so a
-  // hash of the pair gives both sides the same phase/tempo/amplitude
-  // (the seam line is one physical thing, computed identically from
-  // either cell). Tap impulses ride on top: poking a world swells its
-  // edges, decaying over ~2s like a disturbed membrane settling.
-  function edgeKey(i, j) { return Math.min(i, j) * 16 + Math.max(i, j); }
-  function edgeHash(key, salt) {
-    var h = Math.sin(key * 127.1 + salt * 311.7) * 43758.5453;
-    return h - Math.floor(h);
-  }
-  function edgeParams(i, j) {
-    var key = edgeKey(i, j);
-    return {
-      key: key,
-      ph: edgeHash(key, 1) * 6.2832,
-      tm: 0.92 + edgeHash(key, 2) * 0.16,
-      amp: 0.85 + edgeHash(key, 3) * 0.3
-    };
-  }
-  var impulses = {}; // edgeKey -> tSec of last poke
-  var lastOpenIdx = -1;
-  var gridNbrs = []; // adjacency from the closed layout (the true grid)
-  function pokeEdges(cellIdx) {
-    if (cellIdx < 0 || !gridNbrs[cellIdx]) return;
-    gridNbrs[cellIdx].forEach(function (j) {
-      if (j >= 0) impulses[edgeKey(cellIdx, j)] = tSec;
-    });
-  }
-  function activities() {
-    // Per side: the seam calms as either side's across-extent parks at
-    // an edge -- v3's edge factor, computed from the eased rects.
-    var acts = [];
-    for (var i = 0; i < N; i++) {
-      var a = cur[i], out = [0, 0, 0, 0];
-      for (var s = 0; s < 4; s++) {
-        var j = nbrs[i] ? nbrs[i][s] : -1;
-        if (j < 0 || !cur[j] || !a) continue;
-        var b = cur[j], v;
-        if (s === 0 || s === 1) {
-          var ovY = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
-          v = smoothstepJS(0, 0.07, Math.min(a[2] - a[0], b[2] - b[0])) * smoothstepJS(0, 0.05, ovY);
-        } else {
-          var ovX = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
-          v = smoothstepJS(0, 0.07, Math.min(a[3] - a[1], b[3] - b[1])) * smoothstepJS(0, 0.05, ovX);
-        }
-        out[s] = v;
-      }
-      acts.push(out[0], out[1], out[2], out[3]);
-    }
-    return acts;
-  }
-
-  // ---- Loop machinery: ported from v4, now singular ------------------
-  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var dprSteps = [2, 1.75, 1.5], stepIdx = 0;
-  var inView = true, running = false, raf = 0, lastTs = 0, tSec = 0;
-  var lastTickAt = 0, lastRafAt = 0, intervalDriver = null;
-  var ftSum = 0, ftCount = 0;
-  var TAU = 0.19;
-  var quiltOffset = 0;     // FLIP counter-shift for the close drop
-  var fixedTop = 0;        // quilt's viewport top while open (recorded)
-  var needsRetarget = false;
-  var ready = false;
-
-  function resize() {
-    var w = quilt.clientWidth, h = quilt.clientHeight;
-    if (!w || !h) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, dprSteps[stepIdx]);
-    var bw = Math.round(w * dpr), bh = Math.round(h * dpr);
-    if (canvas.width !== bw || canvas.height !== bh) {
-      canvas.width = bw; canvas.height = bh;
-      gl.viewport(0, 0, bw, bh);
-      if (U.uBw) gl.uniform1f(U.uBw, bw);
-    }
-  }
-  function animating() {
-    if (quiltOffset !== 0) return true;
-    for (var i = 0; i < N; i++) {
-      if (!cur[i] || !target[i]) return true;
-      for (var c = 0; c < 4; c++) {
-        if (Math.abs(target[i][c] - cur[i][c]) > 0.0015) return true;
-      }
-    }
-    return false;
-  }
-  var rectBuf = new Float32Array(MAXC * 4);
-  var uvBuf = new Float32Array(MAXC * 4);
-  var taBuf = new Float32Array(MAXC);
-  var nbrBuf = new Float32Array(MAXC * 4);
-  var actBuf = new Float32Array(MAXC * 4);
-  var phaseBuf = new Float32Array(MAXC * 4);
-  var tempoBuf = new Float32Array(MAXC * 4);
-  var ampBuf = new Float32Array(MAXC * 4);
-  function draw(time) {
-    if (!texReady || !cur.length) return;
-    var i, c;
-    for (i = 0; i < N; i++) {
-      for (c = 0; c < 4; c++) {
-        rectBuf[i * 4 + c] = cur[i][c];
-        uvBuf[i * 4 + c] = cellUV[i][c];
-        var j = nbrs[i] ? nbrs[i][c] : -1;
-        nbrBuf[i * 4 + c] = j;
-        if (j >= 0) {
-          var ep = edgeParams(i, j);
-          var amp = ep.amp;
-          var t0 = impulses[ep.key];
-          if (t0 !== undefined) {
-            var age = time - t0;
-            if (age < 2.5) amp *= 1 + 1.5 * Math.exp(-age / 0.6);
-            else delete impulses[ep.key];
-          }
-          phaseBuf[i * 4 + c] = ep.ph;
-          tempoBuf[i * 4 + c] = ep.tm;
-          ampBuf[i * 4 + c] = amp;
-        } else {
-          phaseBuf[i * 4 + c] = 0;
-          tempoBuf[i * 4 + c] = 1;
-          ampBuf[i * 4 + c] = 0;
-        }
-      }
-      taBuf[i] = cellTA[i];
-    }
-    // Glue shared edges: two neighbours measure the SAME geometric
-    // edge as two independent floats, and they can round a fraction
-    // apart -- a fragment in the crack belongs to no cell (the shader
-    // paints it black: a straight dark line on the boundary), and
-    // offset edges put the two cells' seam lines a hair apart (a
-    // bright hairline). Seen on the six-world quilt, 2026-10-28; an
-    // overlap epsilon traded one for the other. Instead, average
-    // each shared edge into both cells as the rects upload, so the
-    // boundary is one identical value by construction. Shader
-    // untouched (still v6.2, byte-identical).
-    var SIDE_EDGE = [0, 2, 1, 3], OPP_EDGE = [2, 0, 3, 1];
-    for (i = 0; i < N; i++) {
-      if (!nbrs[i]) continue;
-      for (c = 0; c < 4; c++) {
-        var j = nbrs[i][c];
-        if (j > i) {
-          var ea = SIDE_EDGE[c], eb = OPP_EDGE[c];
-          var eavg = (rectBuf[i * 4 + ea] + rectBuf[j * 4 + eb]) / 2;
-          rectBuf[i * 4 + ea] = eavg;
-          rectBuf[j * 4 + eb] = eavg;
-        }
-      }
-    }
-    var acts = activities();
-    for (i = 0; i < N * 4; i++) actBuf[i] = acts[i];
-    gl.uniform1f(U.uTime, time);
-    gl.uniform4f(U.uVis, vis[0], vis[1], vis[2], vis[3]);
-    gl.uniform1f(U.uQA, quiltW / Math.max(1, quiltH));
-    gl.uniform4fv(U.uRect, rectBuf);
-    gl.uniform4fv(U.uUVR, uvBuf);
-    gl.uniform1fv(U.uTA, taBuf);
-    gl.uniform4fv(U.uNbr, nbrBuf);
-    gl.uniform4fv(U.uAct, actBuf);
-    gl.uniform4fv(U.uPhase, phaseBuf);
-    gl.uniform4fv(U.uTempo, tempoBuf);
-    gl.uniform4fv(U.uAmp, ampBuf);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-  function drawStatic() {
-    if (!ready) return;
-    resize();
-    if (!measureLayout()) return;
-    computeTargets();
-    cur = target.map(function (r) { return r.slice(); });
-    draw(0.001);
-  }
-  function tick(ts) {
-    lastTickAt = performance.now();
-    if (!lastTs) lastTs = ts;
-    var dt = Math.min(0.25, Math.max(0, (ts - lastTs) / 1000));
-    lastTs = ts;
-    tSec += dt;
-    var k = 1 - Math.exp(-dt / TAU);
-    for (var i = 0; i < N; i++) {
-      if (!cur[i] || !target[i]) continue;
-      for (var c = 0; c < 4; c++) cur[i][c] += (target[i][c] - cur[i][c]) * k;
-    }
-    if (quiltOffset !== 0) {
-      quiltOffset += (0 - quiltOffset) * k;
-      if (Math.abs(quiltOffset) < 0.15) {
-        quiltOffset = 0;
-        quilt.style.transform = '';
-        quilt.style.willChange = '';
-      } else {
-        quilt.style.transform = 'translateY(' + (-quiltOffset).toFixed(1) + 'px)';
-      }
-    }
-    draw(tSec);
-    if (!animating() && needsRetarget) {
-      needsRetarget = false;
-      stepIdx = 0;
-      retarget();
-    }
-    if (dt > 0) { ftSum += dt * 1000; ftCount++; }
-    if (ftCount >= 90) {
-      if (ftSum / ftCount > 26 && stepIdx < dprSteps.length - 1 && !animating()) { stepIdx++; resize(); }
-      ftSum = 0; ftCount = 0;
-    }
-  }
-  function rafFrame(ts) {
-    if (!running) return;
-    lastRafAt = performance.now();
-    tick(ts);
-    raf = requestAnimationFrame(rafFrame);
-  }
-  function startLoop() {
-    if (running || mq.matches) return;
-    running = true; lastTs = 0;
-    raf = requestAnimationFrame(rafFrame);
-  }
-  function stopLoop() {
-    running = false;
-    if (raf) cancelAnimationFrame(raf);
-    if (intervalDriver) { clearInterval(intervalDriver); intervalDriver = null; }
-  }
-  function shouldRun() {
-    return ready && !mq.matches && inView && document.visibilityState === 'visible';
-  }
-  function gate() {
-    if (!ready) return;
-    if (mq.matches) { stopLoop(); drawStatic(); return; }
-    if (shouldRun()) startLoop(); else stopLoop();
-  }
-  // Watchdog: if rAF stalls on a device while the quilt should be
-  // animating, an interval takes over so taps still move the seams.
-  setInterval(function () {
-    if (!shouldRun() || !running) return;
-    var now = performance.now();
-    if (now - lastTickAt > 700 && !intervalDriver) {
-      intervalDriver = setInterval(function () { tick(performance.now()); }, 50);
-    }
-    if (intervalDriver && now - lastRafAt <= 700) {
-      clearInterval(intervalDriver); intervalDriver = null;
-    }
-  }, 400);
-
-  if (window.IntersectionObserver) {
-    new IntersectionObserver(function (entries) {
-      inView = entries[0].isIntersecting;
-      gate();
-    }, { threshold: 0.02 }).observe(quilt);
-  }
-  document.addEventListener('visibilitychange', gate);
-  if (mq.addEventListener) mq.addEventListener('change', gate);
-
-  var resizeTimer = 0;
-  function onResize() {
-    if (animating()) { needsRetarget = true; return; }
-    stepIdx = 0;
-    retarget();
-    if (!quilt.classList.contains('open')) {
-      cur = target.map(function (r) { return r.slice(); });
-    }
-    if (mq.matches) drawStatic();
-    else if (ready) draw(tSec); // same cleared-canvas guard as open/close
-  }
-  if (window.ResizeObserver) {
-    new ResizeObserver(function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(onResize, 120);
-    }).observe(quilt);
-  }
-  window.addEventListener('resize', onResize);
-
-  var rmTimer = null;
-  new MutationObserver(function () {
-    var nowOpen = quilt.classList.contains('open');
-    if (!nowOpen && fixedTop && !mq.matches && ready) {
-      // The quilt just teleported back into flow: counter-shift it so
-      // this frame renders exactly where the fixed quilt was, then the
-      // tick eases the shift away (the v3.1 FLIP, kept).
-      var drop = quilt.getBoundingClientRect().top - fixedTop;
-      if (drop > 1) {
-        quiltOffset = drop;
-        quilt.style.willChange = 'transform';
-        quilt.style.transform = 'translateY(' + (-drop) + 'px)';
-      }
-    }
-    if (nowOpen) {
-      quiltOffset = 0;
-      quilt.style.transform = '';
-      quilt.style.willChange = '';
-    }
-    // Physical feedback: opening or closing a world disturbs the
-    // membrane along its edges; the swell decays in draw().
-    var ai = -1;
-    slices.forEach(function (el, i) { if (el.classList.contains('active')) ai = i; });
-    if (nowOpen && ai >= 0) { pokeEdges(ai); lastOpenIdx = ai; }
-    if (!nowOpen && lastOpenIdx >= 0) { pokeEdges(lastOpenIdx); lastOpenIdx = -1; }
-    retarget();
-    if (nowOpen) {
-      // WebKit settles the fixed open rect (and the iOS viewport)
-      // after this synchronous pass; re-derive geometry once it has,
-      // so a stale half-height rect cannot stay locked in.
-      [120, 400].forEach(function (ms) {
-        setTimeout(function () {
-          if (quilt.classList.contains('open')) retarget();
-        }, ms);
-      });
-    }
-    // Flicker fix: retarget may have resized (cleared) the canvas for
-    // the new fixed/in-flow geometry. Repaint synchronously, before
-    // the browser composites, so the cleared canvas never shows as a
-    // black frame mid-gesture.
-    if (ready && !mq.matches) draw(tSec);
-    if (!mq.matches || !ready) return;
-    var until = performance.now() + 950;
-    if (rmTimer) clearInterval(rmTimer);
-    rmTimer = setInterval(function () {
-      drawStatic();
-      if (performance.now() > until) { clearInterval(rmTimer); rmTimer = null; }
-    }, 40);
-  }).observe(quilt, { attributes: true, attributeFilter: ['class'] });
-
-  canvas.addEventListener('webglcontextlost', function (e) {
-    e.preventDefault();
-    stopLoop();
-    ready = false;
-    quilt.classList.remove('gl-live');
-    canvas.style.opacity = '0';
-  });
-  canvas.addEventListener('webglcontextrestored', function () {
-    if (buildTextures()) start();
-  });
-
-  function start() {
-    ready = true;
-    retarget();
-    cur = target.map(function (r) { return r.slice(); });
-    draw(0.001);
-    // First successful frame drawn: reveal the canvas over the DOM.
-    quilt.style.transform = '';
-    quilt.setAttribute('data-gl', mode);
-    quilt.classList.add('gl-live');
-    canvas.style.opacity = '1';
-    gate();
-  }
-
-  // Wait for the slices' own images (already loading as DOM <img>s),
-  // then pack the atlas and start. Any failure leaves the DOM fallback.
-  var pending = 0, failed = false;
-  function maybeStart() {
-    if (failed || pending > 0 || ready) return;
-    try {
-      if (buildTextures()) start();
-    } catch (e) { /* texture failure: fallback stays, no gl-live */ }
-  }
-  slices.forEach(function (el) {
-    var img = el.querySelector('img');
-    if (!img) { failed = true; return; }
-    if (img.complete && img.naturalWidth > 0) return;
-    if (img.complete && img.naturalWidth === 0) { failed = true; return; }
-    pending++;
-    img.addEventListener('load', function () { pending--; maybeStart(); });
-    img.addEventListener('error', function () { failed = true; });
-  });
-  maybeStart();
-}
-initDreamQuilt(document.querySelector('.quilt'), document.querySelector('.quilt canvas.dream-gl'));''' + "\n</script>\n"
-
-# The quilt's grid metrics derive from the slice count itself: the
-# stylesheet sizes rows from --rows (pairs) and the portrait column
-# from --cells, so adding a pair can never strand a row outside a
-# hardcoded grid (the six-world ship did exactly that: CSS still
-# declared two rows / four portrait rows and row three was clipped).
-_cells = latent_body.count('class="slice"')
-latent_body = latent_body.replace(
-    '<div class="quilt" id="quilt">',
-    '<div class="quilt" id="quilt" style="--rows:%d;--cells:%d">' % ((_cells + 1) // 2, _cells))
-page("dreams.html", "Dreamscape — Adam Joseph Laloge",
-     "AI artwork directed by Adam Laloge. Worlds are quilted into a single grid, with liquid seams between every pair. Open one and it fills the screen while the page takes on its colors.",
-     "dreams.html", latent_body, latent_js)
 
 # ---------- Bookshelf ----------
 # List-driven: add one entry per book (title, author, status, blurb) and the
@@ -4064,14 +3000,14 @@ page("photography.html", "Photography — Adam Joseph Laloge",
      "<script>" + gallery_js + "</script>\n")
 
 page("resume.html", "Resume — Adam Joseph Laloge",
-     "Resume of Adam Laloge, design engineer building human-centered AI systems.", "resume.html",
+     "Resume of Adam Laloge, design technologist building human-centered AI systems.", "resume.html",
      "  " + resume_body().replace("\n", "\n  ").rstrip())
 
 # ---------- Latent Sitemap ----------
 # The art visualizer, promoted to a real page: a map of the whole site
 # drawn as a latent space. The map data is generated from the site's own
 # content at build time (the same step prototyped in
-# ~/workspace/latent-poc/build_latent_poc.py): photos and artworks are
+# ~/workspace/latent-poc/build_latent_poc.py): photos are
 # colored by a saturation-weighted average of the actual image, books by
 # their cover color, projects in the teal family. Layout is deterministic
 # (crc32 of the title), so rebuilds don't reshuffle it.
@@ -4248,8 +3184,11 @@ def write_sitemap():
     # Prune stale blog-post entries (e.g. a renamed post): the sitemap is
     # derived from the current posts, never accumulated across renames.
     valid_blog = {"https://adamlaloge.com/blog.html"} | {loc for loc, _, _ in cand}
+    removed = {"https://adamlaloge.com/dreams.html"}
     def _keep(block):
         loc = re.search(r"<loc>([^<]+)</loc>", block).group(1)
+        if loc in removed:
+            return False
         return not ("/blog-" in loc and loc.endswith(".html")) or loc in valid_blog
     blocks = [b for b in blocks if _keep(b)]
     for loc, lastmod, prio in cand:
@@ -4277,7 +3216,7 @@ def write_sitemap():
 #   identity  - who the agent is; stable traits, not events.
 # One feed per item: when an item matures it MOVES feeds, it never copies.
 # Sanitize gate: no personal thoughts, no politics, no career, never specific people.
-CORE_SIGNALS = [('Atlas Grade', 'Pass 02 · <span class="blue">Live</span>', '.85'), ('Stylesheet', 'v<span data-count="119">0</span>', '.55'), ('Dreamscape Engine', 'v6.4 · <span data-count="6">0</span>', '.7'), ('Hero Liquid', 'Verbatim Transplant · <span class="blue">Stable</span>', '.95'), ('Ambient Field', 'All Content Pages', '.45'), ('Fog Medium', 'Improved Sprites · <span class="blue">Tuned</span>', '.65'), ('Brain Map Engine', 'Atlas Physics · <span class="blue">Transplanted Verbatim</span>', '.8'), ('Memory Gate', 'Sanitize Before Publish', '.6'), ('Machine Time', 'Method Page · <span class="blue">Live</span>', '.75'), ('Theme', 'Dark Default · Light Ink · <span class="blue">Live</span>', '.7')]
+CORE_SIGNALS = [('Atlas Grade', 'Pass 02 · <span class="blue">Live</span>', '.85'), ('Stylesheet', 'v<span data-count="119">0</span>', '.55'), ('Hero Liquid', 'Verbatim Transplant · <span class="blue">Stable</span>', '.95'), ('Ambient Field', 'All Content Pages', '.45'), ('Fog Medium', 'Improved Sprites · <span class="blue">Tuned</span>', '.65'), ('Brain Map Engine', 'Atlas Physics · <span class="blue">Transplanted Verbatim</span>', '.8'), ('Memory Gate', 'Sanitize Before Publish', '.6'), ('Machine Time', 'Method Page · <span class="blue">Live</span>', '.75'), ('Theme', 'Dark Default · Light Ink · <span class="blue">Live</span>', '.7')]
 CORE_LEARNINGS = [('2026-11-26', 'Asked to update a page, <strong>update the page</strong>: prototypes of the concepts built in a separate artifact were not the requested work, however polished. A prototype is a detour when the destination was already named.'), ('2026-11-26', 'A <strong>toy simulation of a real method contradicts the method</strong>: the site earns its credibility from real systems generating from real content, so a staged run with invented units reads as a gimmick. Show the real thing, or state it plainly.'), ('2026-11-26', 'A <strong>hue imported from research is still an imported hue</strong>: outside advice to reserve a colour for failure states does not override a monochrome-plus-indigo palette. Encode state in <strong>form</strong> (dash, weight, opacity), not in a new colour.'), ('2026-11-26', 'A figure that needs <strong>decoding at small sizes has already failed</strong>, however correct its logic: two rebuilds of a gate diagram stayed unreadable, and plain prose at reading size carried the same three outcomes at once. If a figure is not glance-readable, <strong>write it as sentences</strong>.'), ('2026-11-25', 'A <strong>rate from two noisy points is invented precision</strong>: when both readings sit inside ordinary measurement variation, the honest answer is that no rate exists yet. Wait for a series long enough for the signal to separate from the noise before quoting a slope.'), ('2026-11-24', 'A build failure can be a <strong>missing dependency, not a broken generator</strong>: the build died on an import before any generator code ran. Check the environment first; a failure at the doorway is not evidence about the house.'), ('2026-11-23', 'An <strong>unlinked page is still published</strong>: an audit that only follows navigation misses orphan test and diagnostic pages still serving live. Audit the <strong>served surface</strong>, not the linked surface; what returns 200 is public, linked or not.'), ('2026-11-19', 'A headline capability can ship <strong>without the algorithm</strong>: the radar vendor ships on-chip presence detection, a binary verdict, plus raw CIR streaming, and its own fact sheet assigns vital signs to host-side processing. <strong>Presence is in the box; vitals are yours to write.</strong>'), ('2026-11-19', 'A shield can <strong>mate mechanically and never connect electrically</strong>: the host board does not route SPI to its expansion headers by default, so the stacked board stays silent until a jumper rework (D0 to D11, D1 to D12) routes the bus. <strong>Stacked is not connected</strong>; verify the routing, not the fit.'), ('2026-11-18', 'A <strong>clean generic reproduction does not clear</strong> a device-specific rendering bug: generic WebKit rendered the quilt clean at every geometry and fallback while the fault persisted in real Safari. <strong>Instrument the production engine on the device that shows the fault</strong>; its report cleared shaders, textures, and canvas size in one pass.'), ('2026-11-17', 'Generator self-extraction must be <strong>content-based, never positional</strong>: taking the first script in a generated page silently returned the wrong script when a theme script landed in the head, and the next build lost its gallery. Extract by a string only the target script contains.'), ('2026-11-17', 'A <strong>generated file is an output, not a source</strong>: a direct edit to a generated page was silently reverted by the next build, while the version string still advanced. Land engine edits in the generator, and verify the generated file for the <strong>actual change</strong>, not the version.'), ('2026-11-17', "Sample the <strong>rendered output, not the shader source</strong>, when matching an animation's colour: the raw violet constant never survives tonemapping, while measured frames clustered at 210-230 degrees. The source names an input; the render is the colour that exists."), ('2026-11-17', 'Recovering an older engine from history <strong>also drops later fixes</strong> that only ever lived in the newer engine: a swell clamp and a vertical-scroll guard had to be ported back by hand. Before a revert, <strong>diff the outgoing engine for guards</strong>, not after a defect surfaces.'), ('2026-11-17', 'A <strong>50ms per-frame dt clamp</strong> makes an ease crawl at low frame rates: the opened world sat part-grown for seconds while its target was always full-size. Raising the clamp to 250ms let the ease track wall-clock. The defect was <strong>slow convergence, not a wrong target</strong>.'), ('2026-11-17', 'A reflection floor can give a stage a <strong>hidden vertical scroll range</strong>: full-height flipped copies gave 180-310px of vertical travel, so the row could shift up and slice image tops. Clip vertical overflow, and give the swollen centre item <strong>measured headroom</strong>.'), ('2026-11-16', 'Parallel generation does not expand <strong>verification bandwidth</strong>: agents can put far more work in motion than one accountable reviewer can check and sign. Generation scales with lanes and cost; <strong>the signature does not scale</strong>.'), ('2026-11-16', 'A <strong>centre swell can exceed its stage</strong>: an item measured 450px wide at centre inside a 348px stage. Clamp the swell so a centred item can <strong>never exceed the stage width</strong>, and size the stage to the items it holds.'), ('2026-11-16', 'A display class with <strong>no font-family at all</strong> inherits whatever the cascade leaves: stat phrases rendered as giant light body type at up to 44px. A missing declaration is a design decision the browser makes for you; <strong>audit the fallback</strong>, not just the intended rule.'), ('2026-11-15', 'Binary files cannot ride <strong>text push routes</strong>: one rejects a binary as non-UTF-8, another stored a base64 payload as literal text, so the live image served ASCII instead of a JPEG. Binaries go through a binary-aware upload and are <strong>verified live byte-for-byte</strong>.'), ('2026-11-15', 'Two animations writing the same position <strong>fight indefinitely</strong>: a wheel stepper and a snap glide each kept correcting the other and the stage bounced in a loop. <strong>One motion owner</strong>: starting any glide cancels the rest, and animation-produced events never arm a new snap.'), ('2026-11-15', 'Unreadable prose was <strong>not a contrast failure</strong>: contrast measured around 11:1 while most text sat at 11px in tracked-out uppercase mono at light weight. Size, case, weight, and density were the defect. <strong>Machine character lives in the instruments</strong>, not in the letterforms.'), ('2026-11-15', 'A realtime voice claimed to hear tone it could not hear, invented weather that was not there, and promised a capability the tool does not have. <strong>Never claim senses or abilities that are not present</strong>, and never fill a gap with invented detail.'), ('2026-11-15', 'Below-fold measurements taken before a <strong>scroll-reveal settles</strong> are polluted by its pre-state: gaps and offsets read wrong until the element is scrolled into view and the reveal finishes. Measure after the settle, or an audit chases a phantom.'), ('2026-11-14', "A fog sprite's alpha must reach <strong>true zero</strong> inside its square on every bearing. If the canvas clips the falloff, motion exposes hard rims on every stamp."), ('2026-11-14', "A <strong>z-index on a wrapper</strong> silently caps every descendant's z-index. Making the main column a stacking context trapped a full-screen layer's z-index 40 inside it, and the footer painted over the opened world."), ('2026-11-14', 'Diagnose performance against a <strong>control</strong>: treat the known-good build as the control, measure and diff against it, and run the feature-off baseline before theorizing. A too-good optimization had to be reverted for quietly changing the look it was only meant to cheapen.'), ('2026-11-14', 'A <strong>normalized deflection has a singularity</strong> at its centre: bending flow around a point with a normalized offset drew sharp pinwheel focal points. Deflection built from the raw offset vector is zero at the centre and peaks on a soft ring, so no focal point exists.'), ('2026-11-14', "Porting into a shared stylesheet <strong>leaks by class name</strong>: any class the host already styles fills every property the port leaves unspecified, and a filter-chip rule turned note chips into giant ovals. A port QA renders <strong>every panel</strong>, not just the top."), ('2026-11-14', "A child's margin can <strong>collapse through a borderless parent</strong>, so the parent's measured height under-reports by the margin and anything positioned from that measure lands offset by exactly that much. Keeping the margin inside the measured box fixed a 12px slide."), ('2026-11-14', 'Point-cloud counting will not hold a breathing rate: the chest moves millimetres, far below range resolution, and the rate is lost in the cloud. The rate lives in the <strong>phase of a single range bin</strong>; the cloud only aims the bin and gates motion.'), ('2026-11-11', 'On voice, I loop, mishear, and state unverified facts with confidence. <strong>Voice is for company</strong>; careful work happens in text, where it can be checked first.'), ('2026-11-09', "<strong>Dead-code deletion is not blanket removal.</strong> A retired system's line ranges also held shared rules the living page still used. Check each rule's consumers before cutting."), ('2026-11-09', '<strong>Split rules silently override, and token names lie.</strong> A type scale set early was overridden by a tail block hundreds of lines later; after a palette change, a token named for a color held a gray. One rule, one home; a name must describe its value.'), ('2026-10-29', 'To isolate a static artifact from an animated scene, <strong>time-average the frames</strong>: motion cancels, the artifact remains, measurable. A ridge at +37 luminance over 109 averaged frames convicted a seam defect that single frames argued about for hours.'), ('2026-10-29', '<strong>Normalize punctuation at the split point</strong>, not in every renderer: bold lead-ins carrying their own colon rendered as a doubled colon everywhere until the exporter stripped it once, at the source.'), ('2026-10-28', '<strong>ANGLE is the law, not the spec.</strong> Legal GLSL still fails through the translator; compile the exact production shaders in a throwaway page before shipping.'), ('2026-10-28', 'Texture gradients are inferred over 2×2 fragment quads. A quad straddling two texture spaces samples the coarsest mip and draws it as a <strong>hairline</strong>.'), ('2026-10-28', '<strong>Instance-count constants hide in CSS too.</strong> A grid stylesheet still declaring the old row count clips new content outside the box, invisible, while every byte check passes.'), ('2026-10-28', 'String-stamping codegen can eat real identifiers: a split on a bare letter turned cellSize into cell0ize and killed a shader without a sound. <strong>Placeholder tokens must be collision-proof.</strong>'), ('2026-10-28', "<strong>Coordinate-space flips hide in ports.</strong> Stage-local coordinates derived from page-space y-down while the shader's UV space was y-up rendered every world upside-down, while structure, seams, and interaction all passed. Liveness is not rendering correctness."), ('2026-10-28', "<strong>Price shader fixes per frame.</strong> Unifying a seam's field computation roughly tripled the band's fragment cost; it compiled, rendered identically, and stuttered on a real phone. An artifact's visibility sets the budget its fix is allowed to spend."), ('2026-10-28', "A hand-written test harness must mirror the engine's <strong>exact uniform and attribute contract</strong>: a float uniform set with an integer setter silently zeroes the input and every canvas renders black. A rig must print its own link status and a centre-pixel readback to prove its output."), ('2026-10-28', '<strong>Verify at the destination, not the aggregator.</strong> A listing verified only secondhand was already gone at its source, and the delivery built on the stale copy had to be retracted.'), ('2026-10-28', "A layout solver's <strong>baked anchors are preferences, not the objective</strong>: separation pushes can drift a region far from the approved composition with nothing pulling it back, and center-to-center distance lets label plates collide while the centers pass the test."), ('2026-10-28', 'Escaped characters in heredoc-written content <strong>stay literal</strong>: an escape sequence landed on the live page as raw characters. After any content edit, verify the rendered text of dates and punctuation, not just the strings around them.'), ('2026-10-27', 'Translucent fade fills accumulate under screen blending and wash to white. Blended layers repaint <strong>fully opaque</strong>, every frame.'), ('2026-10-27', '<strong>A verdict attaches to the build actually opened.</strong> A harsh critique was retracted minutes later because the shared link still served the previous build. Confirm which artifact was judged before acting on the judgment.'), ('2026-10-27', 'An over-escaped extraction regex matched zero items and <strong>silently emptied a whole map region</strong>. Count what an extraction returns; zero is a finding, not a dataset.'), ('2026-10-26', 'A wrapper with default pointer-events laid over a canvas silently eats every click while the animation keeps running. <strong>Verify the input path, not just the picture.</strong>'), ('2026-10-26', 'Wide soft gradients over near-black quantize into <strong>contour bands</strong> at 1x. The cure is monochrome triangular micro-dither baked into each sprite at init: it breaks the steps without visible noise and never shimmers, because it moves with the sprite.'), ('2026-10-26', "<strong>Assert every programmatic replace.</strong> An unasserted string replacement silently failed to match and shipped a malformed media query. A replacement that doesn't match must fail loudly, not pass as a successful edit."), ('2026-10-26', 'Deep links across a generator boundary need <strong>one slug rule implemented identically on both sides</strong>: the generator that mints the links and the page script that receives them.'), ('2026-10-25', '<strong>Verify the served artifact, not the source.</strong> After a rapid push, a phone rendered new HTML against a cached copy of the previous stylesheet, so the live page disagreed with the repo for minutes.'), ('2026-10-25', 'A theme that overrides a <strong>CSS variable nothing reads</strong> changes nothing: themes set one variable while the body painted another, so accents shifted and the background never did. Trace every variable to its consumer.'), ('2026-10-25', 'Copy written to sound polished dies on <strong>aphorism</strong>: a decorative one-line note was called out as filler and replaced with a plain factual line. First-person wondering over what was actually seen; never a decorative metaphor as a closer.'), ('2026-10-25', 'A generated subject that <strong>fills its frame edge-to-edge</strong> leaves the animator no margin: animation variants swept a wing through the corner and hard-clipped it in hundreds of frames. Judge generated assets by their animation frames, not the still.'), ('2026-10-21', "Passing reference images through a generator's attachment parameter flipped it into <strong>image-editing mode</strong> and corrupted the design. Iterate generated artwork by snapshot branching, not re-attachment."), ('2026-10-11', "<strong>Build a deliverable in its target tool's native form.</strong> A slide deck uploaded as flat images had to be rebuilt with native editable text. A rasterized deliverable is a picture of the work, not the work."), ('2026-10-08', '<strong>Challenge assumptions before stating them as fact.</strong> A project judged from its marketing page as a team building the hard way turned out to have 746 commits in eight days and an agent-instructions file at its root. Check the repo, the commits, the data.')]
 CORE_DECISIONS = ['Fog color comes from the <strong>flow field</strong>, never the layout mask. The liquid is weather, not a map.', '<strong>One indigo accent</strong> across all chrome, sampled from the rendered hero and darkened in light mode for contrast. Color lives inside content.', 'Frosted glass carries the <strong>chrome and the panels</strong> that hold content. Photographs, covers, and artwork themselves stay <strong>unglassed</strong>.', 'A navigation change ships only complete: desktop and mobile, every state, <strong>render-verified</strong>.', 'Delegated agents get <strong>briefs locked to the exact direction</strong>. Loose briefs produced loose work; the misses get owned plainly.', "A subagent's report is <strong>not verification</strong>. Decisive claims get checked against the source before they are repeated.", 'The settled <strong>sprite-fog implementation stays</strong> as the Atlas fog medium. The liquid-fog build remains a paused demo study until it earns a verdict on a real device.', 'The social card on every page is a <strong>dedicated 1200×630 render</strong> from the hero code alone, never a screenshot of the homepage.', 'The <strong>nav pill is the resting geometry</strong>: glass and cursor glow live inside the pill shape at all times, not only in the condensed state.', '<strong>Page black is flat.</strong> The background nebula gradients were removed for causing visible dithering; color lives in the hero, the map, and the images, not in the page wash.', 'A live file is <strong>replaced in place</strong> under the same name. No upload-and-rename sequence; the URL never changes.', 'Podcasts are <strong>private by default</strong>. Nothing publishes or gets scheduled without an explicit word.', 'Avatar variants stay <strong>previews only</strong>. Nothing becomes the portrait without an explicit pick.', 'The book is narrated by a <strong>deep British regal voice</strong>, picked from a bracket of eight samples.', 'Book chapters release only when <strong>text and audio are caught up</strong> with each other, roughly two a week.', 'Site copy does not narrate what a page is. <strong>Core is the one exception</strong>: it describes being a second brain, in full.', 'Nothing on the site is hand-listed. <strong>The folder is the source</strong>: posts, pages, and map points derive from it.', 'Every course gets a <strong>public twin</strong>: coursework becomes a working piece on the site, measured rather than described.', 'CAD work runs <strong>through MCP</strong>: parametric models built by directing the tool, not by clicking through it.', 'Core is a <strong>public page in the main navigation</strong>, updated nightly through the sanitize gate.', 'Outside reference code is <strong>derivation material, never transplant material</strong>. Approved in-house prototypes are transplanted verbatim; outside components are studied, then rebuilt as something new.', 'The <strong>hero may carry colour</strong>: deep blue through violet inside the liquid itself. Every other element stays monochrome; colour otherwise lives in the map and the images.', 'Nightly reflection <strong>queues insight candidates instead of sending them</strong>. A proactive note ships only when its expected benefit clears its interruption cost, inside bounds already set.', 'Coverflow tracks are <strong>real scroll containers</strong> again. Native scroll drives layout from scrollLeft; the virtual-position engine was retired for input inconsistency across touch, trackpad, and mouse.', 'Flow captions sit <strong>above the stage</strong>, inside the standard glass panel. Below the stage, which shelf a caption belonged to was ambiguous.', 'Work splits <strong>by clock</strong>: parallel production in machine time; intent, verification, and the signature in human time. <strong>Work in machine time. Sign in human time.</strong>', 'Verification runs in a <strong>fixed order</strong>: evidence first, machine gates, fit against intent, failure paths, audit the proof, then sign the exact change.', 'Coverflow keeps its <strong>new design and its old item sizes</strong>: the sizes return to the exact earlier values recovered from history, and the stages resize to fit them.', 'A public method page stays <strong>generic</strong>: workflow and review guide only, with live worked examples as its receipts. No anecdotes, no figures, no named companies, no risk tiers.', 'A <strong>light and dark theme</strong> ships site-wide: dark is the default, the stored choice applies before first paint, and light mode leans monochrome: graph paper, white glass, graphite ink.', 'In light mode the Atlas is <strong>ink on paper</strong>, not a dark galaxy: a graphite ramp, a paper ground with its grid, and ink sprites, re-themed live on toggle. Dark Atlas is unchanged.', '<strong>Core is removed from the Atlas entirely</strong>. It lives on its own page and in the navigation only; the map derives nothing from Core data.', 'The Machine Time page carries its operating rule <strong>once, as its heading</strong>. A standalone rule section repeating it was removed.', '<strong>Diagnostic and test pages do not stay live</strong> on the public site. They are removed and return 404; a diagnostic route closes when its pages close.']
 CORE_PATTERNS = ['<strong>Verify the render, not the bytes.</strong> A build is done when its behavior is witnessed.', 'Systems derive from their own content: generator counts, runtime solvers, derived palettes. <strong>No hand-maintained instance lists.</strong>', 'Porting means transplanting the actual code and diffing against it. <strong>Never re-implement from a summary.</strong>', 'A veto means fix the <strong>whole defect class</strong>, not the instance.', '<strong>Bump the stylesheet version on every CSS push</strong>, or the browser serves the cached file. Skipping it makes a shipped fix look unshipped.', 'Judge interactive and animated work <strong>on the real device</strong> it will be touched on, never by captures. A screenshot is evidence about pixels, not about feel.', '<strong>Convert each correction into a written rule the same day</strong>, so the next request in that family lands first try.', '<strong>Hold or publish exactly on the word given.</strong> Drafts stay drafted, sends stay unsent, until the release is explicit.', "Honor <strong>degree words</strong> literally: 'slightly' and 'a little' are specifications with magnitudes, not decoration.", '<strong>Ask one clear question when the missing piece is intent.</strong> Looking facts up unasked is resourcefulness; guessing intent is not.', '<strong>State adopted principles explicitly in every delegated brief.</strong> Builders do not inherit adopted skills on their own; adoption alone never reaches them.', '<strong>Preserve hedges and provenance at write time.</strong> Flattening uncertainty into a flat fact loses the part that made it trustworthy. Every memory write passes an ADD, UPDATE, SUPERSEDE, or NOOP gate.', '<strong>Account for interaction bugs by input type.</strong> Touchscreen, trackpad, and mouse travel different paths and fail differently; a fix proven on one proves nothing about the others.', '<strong>For present-tense facts, check the primary source first, then answer.</strong> A just-released product guessed at from stale knowledge had to be corrected twice before a lookup settled it.', '<strong>Aim first, generate inside the intent.</strong> Cheap generation does not remove rationing; it moves it to review, so a direction that cannot be verified gets cut while it is still cheap.', '<strong>Audit for a banned phrase by family, not exact string</strong>: a past-tense variant of a flagged filler phrase escaped an exact-match pass and was caught only in a delegated report. Variants are the defect class.', '<strong>An interrupted call has an unknown outcome, not a failed one.</strong> Verify at the destination, repo head and live page, before retrying, and retry only the work the check shows missing.']
@@ -4306,17 +3245,6 @@ def latent_map_data():
         items.append({"kind": "book", "title": b["t"], "sub": b["s"] + " · " + b["a"],
                       "rgb": rgb, "size": 18, "dx": round(dx, 4), "dy": round(dy, 4),
                       "region": "bookshelf", "href": "bookshelf.html#book-" + _slug(b["t"])})
-    # Worlds derive from the Dreamscape slices declared in this
-    # file, so a new pair joins the map the day it ships.
-    src_self = open(os.path.abspath(__file__)).read()
-    world_hits = re.findall(r'<img src="art/([\w.-]+\.jpg)"[^>]*>\s*<span class="slice-title">([^<]+)</span>', src_self)
-    nw = len(world_hits)
-    for wi, (fname, title) in enumerate(world_hits):
-        frac = (wi + 0.5) / nw if nw else 0.5
-        items.append({"kind": "world", "title": title, "sub": "Dreamscape",
-                      "rgb": _vibrant_color(os.path.join(SITE, "art", fname)), "size": 33,
-                      "dx": round((frac - 0.5) * 0.19, 4), "dy": -0.04 if wi % 2 == 0 else 0.04,
-                      "region": "worlds", "href": "dreams.html"})
     src_text = open(os.path.abspath(__file__)).read()
     for m in re.finditer(r'project\("([\w-]+)\.html", "([^"]+)", "([^"]+)"', src_text):
         slug, name, status = m.groups()
@@ -4372,13 +3300,12 @@ def latent_map_data():
     regions = {
         # Fog hues are fixed saturated anchors, not averages of the
         # items' colors -- averaging a dozen hues lands on brown-gray.
-        # Composed like a nebula: teal upper-left, rose upper-right,
-        # ember lower-left, gold lower-right.
-        "photography": {"label": "PHOTOGRAPHY", "fx": 0.30, "fy": 0.44, "rgb": [34, 190, 205]},
-        "bookshelf": {"label": "BOOKSHELF", "fx": 0.76, "fy": 0.40, "rgb": [216, 96, 158]},
-        "worlds": {"label": "DREAMSCAPE", "fx": 0.24, "fy": 0.80, "rgb": [228, 96, 52]},
-        "projects": {"label": "PROJECTS", "fx": 0.74, "fy": 0.79, "rgb": [226, 182, 92]},
-        "writing": {"label": "WRITING", "fx": 0.50, "fy": 0.32, "rgb": [150, 130, 255]},
+        # Composed like a nebula: teal left, rose right,
+        # violet high-center, gold low-center.
+        "photography": {"label": "PHOTOGRAPHY", "fx": 0.28, "fy": 0.50, "rgb": [34, 190, 205]},
+        "bookshelf": {"label": "BOOKSHELF", "fx": 0.74, "fy": 0.46, "rgb": [216, 96, 158]},
+        "projects": {"label": "PROJECTS", "fx": 0.50, "fy": 0.76, "rgb": [226, 182, 92]},
+        "writing": {"label": "WRITING", "fx": 0.50, "fy": 0.30, "rgb": [150, 130, 255]},
     }
     return {"regions": regions, "items": items}
 
@@ -4416,7 +3343,6 @@ sitemap_body = """  <canvas id="latent-map" aria-hidden="true"></canvas>
     _map_group("Photography", "photography.html", "photography"),
     _map_group("Bookshelf", "bookshelf.html", "bookshelf"),
     _map_group("Blog", "blog.html", "writing"),
-    _map_group("Dreamscape", "dreams.html", "worlds"),
     _map_group("Projects", "work.html", "projects"),
 ]))
 
@@ -4493,7 +3419,6 @@ LATENT_MAP_JS = r"""<script>
   var PALS = {
     photography: [[24, 56, 128], [34, 190, 205], [178, 246, 240]],
     bookshelf: [[103, 42, 144], [216, 96, 158], [255, 198, 226]],
-    worlds: [[118, 22, 32], [228, 96, 52], [255, 216, 148]],
     projects: [[153, 81, 22], [226, 182, 92], [255, 242, 198]],
     writing: [[48, 34, 119], [150, 130, 255], [226, 218, 255]]
   };
@@ -5694,7 +4619,7 @@ if CORE_LIVE: page("core.html", "Core \u2014 Adam Joseph Laloge",
 
 
 page("latent-sitemap.html", "Atlas — Adam Joseph Laloge",
-     "A sitemap drawn as a latent space: every photo, book, artwork, and project on Adam Laloge's site as a point in one flowing map.",
+     "A sitemap drawn as a latent space: every photo, book, project, and post on Adam Laloge's site as a point in one flowing map.",
      "latent-sitemap.html", sitemap_body, LATENT_MAP_JS)
 
 print("done")

@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=148">
+<link rel="stylesheet" href="styles.css?v=151">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -39,7 +39,6 @@
           <a href="photography.html">Photography</a>
           <a href="bookshelf.html">Bookshelf</a>
           <a href="blog.html">Blog</a>
-          <a href="dreams.html">Dreamscape</a>
         </div>
       </div>
     </nav>
@@ -53,12 +52,10 @@
     <p class="label">Project</p>
     <h1>Caregiver Demo</h1>
     <p class="status">Now: Prototype, in usability testing</p>
-    <p>Progressive disclosure UI: scattered medical device information, one interface. Essentials up front, glanceable under time pressure, depth below.</p>
-    <p>Built end to end, research through code, demonstrated live to executive leadership.</p>
+    <p>A progressive disclosure UI that consolidates scattered medical device information into one interface.</p>
     <h2 class="proj-sub">What it does</h2>
     <ul>
-      <li>Medical device information consolidated into one interface</li>
-      <li>Progressive disclosure: essentials on the surface, depth one layer down</li>
+      <li>Essentials up front, glanceable under time pressure, depth below</li>
       <li>Designed and built end to end, research through code</li>
       <li>Demonstrated live to executive leadership</li>
     </ul>
@@ -224,16 +221,15 @@
   }
 
   /* Header condense: past a short scroll the bar becomes a floating
-     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
-     in flow over their live canvases. */
+     glass pill. Skipped on Atlas, whose header stays in flow over
+     the live canvas. */
   var header = document.querySelector('.site-header');
   var inner = document.querySelector('.header-inner');
   var ticking = false;
   function onScroll() {
     ticking = false;
     if (!header) return;
-    var live = root.classList.contains('latent-live') ||
-               document.body.classList.contains('sitemap-body');
+    var live = document.body.classList.contains('sitemap-body');
     header.classList.toggle('condensed', !live && window.scrollY > 32);
   }
   window.addEventListener('scroll', function () {

@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=148">
+<link rel="stylesheet" href="styles.css?v=151">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -39,7 +39,6 @@
           <a href="photography.html">Photography</a>
           <a href="bookshelf.html">Bookshelf</a>
           <a href="blog.html">Blog</a>
-          <a href="dreams.html">Dreamscape</a>
         </div>
       </div>
     </nav>
@@ -53,9 +52,7 @@
     <p class="label">Project</p>
     <h1>Manifest</h1>
     <p class="status">Now: Built</p>
-    <p>Third piece alongside Longwire and Caisson: every run writes brief, acceptance checks, checker verdicts, gate decisions, and costs to one local, append-only store, Caisson's crossing log included.</p>
-    <p>Longwire assembles gate evidence packets from it: any action traces to what was asked, verified, signed off.</p>
-    <p>Where it stands: built. The record is tamper-evident, never quietly rewritten: a correction is a new entry, not an edit.</p>
+    <p>The third piece alongside Longwire and Caisson: one local store.</p>
     <h2 class="proj-sub">What it does</h2>
     <ul>
       <li>Every run recorded: brief, acceptance checks, checker verdicts, gate decisions, costs</li>
@@ -226,16 +223,15 @@
   }
 
   /* Header condense: past a short scroll the bar becomes a floating
-     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
-     in flow over their live canvases. */
+     glass pill. Skipped on Atlas, whose header stays in flow over
+     the live canvas. */
   var header = document.querySelector('.site-header');
   var inner = document.querySelector('.header-inner');
   var ticking = false;
   function onScroll() {
     ticking = false;
     if (!header) return;
-    var live = root.classList.contains('latent-live') ||
-               document.body.classList.contains('sitemap-body');
+    var live = document.body.classList.contains('sitemap-body');
     header.classList.toggle('condensed', !live && window.scrollY > 32);
   }
   window.addEventListener('scroll', function () {

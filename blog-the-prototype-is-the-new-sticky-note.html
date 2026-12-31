@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=148">
+<link rel="stylesheet" href="styles.css?v=151">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -39,7 +39,6 @@
           <a href="photography.html">Photography</a>
           <a href="bookshelf.html">Bookshelf</a>
           <a href="blog.html" class="active" aria-current="page">Blog</a>
-          <a href="dreams.html">Dreamscape</a>
         </div>
       </div>
     </nav>
@@ -59,8 +58,8 @@
 <p>The ceremony makes sense when the materials are precious. You argue for three days before touching anything. Touching things was the expensive part.</p>
 <p>That has inverted. Implementation is cheap now, not cheaper, cheap, the way sticky notes were cheap. The meeting about whether to build a thing can cost more than building it before lunch.</p>
 <h2>Thursday collapsed</h2>
-<p>The tools I've adopted in the last year inverted that. Building the fake is now the cheap part, sometimes the cheapest part of the whole loop. This website's hardest visual problem, a seam between two worlds rendered in a shader, went through half a dozen serious attempts in a single day: each one built, shipped, and looked at on a real phone, then kept or thrown away. My resume stopped being a document I edit and became a small system I regenerate. A few years ago, at my skill level, working alone, none of that was slower. It was impossible.</p>
-<p>So the mechanism itself changed. The sticky note didn't die; it got promoted. The prototype is the new sticky note: cheap enough to be disposable, real enough to argue with. Discussion used to happen <em>about</em> representations: sketches of a seam, notes describing a screen. Now it happens inside the medium. You don't sketch the seam. You build six seams and judge them on the phone, where they'll actually live.</p>
+<p>The tools I've adopted in the last year inverted that. Building the fake is now the cheap part, sometimes the cheapest part of the whole loop. This website's Atlas went through half a dozen serious attempts in a single day: each one built, shipped, and looked at on a real phone, then kept or thrown away. My resume stopped being a document I edit and became a small system I regenerate. A few years ago, at my skill level, working alone, none of that was slower. It was impossible.</p>
+<p>So the mechanism itself changed. The sticky note didn't die; it got promoted. The prototype is the new sticky note: cheap enough to be disposable, real enough to argue with. Discussion used to happen <em>about</em> representations: sketches of a map, notes describing a screen. Now it happens inside the medium. You don't sketch the map. You build six versions and judge them on the phone, where they'll actually live.</p>
 <p>That's why, when the course schedules a full day for the prototype, I can feel the ground shift. Thursday fits in an afternoon now. Thursday fits between dinner and bed.</p>
 <h2>The bottleneck moved, it didn't vanish</h2>
 <p>Here's what didn't get cheaper: knowing whether the thing is right.</p>
@@ -239,16 +238,15 @@
   }
 
   /* Header condense: past a short scroll the bar becomes a floating
-     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
-     in flow over their live canvases. */
+     glass pill. Skipped on Atlas, whose header stays in flow over
+     the live canvas. */
   var header = document.querySelector('.site-header');
   var inner = document.querySelector('.header-inner');
   var ticking = false;
   function onScroll() {
     ticking = false;
     if (!header) return;
-    var live = root.classList.contains('latent-live') ||
-               document.body.classList.contains('sitemap-body');
+    var live = document.body.classList.contains('sitemap-body');
     header.classList.toggle('condensed', !live && window.scrollY > 32);
   }
   window.addEventListener('scroll', function () {

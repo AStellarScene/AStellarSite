@@ -10,12 +10,12 @@ description: The Atlas is this site's sitemap drawn as a latent space, alive, br
 <a class="seefirst-a" href="latent-sitemap.html">Open the Atlas &rarr;</a>
 </div>
 
-Every website has a sitemap. Almost all of them are lists: a page of links, or a file machines read. This site's sitemap is a place: a dark field of drifting fog lit in five colors, where every page, photo, book, artwork, project, and post exists as a point of light, and moving your finger through it makes the nearby points lean toward you and connect. It is called the Atlas, and it began, as the Dreamscape article on this blog began, with a question I asked out loud: *what would it look like if my sitemap was a latent space?*
+Every website has a sitemap. Almost all of them are lists: a page of links, or a file machines read. This site's sitemap is a place: a dark field of drifting fog lit in four colors, where every page, photo, book, project, and post exists as a point of light, and moving your finger through it makes the nearby points lean toward you and connect. It is called the Atlas, and it began with a question I asked out loud: *what would it look like if my sitemap was a latent space?*
 
 This is its technical record: the prompts that started it, the concept stages, the versions it burned through at a ridiculous pace, the long fight to make the fog match a look, the graphics architecture underneath, and (the part everything else was scaffolding for) the algorithm that spaces the pieces by itself.
 
 <div class="statband">
-<div class="stat"><b>5</b><span>Regions</span></div>
+<div class="stat"><b>4</b><span>Regions</span></div>
 <div class="stat"><b>38</b><span>Points, this post included</span></div>
 <div class="stat"><b>30+</b><span>Shipped iterations in 3 days</span></div>
 <div class="stat"><b>0</b><span>Points placed by hand</span></div>
@@ -23,11 +23,11 @@ This is its technical record: the prompts that started it, the concept stages, t
 
 ## It started with a question
 
-The phrase arrived sideways. I was naming the AI-art page on this site and asked what "latent space" actually meant. The mechanism, briefly: a trained model compresses everything it knows into a high-dimensional space where *nearness means relatedness*: pictures of similar things land near each other, and the map of that space, projected flat, looks like an archipelago of glowing clusters. I'd seen those plots. Every personal site I'd ever visited had a list for a sitemap. The prompt I returned to over the next day was simple: **build me a version of the latent space as my sitemap.**
+The phrase arrived sideways. I asked what "latent space" actually meant. The mechanism, briefly: a trained model compresses everything it knows into a high-dimensional space where *nearness means relatedness*: pictures of similar things land near each other, and the map of that space, projected flat, looks like an archipelago of glowing clusters. I'd seen those plots. Every personal site I'd ever visited had a list for a sitemap. The prompt I returned to over the next day was simple: **build me a version of the latent space as my sitemap.**
 
-The first proof of concept (October 26) was pure atmosphere: a standalone page with somewhere between 550 and 1,500 synthetic glowing points in six clusters named for my art worlds, flowing on a sine field, with a "prompt probe" that reported a fake z-vector and its nearest cluster as you moved the pointer. It looked the part. Then I asked the question that changed the project: *is it built on the website's content?* It wasn't: hand-seeded, synthetic, decorative. I asked whether it adapted as the site changed, and whether it should be "some sort of SSG." It should, and it was: the site's generator already *is* a hand-rolled static site generator, so the map became a build step inside it, deriving every point from the same data that builds the pages.
+The first proof of concept (October 26) was pure atmosphere: a standalone page with somewhere between 550 and 1,500 synthetic glowing points in six clusters, flowing on a sine field, with a "prompt probe" that reported a fake z-vector and its nearest cluster as you moved the pointer. It looked the part. Then I asked the question that changed the project: *is it built on the website's content?* It wasn't: hand-seeded, synthetic, decorative. I asked whether it adapted as the site changed, and whether it should be "some sort of SSG." It should, and it was: the site's generator already *is* a hand-rolled static site generator, so the map became a build step inside it, deriving every point from the same data that builds the pages.
 
-Then I pushed harder: *how is this a real latent space? Explain it.* The honest answer, which the shipped page still stands on: it is a **feature space in latent-space grammar**. Every item becomes a point computed from a small feature vector: its kind, its group or status, its *measured* color (sampled from the actual photo or artwork file), and proximity means similarity *by construction*, the way an embedding's proximity means similarity by training. It is not a learned embedding; the literal upgrade (CLIP embeddings at build time, UMAP projection) exists and was named, and I chose the honest version: a map *arranged from the site's content*, labeled as such. A sitemap doesn't need to pretend a model dreamed it. It needs to be true and current.
+Then I pushed harder: *how is this a real latent space? Explain it.* The honest answer, which the shipped page still stands on: it is a **feature space in latent-space grammar**. Every item becomes a point computed from a small feature vector: its kind, its group or status, its *measured* color (sampled from the actual photo file), and proximity means similarity *by construction*, the way an embedding's proximity means similarity by training. It is not a learned embedding; the literal upgrade (CLIP embeddings at build time, UMAP projection) exists and was named, and I chose the honest version: a map *arranged from the site's content*, labeled as such. A sitemap doesn't need to pretend a model dreamed it. It needs to be true and current.
 
 From there the direction was mine and it was specific: promote it from proof of concept to an art visualizer, more color, more dynamic, and then ship it as a real page. The acceptance bar I set, and repeated until it stuck:
 
@@ -41,32 +41,29 @@ From there the direction was mine and it was specific: promote it from proof of 
 
 <figure>
 <div class="figbox">
-<svg viewBox="0 0 680 300" role="img" aria-label="Diagram of the Atlas as a latent space: five colored regions of points, with a probe connecting to its nearest neighbors">
+<svg viewBox="0 0 680 300" role="img" aria-label="Diagram of the Atlas as a latent space: four colored regions of points, with a probe connecting to its nearest neighbors">
   <rect x="10" y="10" width="660" height="280" rx="10" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.25)"/>
-  <ellipse cx="200" cy="105" rx="120" ry="62" fill="rgba(34,190,205,0.08)"/>
-  <ellipse cx="480" cy="95" rx="110" ry="55" fill="rgba(216,96,158,0.07)"/>
-  <ellipse cx="185" cy="235" rx="115" ry="48" fill="rgba(228,96,52,0.08)"/>
-  <ellipse cx="480" cy="230" rx="120" ry="50" fill="rgba(226,182,92,0.07)"/>
-  <ellipse cx="345" cy="165" rx="80" ry="40" fill="rgba(150,130,255,0.08)"/>
-  <g fill="#7de8d8"><circle cx="150" cy="85" r="3.5"/><circle cx="205" cy="118" r="3"/><circle cx="245" cy="80" r="2.6"/><circle cx="180" cy="140" r="2.4"/></g>
-  <g fill="#f2a7c8"><circle cx="445" cy="80" r="3.2"/><circle cx="505" cy="105" r="2.8"/><circle cx="480" cy="65" r="2.4"/></g>
-  <g fill="#f5a183"><circle cx="140" cy="225" r="4"/><circle cx="215" cy="248" r="3.4"/><circle cx="185" cy="215" r="2.6"/></g>
-  <g fill="#ecd29a"><circle cx="440" cy="220" r="3.4"/><circle cx="520" cy="240" r="3"/><circle cx="485" cy="255" r="2.5"/></g>
-  <g fill="#c4b5fd"><circle cx="330" cy="158" r="3"/><circle cx="362" cy="175" r="2.6"/></g>
-  <line x1="285" y1="185" x2="245" y2="80" stroke="rgba(232,244,241,0.45)" stroke-width="1" stroke-dasharray="3 4"/>
-  <line x1="285" y1="185" x2="330" y2="158" stroke="rgba(232,244,241,0.45)" stroke-width="1" stroke-dasharray="3 4"/>
+  <ellipse cx="200" cy="120" rx="120" ry="62" fill="rgba(34,190,205,0.08)"/>
+  <ellipse cx="480" cy="110" rx="110" ry="55" fill="rgba(216,96,158,0.07)"/>
+  <ellipse cx="340" cy="235" rx="120" ry="50" fill="rgba(226,182,92,0.07)"/>
+  <ellipse cx="345" cy="150" rx="80" ry="40" fill="rgba(150,130,255,0.08)"/>
+  <g fill="#7de8d8"><circle cx="150" cy="100" r="3.5"/><circle cx="205" cy="133" r="3"/><circle cx="245" cy="95" r="2.6"/><circle cx="180" cy="155" r="2.4"/></g>
+  <g fill="#f2a7c8"><circle cx="445" cy="95" r="3.2"/><circle cx="505" cy="120" r="2.8"/><circle cx="480" cy="80" r="2.4"/></g>
+  <g fill="#ecd29a"><circle cx="300" cy="225" r="3.4"/><circle cx="380" cy="245" r="3"/><circle cx="345" cy="260" r="2.5"/></g>
+  <g fill="#c4b5fd"><circle cx="330" cy="143" r="3"/><circle cx="362" cy="160" r="2.6"/></g>
+  <line x1="285" y1="185" x2="245" y2="95" stroke="rgba(232,244,241,0.45)" stroke-width="1" stroke-dasharray="3 4"/>
+  <line x1="285" y1="185" x2="330" y2="143" stroke="rgba(232,244,241,0.45)" stroke-width="1" stroke-dasharray="3 4"/>
   <circle cx="285" cy="185" r="5" fill="none" stroke="#e8f4f1" stroke-width="1.6"/>
   <line x1="285" y1="174" x2="285" y2="196" stroke="#e8f4f1" stroke-width="1.2"/>
   <line x1="274" y1="185" x2="296" y2="185" stroke="#e8f4f1" stroke-width="1.2"/>
-  <text x="130" y="42" fill="#7de8d8" font-family="var(--mono)" font-size="11.5" letter-spacing="2">PHOTOGRAPHY</text>
-  <text x="425" y="36" fill="#f2a7c8" font-family="var(--mono)" font-size="11.5" letter-spacing="2">BOOKSHELF</text>
-  <text x="120" y="282" fill="#f5a183" font-family="var(--mono)" font-size="11.5" letter-spacing="2">DREAMSCAPE</text>
-  <text x="435" y="282" fill="#ecd29a" font-family="var(--mono)" font-size="11.5" letter-spacing="2">PROJECTS</text>
-  <text x="300" y="128" fill="#c4b5fd" font-family="var(--mono)" font-size="11.5" letter-spacing="2">WRITING</text>
+  <text x="130" y="52" fill="#7de8d8" font-family="var(--mono)" font-size="11.5" letter-spacing="2">PHOTOGRAPHY</text>
+  <text x="425" y="48" fill="#f2a7c8" font-family="var(--mono)" font-size="11.5" letter-spacing="2">BOOKSHELF</text>
+  <text x="300" y="282" fill="#ecd29a" font-family="var(--mono)" font-size="11.5" letter-spacing="2">PROJECTS</text>
+  <text x="300" y="118" fill="#c4b5fd" font-family="var(--mono)" font-size="11.5" letter-spacing="2">WRITING</text>
   <text x="300" y="205" fill="#9fb4c8" font-family="var(--mono)" font-size="11">the probe: near points lean in and connect</text>
 </svg>
 </div>
-<figcaption>FIG. 1: THE MAP AS A LATENT SPACE. FIVE REGIONS, ONE PER KIND OF THING THE SITE HOLDS. A POINT'S COLOR IS MEASURED FROM THE THING ITSELF; ITS REGION IS ITS MEANING; THE PROBE MAKES PROXIMITY VISIBLE BY CONNECTING WHAT IS NEAR.</figcaption>
+<figcaption>FIG. 1: THE MAP AS A LATENT SPACE. FOUR REGIONS, ONE PER KIND OF THING THE SITE HOLDS. A POINT'S COLOR IS MEASURED FROM THE THING ITSELF; ITS REGION IS ITS MEANING; THE PROBE MAKES PROXIMITY VISIBLE BY CONNECTING WHAT IS NEAR.</figcaption>
 </figure>
 
 ## First light: Latent Sitemap
@@ -83,7 +80,7 @@ The Atlas's hardest problem was never drawing. It was *touch*: because a full-sc
 
 The interaction model settled early and never really changed: on touch, a tap on a point *selects* it (pulsing ring, pinned nameplate); a second tap opens it. Drags never count as taps. Browsing selects nothing. Passing over a point is not a choice. What changed, round after round, was everything underneath that model:
 
-- A restructure wrapped the canvas in a content layer that silently swallowed every pointer event over it: the animation ran beautifully on attract mode while mouse and touch were completely dead. The map looked alive and was a corpse. (The Dreamscape article's lesson about fallbacks that mimic success has a sibling: *wrappers that mimic interactivity*.)
+- A restructure wrapped the canvas in a content layer that silently swallowed every pointer event over it: the animation ran beautifully on attract mode while mouse and touch were completely dead. The map looked alive and was a corpse. A fallback that mimics success has a sibling: *wrappers that mimic interactivity*.
 - iOS intermittency: in the list region, most touches fell through to the touch-locked canvas and died, so scrolling only worked when a drag happened to start on a link. Safari, it turns out, reads `touch-action` from the exact element touched, it does not walk up to ancestors the way the spec's spirit suggests, so the gesture contract has to live on the surface itself, and eventually arbitration moved into raw touch events with a JavaScript direction lock: the first few pixels of a drag decide whether it belongs to the page or the map, with a hysteresis flip so the decision can't chatter.
 - The end state is deliberately boring: the canvas is `pointer-events: none`, purely visual, incapable of intercepting anything, anywhere, and exactly one dedicated surface owns input, with one real scroll zone at the bottom of the first screen.
 
@@ -93,7 +90,7 @@ Magnetism went through the same demotion. Early builds let the probe *capture* p
 
 ## The fog: matching a look
 
-Every visual system has a moment where it finds its face. For the Atlas fog, that moment was "v51": 256-pixel sprites, one sprite drawn at three scales, dithered, per-region palettes: Photography teal, Bookshelf rose, Dreamscape ember, Projects gold. It was settled, archived to its own branch, and declared done.
+Every visual system has a moment where it finds its face. For the Atlas fog, that moment was "v51": 256-pixel sprites, one sprite drawn at three scales, dithered, per-region palettes: Photography teal, Bookshelf rose, Projects gold. It was settled, archived to its own branch, and declared done.
 
 Then a demo explored a better recipe, call it *Improved*: instead of soft blobs, the fog's alpha comes from periodic fractal fields (fbm and ridge noise) cut by a density threshold, with filament sprites for structure and dust lanes carved *out* of the field with destination-out compositing, so the nebula has dark rivers running through it. The demo looked right. Porting it to the site produced a washed-out pastel haze within seconds of runtime. Twice.
 
@@ -118,7 +115,6 @@ What a point is made of, per kind:
 |---|---|---|---|
 | Photo | The gallery's photo list | Vibrant color sampled from the image file itself | 19 |
 | Book | The bookshelf data | Its cover color, lightened | 18 |
-| World | The Dreamscape artworks | Vibrant color sampled from the artwork | 33, the landmarks |
 | Project | The project entries | Shades of the site's teal, varied by hash | 22 |
 | Post | The blog's post files | Shades of violet, varied by hash | 18 |
 
@@ -134,7 +130,7 @@ My response, given twice that day until it became a standing rule for this site:
 
 **Style is derived, never keyed.** A region's fog palette is now computed from the region's own color: a three-stop ramp (deep at 0.42×, the color itself, pale pulled 72% toward white), whenever no hand-tuned palette exists. A new region arrives styled. It cannot arrive broken.
 
-**Position is solved, never assigned.** Each region keeps an *anchor*, a preferred spot, expressed as fractions of the viewport (Photography up-left, Bookshelf up-right, Dreamscape and Projects low, Writing high-center). Anchors are preferences, and the runtime solver, `layoutRegions()`, treats them exactly that way:
+**Position is solved, never assigned.** Each region keeps an *anchor*, a preferred spot, expressed as fractions of the viewport (Photography left, Bookshelf right, Projects low, Writing high-center). Anchors are preferences, and the runtime solver, `layoutRegions()`, treats them exactly that way:
 
 1. **Measure the real chrome.** The solver reads the live DOM: the site header, the title-and-description card, the scroll zone, and marks each as a forbidden zone, padded by 44 pixels. Not estimated chrome: *this* device's, *this* load's.
 2. **The card rule is absolute.** The title card's zone is grown by each cluster's own *reach* (its widest in-cluster offset, plus its largest point, plus margin), so no point of that cluster can slide underneath the card: not its center, not its edge, not its label. Labels sit above their centers, so zones are extended upward by a label lift of 16% of the viewport height. Of everything the solver does, this is the one non-negotiable, in my words at the time: the most unacceptable outcome is any object under the title and description card.

@@ -12,6 +12,9 @@ const frame = document.querySelector('.liquid-frame');
 const toggle = document.querySelector('#fullscreen');
 const sound = document.querySelector('#music');
 const status = document.querySelector('#liquid-status');
+// Generator switch: expand + music stay in this file, and run only when
+// the homepage marks the feature on and both controls are present.
+const expandMusic = heroEl?.dataset.heroExpandMusic === 'on' && !!toggle && !!sound;
 // No browser fullscreen: the hero expands to fill the tab via .expanded.
 
 // @morph-state
@@ -27,24 +30,27 @@ function preview(gl, hdrDisplay = false) {
   let previous, animation, morph;
   let resize = true, returning = false;
   let expanded = false, insets, userExpanded = false;
-  const music = createHybridEngine(error => {
+  const music = expandMusic ? createHybridEngine(error => {
     controls();
     report(error);
-  });
-  window.liquidMusic = music;
+  }) : null;
+  if (music) window.liquidMusic = music;
+  if (canvas) canvas.dataset.heroLive = '1';
   // @simulation
   // @events
 
   function report(error) {
-    status.textContent = error.message;
+    if (status) status.textContent = error.message;
     console.error(error);
   }
 
   function fail(error) {
     cancelAnimationFrame(animation);
     steering.enable(false);
-    stopMusic();
-    toggle.disabled = sound.disabled = true;
+    if (expandMusic) {
+      stopMusic();
+      toggle.disabled = sound.disabled = true;
+    }
     report(error);
   }
 
@@ -123,6 +129,7 @@ function preview(gl, hdrDisplay = false) {
   }
 
   function controls() {
+    if (!expandMusic) return;
     const label = userExpanded ? 'Exit expanded view' : window.AudioContext ? 'Expand hero with music' : 'Expand hero';
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
@@ -132,6 +139,7 @@ function preview(gl, hdrDisplay = false) {
   }
 
   function stopMusic() {
+    if (!music) return;
     music.pause();
     controls();
   }
@@ -180,7 +188,7 @@ function preview(gl, hdrDisplay = false) {
           controls();
         }
       }
-      march.draw(flight, dt, flight.depth && music.playing ? music.snapshot() : null);
+      march.draw(flight, dt, flight.depth && music && music.playing ? music.snapshot() : null);
       if (returning && !flight.depth) {
         returning = false;
         resize = true;
@@ -199,28 +207,30 @@ function preview(gl, hdrDisplay = false) {
     }
   }
 
-  toggle.hidden = false;
-  controls();
-  toggle.onclick = () => {
-    status.textContent = '';
-    if (!userExpanded) expand();
-    else collapse();
-  };
-  sound.onclick = () => {
-    status.textContent = '';
-    if (music.playing) stopMusic();
-    else {
-      // Every play generates a new composition.
-      music.start();
-      controls();
+  if (expandMusic) {
+    toggle.hidden = false;
+    controls();
+    toggle.onclick = () => {
+      status.textContent = '';
+      if (!userExpanded) expand();
+      else collapse();
+    };
+    sound.onclick = () => {
+      status.textContent = '';
+      if (music.playing) stopMusic();
+      else {
+        // Every play generates a new composition.
+        music.start();
+        controls();
+      }
+    };
+    for (const event of ['pointerdown', 'pointermove']) {
+      toggle.parentElement.addEventListener(event, e => e.stopPropagation());
     }
-  };
-  for (const event of ['pointerdown', 'pointermove']) {
-    toggle.parentElement.addEventListener(event, e => e.stopPropagation());
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && userExpanded && !returning) toggle.click();
+    });
   }
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && userExpanded && !returning) toggle.click();
-  });
   motion.addEventListener('change', () => {
     reduceMotion = motion.matches;
     resize = true;

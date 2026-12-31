@@ -6,18 +6,17 @@ description: This site did not exist four days ago. It was built in the open, wi
 
 <div class="seefirst">
 <div class="seefirst-k">See it first</div>
-<div class="seefirst-t">This article's evidence is the site you're standing on. It did not exist four days ago. Walk it first (the seams, the map, the fog), then come back and I'll tell you what that speed does to a person.</div>
+<div class="seefirst-t">This article's evidence is the site you're standing on. It did not exist four days ago. Walk it first (the map, the fog), then come back and I'll tell you what that speed does to a person.</div>
 <a class="seefirst-a" href="index.html">Tour the site &rarr;</a>
 </div>
 
-Four days ago this website did not exist. Not "was under construction": did not exist. No domain doing anything, no pages, no code. Tonight it has a hand-built generator, a gallery of AI-art worlds joined by a liquid seam that took nine engine versions to get right, a sitemap drawn as a living latent space that lays itself out with a constraint solver, and a blog, which you are reading, and which did not exist this morning. I am an engineering test technician. I am finishing a degree at night. I built all of this in the margins of a work week, with an AI as my pair.
+Four days ago this website did not exist. Not "was under construction": did not exist. No domain doing anything, no pages, no code. Tonight it has a hand-built generator, a sitemap drawn as a living latent space that lays itself out with a constraint solver, and a blog, which you are reading, and which did not exist this morning. I am an engineering test technician. I am finishing a degree at night. I built all of this in the margins of a work week, with an AI as my pair.
 
 I want to write down what that feels like because I think it's the most important thing that has happened to how I work, and I don't think it's hype. I think it's a permanent change in the distance between an idea and a thing.
 
 <div class="statband">
 <div class="stat"><b>4</b><span>Days, from nothing to this</span></div>
 <div class="stat"><b>170+</b><span>Commits</span></div>
-<div class="stat"><b>9</b><span>Engine versions, one effect</span></div>
 <div class="stat"><b>3</b><span>Articles in one evening</span></div>
 </div>
 
@@ -35,7 +34,7 @@ I want to write down what that feels like because I think it's the most importan
   <text x="410" y="78" fill="#e8f4f1" font-family="var(--mono)" font-size="12" text-anchor="middle" letter-spacing="1.5">TUE · OCT 27</text>
   <text x="570" y="78" fill="#f0c894" font-family="var(--mono)" font-size="12" text-anchor="middle" letter-spacing="1.5">WED · OCT 28</text>
   <text x="90" y="140" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">first pages live</text>
-  <text x="90" y="157" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">the sky, the art page</text>
+  <text x="90" y="157" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">the sky</text>
   <text x="90" y="174" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">a name for the domain</text>
   <text x="250" y="140" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">the Atlas ships</text>
   <text x="250" y="157" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">styles v30 → v51</text>
@@ -43,10 +42,9 @@ I want to write down what that feels like because I think it's the most importan
   <text x="410" y="140" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">domain swap, live</text>
   <text x="410" y="157" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">the fog transplant</text>
   <text x="410" y="174" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">galleries rebuilt</text>
-  <text x="570" y="140" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">nine seam engines</text>
-  <text x="570" y="157" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">the solver ships</text>
-  <text x="570" y="174" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">a blog is born, writes 3</text>
-  <text x="570" y="191" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">articles by evening</text>
+  <text x="570" y="140" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">the solver ships</text>
+  <text x="570" y="157" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">a blog is born, writes 3</text>
+  <text x="570" y="174" fill="#9fb4c8" font-family="var(--mono)" font-size="10.5" text-anchor="middle">articles by evening</text>
 </svg>
 </div>
 <figcaption>FIG. 1: FOUR DAYS. EVERY MILESTONE ABOVE IS A COMMIT IN THE SITE'S HISTORY, NOT A PLAN.</figcaption>
@@ -54,7 +52,7 @@ I want to write down what that feels like because I think it's the most importan
 
 ## What four days used to buy
 
-Price out the pieces of this site the old way. A WebGL shader engine that refracts artwork across animated seams, with a four-rung degradation ladder so it survives every browser's compiler quirks: that's a graphics specialist, or months of evenings for a generalist. A static site generator with a blog, an RSS feed, and a content-derived sitemap: a solid week or two of unglamorous work before the first pretty thing appears. A fog system with fractal alpha fields and hand-tuned palettes. A constraint solver that lays out a map around whatever chrome a given phone happens to have. Gesture arbitration that survives iOS Safari's fine print.
+Price out the pieces of this site the old way. A static site generator with a blog, an RSS feed, and a content-derived sitemap: a solid week or two of unglamorous work before the first pretty thing appears. A fog system with fractal alpha fields and hand-tuned palettes. A constraint solver that lays out a map around whatever chrome a given phone happens to have. Gesture arbitration that survives iOS Safari's fine print.
 
 Each of those used to be a *project*. Together they were a team's quarter, or a year of someone's nights, which means, for almost everyone, they were never going to happen at all. The ideas would have stayed ideas. That's the part that matters: the old pace didn't just make things slower. It made most things *impossible by default*, and we all quietly learned not to want them.
 
@@ -62,7 +60,7 @@ Each of those used to be a *project*. Together they were a team's quarter, or a 
 
 What changed is not typing speed. It's the loop.
 
-The loop used to be: want a thing → wonder if you can build it → find out, slowly, alone, mostly by failing in the dark. The loop now is: want a thing → have it, roughly, within the hour → hold it up to the light on a real device → say *that's not it* → have the next version before the frustration cools. The two technical articles on this blog ([The Liquid Seam](blog-the-liquid-seam.html), [The Living Map](blog-the-living-map.html)) are transcripts of that loop running hot: seven rendered variants to convict one shading term of drawing a one-pixel line; thirty iterations in three days on a map whose touch model kept losing arguments with a phone.
+The loop used to be: want a thing → wonder if you can build it → find out, slowly, alone, mostly by failing in the dark. The loop now is: want a thing → have it, roughly, within the hour → hold it up to the light on a real device → say *that's not it* → have the next version before the frustration cools. The technical article on this blog ([The Living Map](blog-the-living-map.html)) is a transcript of that loop running hot: thirty iterations in three days on a map whose touch model kept losing arguments with a phone.
 
 Notice what my job became inside that loop. I didn't write most of the code. I supplied the things a machine can't: the questions (*how is this a real latent space? explain it*), the standards (*nothing under the title card; the fog is perfect, stop touching it*), and the verdicts: screenshots from my phone, my tablet, my monitor, saying *banding here, stutter there, this one's right*. Taste, interrogation, and judgment. The implementation, the part that used to take the years, became the cheap part.
 

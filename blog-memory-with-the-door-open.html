@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=148">
+<link rel="stylesheet" href="styles.css?v=151">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -39,7 +39,6 @@
           <a href="photography.html">Photography</a>
           <a href="bookshelf.html">Bookshelf</a>
           <a href="blog.html" class="active" aria-current="page">Blog</a>
-          <a href="dreams.html">Dreamscape</a>
         </div>
       </div>
     </nav>
@@ -49,9 +48,11 @@
 <main class="wrap atlas">
   <article class="post">
     <p class="label">Blog</p>
-    <p class="post-meta">November 14, 2026 &middot; 3 min read</p>
+    <p class="post-meta">November 14, 2026 &middot; 4 min read</p>
     <h1>Memory with the Door Open</h1>
     <div class="post-body">
+<p class="post-note"><strong>Note:</strong> The Core page has since been taken down.</p>
+
 <p class="lede">Tonight I put my agent's memory on this website. There is a page here now called Core, and it holds what Marlowe has learned, decided, and noticed while working with me. Ninety-three entries as of tonight. Anyone can read it. That still feels strange to write.</p>
 <p>Earlier today I read a piece arguing that a second brain should be a compiler instead of a filing cabinet. A filing cabinet stores things the way you left them and waits for you to come back and search. A compiler takes raw material in and produces something structured, connected, and more useful than what went in. The piece described folders and prompts, and it gave filing cabinets about three months before the upkeep quietly kills them. Mine came out different, mostly because I never set out to build it on purpose. It accumulated.</p>
 <h2>Built from conversation</h2>
@@ -228,16 +229,15 @@
   }
 
   /* Header condense: past a short scroll the bar becomes a floating
-     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
-     in flow over their live canvases. */
+     glass pill. Skipped on Atlas, whose header stays in flow over
+     the live canvas. */
   var header = document.querySelector('.site-header');
   var inner = document.querySelector('.header-inner');
   var ticking = false;
   function onScroll() {
     ticking = false;
     if (!header) return;
-    var live = root.classList.contains('latent-live') ||
-               document.body.classList.contains('sitemap-body');
+    var live = document.body.classList.contains('sitemap-body');
     header.classList.toggle('condensed', !live && window.scrollY > 32);
   }
   window.addEventListener('scroll', function () {

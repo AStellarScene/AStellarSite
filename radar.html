@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UWB Radar Research — Adam Joseph Laloge</title>
-<meta name="description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.">
+<meta name="description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield. Targets: presence detection, fall detection, and contactless vitals. Designed and built from the channel data up.">
 <link rel="canonical" href="https://adamlaloge.com/radar.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Adam Joseph Laloge">
 <meta property="og:title" content="UWB Radar Research — Adam Joseph Laloge">
-<meta property="og:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.">
+<meta property="og:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield. Targets: presence detection, fall detection, and contactless vitals. Designed and built from the channel data up.">
 <meta property="og:url" content="https://adamlaloge.com/radar.html">
 <meta property="og:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="UWB Radar Research — Adam Joseph Laloge">
-<meta name="twitter:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield: presence detection, fall detection, and contactless vitals, designed and built from the channel data up.">
+<meta name="twitter:description" content="UWB Radar Research, by Adam Laloge: ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield. Targets: presence detection, fall detection, and contactless vitals. Designed and built from the channel data up.">
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=148">
+<link rel="stylesheet" href="styles.css?v=151">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -39,7 +39,6 @@
           <a href="photography.html">Photography</a>
           <a href="bookshelf.html">Bookshelf</a>
           <a href="blog.html">Blog</a>
-          <a href="dreams.html">Dreamscape</a>
         </div>
       </div>
     </nav>
@@ -53,14 +52,13 @@
     <p class="label">Project</p>
     <h1>UWB Radar Research</h1>
     <p class="status">Now: Prototype</p>
-    <p>Ultra-wideband radar sensing on an NXP FRDM-RW612 host with SR250 shield. Vendor layer: on-chip presence detection, raw channel impulse response. Everything above it is built from channel data up.</p>
-    <p>Research focus: novel algorithm design. Targets: presence detection, fall detection, contactless vitals.</p>
+    <p>Ultra-wideband radar sensing on an NXP FRDM-RW612 host with an SR250 shield.</p>
     <h2 class="proj-sub">What it does</h2>
     <ul>
-      <li>NXP FRDM-RW612 host with an SR250 shield</li>
+      <li>Vendor layer: on-chip presence detection, raw channel impulse response</li>
       <li>Everything above the vendor layer designed and built from the channel data up</li>
-      <li>Presence detection, fall detection, and contactless vitals</li>
-      <li>Detailed scientific research: novel algorithm concepts</li>
+      <li>Research focus: novel algorithm design</li>
+      <li>Targets: presence detection, fall detection, contactless vitals</li>
     </ul>
     <p class="plate-foot"><a href="work.html">&#8592; All projects</a><span>Index &mdash; Work</span></p>
     </div>
@@ -224,16 +222,15 @@
   }
 
   /* Header condense: past a short scroll the bar becomes a floating
-     glass pill. Skipped on Atlas and Dreamscape, whose headers stay
-     in flow over their live canvases. */
+     glass pill. Skipped on Atlas, whose header stays in flow over
+     the live canvas. */
   var header = document.querySelector('.site-header');
   var inner = document.querySelector('.header-inner');
   var ticking = false;
   function onScroll() {
     ticking = false;
     if (!header) return;
-    var live = root.classList.contains('latent-live') ||
-               document.body.classList.contains('sitemap-body');
+    var live = document.body.classList.contains('sitemap-body');
     header.classList.toggle('condensed', !live && window.scrollY > 32);
   }
   window.addEventListener('scroll', function () {
