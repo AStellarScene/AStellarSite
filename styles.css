@@ -50,9 +50,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
      starts are the same value. */
   --pill-h: 58.75px;
   --pill-h-m: 66px;
-  /* Gap from the viewport top to the nav pill, and from the pill
-     bottom to the first heading's cap ink. One value owns both. */
+  /* Gap from the viewport top to the nav pill. The gap from the
+     pill bottom to the first heading's cap ink is twice this value. */
   --nav-edge: var(--sp-4);
+  --nav-content-gap: calc(var(--nav-edge) * 2);
   /* Spacing scale, 4px base: margins, padding and gaps derive from
      these steps. Larger one-off offsets (cover-flow stage geometry)
      stay literal by exception. */
@@ -278,9 +279,9 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
 /* The fixed header overlays the page top, so main carries the offset.
    Pages whose header stays in flow (Atlas) or whose first
    block is the full-screen hero opt out. */
-main.wrap { padding-top: calc(var(--nav-edge) + var(--pill-h) + var(--nav-edge)); }
+main.wrap { padding-top: calc(var(--nav-edge) + var(--pill-h) + var(--nav-content-gap)); }
 @media (max-width: 760px) {
-  main.wrap { padding-top: calc(var(--nav-edge) + var(--pill-h-m) + var(--nav-edge)); }
+  main.wrap { padding-top: calc(var(--nav-edge) + var(--pill-h-m) + var(--nav-content-gap)); }
 }
 main:has(> .hero),
 main:has(> #latent-map) { padding-top: 0; }
@@ -472,7 +473,7 @@ section {
 }
 section:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
 /* First heading: drop the top margin and the line-gap above the caps
-   so the visible ink, not the line box, sits --nav-edge below the bar. */
+   so the visible ink, not the line box, sits --nav-content-gap below the bar. */
 main.wrap > section:first-of-type h1,
 main.wrap > article.post h1,
 main.wrap > #resume h1 {
@@ -2355,7 +2356,7 @@ main.atlas > section:not(:first-of-type)::after {
   justify-content: space-between;
   gap: var(--sp-4);
   flex-wrap: wrap;
-  margin-top: calc(var(--nav-edge) + var(--pill-h) + var(--nav-edge));
+  margin-top: calc(var(--nav-edge) + var(--pill-h) + var(--nav-content-gap));
   font-family: var(--mono);
   font-size: var(--t-cap);
   letter-spacing: 0.14em;
@@ -2402,7 +2403,7 @@ main.atlas section.hero {
 }
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 @media (max-width: 760px) {
-  .plate-bar { margin-top: calc(var(--nav-edge) + var(--pill-h-m) + var(--nav-edge)); }
+  .plate-bar { margin-top: calc(var(--nav-edge) + var(--pill-h-m) + var(--nav-content-gap)); }
   .hero-orbit { width: 104px; height: 104px; top: var(--sp-5); right: var(--sp-5); }
 }
 @media (prefers-reduced-motion: reduce) {
