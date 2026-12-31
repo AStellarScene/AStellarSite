@@ -50,10 +50,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
      starts are the same value. */
   --pill-h: 58.75px;
   --pill-h-m: 66px;
-  /* Gap from the viewport top to the nav pill. The gap from the
-     pill bottom to the first heading's cap ink is three times this value. */
+  /* Gap from the viewport top to the nav pill, and from the pill
+     bottom to the first heading's cap ink. One value owns both. */
   --nav-edge: var(--sp-4);
-  --nav-content-gap: calc(var(--nav-edge) * 3);
+  --nav-content-gap: var(--nav-edge);
   /* Spacing scale, 4px base: margins, padding and gaps derive from
      these steps. Larger one-off offsets (cover-flow stage geometry)
      stay literal by exception. */
@@ -473,26 +473,26 @@ section {
 }
 section:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
 /* First heading: drop the top margin and the line-gap above the caps
-   so the visible ink, not the line box, sits --nav-content-gap below the bar. */
+   so the visible ink, not the line box, sits --nav-content-gap below the bar.
+   Open-flow headings only: a heading inside a panel (the resume) is
+   spaced by the panel's own padding, never by these rules, and panels
+   keep their top padding for the same reason. */
 main.wrap > section:first-of-type h1,
-main.wrap > article.post h1,
-main.wrap > #resume h1 {
+main.wrap > article.post h1 {
   /* text-box leaves a little Michroma leading; pull the ink up so
      the cap top, not the line box, lands on the shared gap. */
   margin-top: -1px;
 }
 @media (min-width: 761px) {
-  /* About and the resume keep a little more Michroma leading at the
-     desktop size. One extra pixel puts their cap ink on the same gap. */
-  main.wrap > section:first-of-type .panel h1,
-  main.wrap > #resume h1 {
+  /* About keeps a little more Michroma leading at the desktop size.
+     One extra pixel puts its cap ink on the same gap. */
+  main.wrap > section:first-of-type .panel h1 {
     margin-top: -2px;
   }
 }
 @supports (text-box: trim-start cap alphabetic) {
   main.wrap > section:first-of-type h1,
-  main.wrap > article.post h1,
-  main.wrap > #resume h1 {
+  main.wrap > article.post h1 {
     text-box: trim-start cap alphabetic;
   }
 }
@@ -708,12 +708,6 @@ section.hero {
   .panel { padding: var(--sp-5) var(--sp-5); border-radius: var(--r-lg); }
   .card { padding: var(--sp-5) var(--sp-5); }
 }
-/* First panel top padding was part of the nav-to-heading gap. */
-main.wrap > section:first-of-type > .panel:first-child,
-main.wrap > #resume {
-  padding-top: 0;
-}
-
 /* Degree panel: the homepage's one big numeral, the storage-meter
    moment translated honestly — real CUs, counted up on entry. */
 .degree-line { margin: var(--sp-3) 0 0; display: flex; align-items: baseline; gap: var(--sp-4); flex-wrap: wrap; }
