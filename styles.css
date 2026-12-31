@@ -2361,11 +2361,11 @@ main.atlas section.hero {
 }
 
 /* Spec-sheet bars and plate footers: the project panel carries
-   a header bar (project name, figure number) and a ruled
-   footer row; blog posts close on the same footer row. */
+   a header bar (figure number) and a ruled footer row; blog
+   posts close on the same footer row. */
 .spec-bar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--sp-4);
   flex-wrap: wrap;
   border-bottom: 1px solid var(--hairline);
