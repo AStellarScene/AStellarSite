@@ -46,15 +46,11 @@ if _ind:
 # the section's h2 becomes the page's h1 (redesign Stage 1, 2026-12-13).
 # Idempotent: once the regenerated page carries the h1, this is a no-op.
 photo_section = photo_section.replace("<h2>Off the clock</h2>", "<h1>Off the clock</h1>", 1)
-# The eyebrow label above the title is restored at extraction
-# (Adam, 2026-12-14: header eyebrow site-wide, canonical .label
-# pattern). Idempotent: once the regenerated page carries the label,
-# the guard makes this a no-op. The label takes the h1 line's own
-# indentation so the indent normalization above is undisturbed.
-if '<p class="label">Photography</p>' not in photo_section:
-    photo_section = re.sub(r'^([ \t]*)<h1>Off the clock</h1>',
-                           r'\1<p class="label">Photography</p>\n\1<h1>Off the clock</h1>',
-                           photo_section, count=1, flags=re.M)
+# The Photography eyebrow only repeated the nav item above "Off the
+# clock". Strip it at extraction so a rebuild cannot put it back from
+# the stored page. Idempotent once the label is gone.
+photo_section = re.sub(r'^[ \t]*<p class="label">Photography</p>\n',
+                       '', photo_section, count=1, flags=re.M)
 
 HEAD = """<!DOCTYPE html>
 <html lang="en">
@@ -76,7 +72,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=153">
+{schema}<link rel="stylesheet" href="styles.css?v=154">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 {extra_head}</head>
 <body>
@@ -1817,35 +1813,18 @@ PROJECT_CARDS = [
 FIG_BY_FILE = {c["href"]: i + 1 for i, c in enumerate(PROJECT_CARDS)}
 
 
-def _num(v):
-    return ("%.1f" % v).rstrip("0").rstrip(".")
-
-
-def _orbit_glyph(i, total, accent):
-    ang = math.radians(-90 + i * 360.0 / total)
-    x = 9 + 6.5 * math.cos(ang)
-    y = 9 + 6.5 * math.sin(ang)
-    fill = "var(--accent)" if accent else "currentColor"
-    return ('<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">'
-            '<circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/>'
-            '<circle cx="%s" cy="%s" r="1.8" fill="%s"/></svg>'
-            % (_num(x), _num(y), fill))
-
-
-def cards_html():
+def cards_html(title_tag="h3"):
+    # Homepage cards sit under the h2 "Things I'm building", so the
+    # project name is an h3. work.html's page title is the h1, so the
+    # same card title is an h2 there and the outline does not skip.
     out = ['    <div class="cards">']
-    total = len(PROJECT_CARDS)
-    for i, c in enumerate(PROJECT_CARDS):
+    for c in PROJECT_CARDS:
         out.append("""      <article class="card">
-        <div class="card-head">
-          <p class="label card-label">%s</p>
-          <span class="card-fig" aria-hidden="true">%s<span>Fig. %02d</span></span>
-        </div>
+        <%s class="card-title">%s</%s>
         <p class="status">%s</p>
         <p>%s</p>
         <p><a class="card-link" href="%s">%s</a></p>
-      </article>""" % (c["label"], _orbit_glyph(i, total, c["href"] == "latent-sitemap.html"),
-                         i + 1, c["status"], c["blurb"], c["href"], c["cta"]))
+      </article>""" % (title_tag, c["label"], title_tag, c["status"], c["blurb"], c["href"], c["cta"]))
     out.append("    </div>")
     return "\n".join(out)
 
@@ -1860,7 +1839,6 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
     <div class="hero-gloss" aria-hidden="true"></div>
     <svg class="hero-orbit" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="26"/><ellipse cx="60" cy="60" rx="54" ry="21" transform="rotate(-24 60 60)"/><line x1="98.5" y1="31.4" x2="60" y2="60" opacity="0.6"/><line x1="60" y1="60" x2="29.4" y2="85.7" opacity="0.6"/><line x1="60" y1="54" x2="60" y2="66"/><line x1="54" y1="60" x2="66" y2="60"/></g><circle cx="60" cy="6" r="2.4" fill="currentColor"/><circle cx="29.4" cy="85.7" r="2.2" fill="currentColor"/><circle cx="98.5" cy="31.4" r="3" fill="var(--accent)"/><circle cx="98.5" cy="31.4" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1"/><circle cx="60" cy="60" r="1.6" fill="currentColor"/></svg>
     <div class="hero-content">
-      <p class="label">Adam Laloge</p>
       <h1>Design Technologist</h1>
       <p class="intro">I design and build the software that tests medical devices, and I'm finishing a B.S. in UX Design at WGU (Expected Spring 2027). Most of that work is internal, so this is where I build in the open.</p>
       <div class="hero-links">
@@ -1884,7 +1862,6 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
 
   <section id="machine-time">
     <div class="panel">
-      <p class="label">Featured &middot; Method</p>
       <h2>Work in machine time. Sign in human time.</h2>
       <p>Machine Time is the method behind everything here: agent production as a software factory across eight gated stations, with intent, verification, and signature kept in human time. The line runs live below. Watch a job travel it, fail check, and loop back instead of shipping.</p>
       <p><a href="machine-time.html">Machine Time &#8599;</a></p>
@@ -1907,7 +1884,6 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
 
   <section id="photography">
     <div class="panel">
-      <p class="label">Photography</p>
       <h2>Off the clock</h2>
       <p><a href="photography.html"><img class="teaser-img" src="photos/sunset-grass.jpg" alt="Sunset over calm water, seen through silhouetted beach grass"></a></p>
       <p><a href="photography.html">See the photography &#8599;</a></p>
@@ -1916,7 +1892,6 @@ home_body = """  <div class="plate-bar"><span>Adamlaloge.com &mdash; Plate 01 / 
 
   <section id="contact">
     <div class="panel">
-      <p class="label">Contact</p>
       <h2>Get in touch</h2>
       <p>Code and public projects live on GitHub: <a href="https://github.com/AStellarScene">github.com/AStellarScene</a>. Email: <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a>.</p>
     </div>
@@ -1934,7 +1909,7 @@ _hero_controls = """    <div class="liquid-controls">
 """ if HERO_EXPAND_MUSIC else ""
 home_body = home_body.replace("%%HERO_EXPAND%%", "on" if HERO_EXPAND_MUSIC else "off")
 home_body = home_body.replace("%%HERO_CONTROLS%%", _hero_controls)
-home_body = home_body.replace("%%CARDS%%", cards_html())
+home_body = home_body.replace("%%CARDS%%", cards_html("h3"))
 page("index.html", "Adam Joseph Laloge", DESC, "index.html",
      home_body, LIQUID_TAG, schema=PERSON_LD, extra_head=LIQUID_HEAD)
 # Liquid hero buttons removed from the published build 2026-12-17 at
@@ -1944,12 +1919,11 @@ page("index.html", "Adam Joseph Laloge", DESC, "index.html",
 
 # ---------- Work index ----------
 work_body = """  <section id="work">
-    <p class="label">Projects</p>
     <h1>Things I'm building</h1>
     <p class="section-note">Trust the status line: it says where each project actually stands.</p>
 %%CARDS%%
   </section>"""
-work_body = work_body.replace("%%CARDS%%", cards_html())
+work_body = work_body.replace("%%CARDS%%", cards_html("h2"))
 page("work.html", "Projects — Adam Joseph Laloge", WORK_DESC, "work.html", work_body)
 
 # ---------- Project pages ----------
@@ -1963,11 +1937,10 @@ def project(fname, name, status, paras, bullets=None):
     body = """  <section>
     <div class="panel plate">
     <div class="spec-bar"><span>%s</span><span>%s</span></div>
-    <p class="label">Project</p>
     <h1>%s</h1>
     <p class="status">Now: %s</p>
 %s%s
-    <p class="plate-foot"><a href="work.html">&#8592; All projects</a><span>Index &mdash; Work</span></p>
+    <p class="plate-foot"><a href="work.html">&#8592; All projects</a></p>
     </div>
   </section>""" % (name, fig_txt, name, status, "\n".join("    <p>%s</p>" % p for p in paras), bl)
     page(fname, "%s — Adam Joseph Laloge" % name, PROJ_DESCS.get(fname, DESC), "work.html", body)
@@ -2036,7 +2009,6 @@ project("industrial-test-hmi.html", "Industrial Test HMI", "Built",
 MT_DESC = "Machine Time is Adam Laloge's development method: agent production run as a factory line of gated stations, with intent, verification, and the signature kept in human time. Work in machine time. Sign in human time."
 mt_body = """  <section>
     <div class="panel">
-      <p class="label">Machine Time</p>
       <h1>Work in machine time. Sign in human time.</h1>
       <p>Machine Time splits work by clock. Human time is serial: one person sets direction, judges, answers for it. Machine time is parallel: agents produce research, drafts, code, and test runs in the same day.</p>
       <p>Control at production speed, not raw speed. Agents expand the work in motion, never the work I can honestly verify: the method keeps those numbers from pretending to be the same.</p>
@@ -2187,7 +2159,6 @@ mt_body = """  <section>
   </section>
 
   <section>
-    <p class="label">Receipts</p>
     <h2>The receipts</h2>
     <p class="section-note">The method leaves inspectable records: live work, build history, dated entries. Not testimonials.</p>
     <div class="cards">
@@ -2362,7 +2333,6 @@ page("machine-time.html", "Machine Time · Adam Joseph Laloge", MT_DESC,
 # ---------- About ----------
 about_body = """  <section id="about">
     <div class="panel">
-    <p class="label">About</p>
     <h1>The short version</h1>
     <p>I'm Adam Laloge, 23, an engineering test technician at a medical-device lab in Batesville, Indiana. I mostly build test software: test-running programs, technician interfaces, and the workflows tying them together.</p>
     <p>I'm a design technologist: research who a system serves, design the interface, write the code. I started in software development, then moved to a UX degree: the design questions interested me most. The longer version is <a href="blog-the-title-is-splitting.html">here</a>.</p>
@@ -2374,7 +2344,6 @@ about_body = """  <section id="about">
 
   <section id="contact">
     <div class="panel">
-    <p class="label">Contact</p>
     <h2>Get in touch</h2>
     <p>Code and public projects live on GitHub: <a href="https://github.com/AStellarScene">github.com/AStellarScene</a>. Email: <a href="mailto:hello@adamlaloge.com">hello@adamlaloge.com</a>.</p>
     </div>
@@ -2484,7 +2453,6 @@ for _label, _statuses in FLOWS:
         _flow_blocks.append(flow_block(_label, _group))
 
 bookshelf_body = """  <section id="bookshelf">
-    <p class="label">Bookshelf</p>
     <h1>The bookshelf</h1>
     <p class="section-note">My reading runs to historical horror, dark fantasy, and sci-fi: plagues and dragons, dead gods and far-future wars. Two shelves: what I'm reading, and what is waiting.</p>
 %s
@@ -2899,7 +2867,6 @@ def _cap(item):
 def resume_body():
     data = json.load(open(os.path.join(SITE, "resume-data.json"), encoding="utf-8"))
     out = ['<section id="resume">']
-    out.append('  <p class="label">Resume</p>')
     out.append('  <h1>%s</h1>' % _md(data["name"]))
     _hl = data["headline"].split(" | ")
     if len(_hl) == 2:
@@ -3126,7 +3093,6 @@ def blog_index_body():
     </article>""" % (p["fname"], _esc(p["title"]), p["date_long"], p["mins"], _esc(p["desc"])))
     listing = "\n".join(rows) if rows else "    <p>Nothing here yet.</p>"
     return """  <section class="blog-head">
-    <p class="label">Writing</p>
     <h1>Blog</h1>
     <p class="intro">Notes and essays, newest first.</p>
   </section>
@@ -3137,13 +3103,12 @@ def blog_index_body():
 
 def blog_post_body(p):
     return """  <article class="post">
-    <p class="label">Blog</p>
     <p class="post-meta">%s &middot; %d min read</p>
     <h1>%s</h1>
     <div class="post-body">
 %s
     </div>
-    <p class="post-foot"><a href="blog.html">&larr; All posts</a><span class="plate-note">Index &mdash; Blog</span></p>
+    <p class="post-foot"><a href="blog.html">&larr; All posts</a></p>
   </article>""" % (p["date_long"], p["mins"], _esc(p["title"]), p["html"])
 
 
