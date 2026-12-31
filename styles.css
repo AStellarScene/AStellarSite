@@ -202,14 +202,27 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
   margin-top: var(--sp-4);
   padding: var(--sp-2) var(--sp-4);
   border-radius: 999px;
-  background: var(--nav-glass-bg);
-  backdrop-filter: var(--nav-glass-blur);
-  -webkit-backdrop-filter: var(--nav-glass-blur);
+  background: transparent;
   border: 1px solid var(--nav-glass-border);
   box-shadow: var(--nav-glass-shadow);
+  isolation: isolate;
   transition: margin-top var(--dur-2) var(--ease-sig), padding var(--dur-2) var(--ease-sig),
     background-color var(--dur-2) var(--ease-sig), border-color var(--dur-2) var(--ease-sig),
     box-shadow var(--dur-2) var(--ease-sig), border-radius var(--dur-2) var(--ease-sig);
+}
+/* Glass lives on a pseudo-element so the bar is not a backdrop root.
+   The dropdown and the mobile sheet are descendants of the bar; if the
+   bar itself frosts, their blur can only sample the bar. */
+.header-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--nav-glass-bg);
+  backdrop-filter: var(--nav-glass-blur);
+  -webkit-backdrop-filter: var(--nav-glass-blur);
+  z-index: -1;
+  pointer-events: none;
 }
 /* Cursor glow inside the bar: a soft light that follows the pointer,
    lit only when the pill is condensed or the bar is hovered. */
@@ -236,9 +249,6 @@ main.wrap, .site-footer { position: relative; z-index: 1; }
   margin-top: var(--sp-4);
   padding: var(--sp-2) var(--sp-4);
   border-radius: 999px;
-  background: var(--nav-glass-bg);
-  backdrop-filter: var(--nav-glass-blur);
-  -webkit-backdrop-filter: var(--nav-glass-blur);
   border-color: var(--nav-glass-border);
   box-shadow: var(--nav-glass-shadow);
 }
@@ -2055,7 +2065,6 @@ html[data-theme="light"] {
   --nav-glass-solid: rgb(var(--rgb-paper));
 }
 html[data-theme="light"] .header-inner {
-  background: var(--nav-glass-bg);
   border-color: var(--nav-glass-border);
   box-shadow: var(--nav-glass-shadow);
 }
@@ -2066,7 +2075,6 @@ html[data-theme="light"] .site-header.condensed {
   --nav-glass-solid: rgb(var(--rgb-paper));
 }
 html[data-theme="light"] .site-header.condensed .header-inner {
-  background: var(--nav-glass-bg);
   border-color: var(--nav-glass-border);
   box-shadow: var(--nav-glass-shadow);
 }
@@ -2093,8 +2101,7 @@ html[data-theme="light"] .theme-toggle:hover { border-color: rgba(var(--rgb-ink)
 
 /* Solid nav glass when the browser cannot frost the backdrop. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .header-inner,
-  .site-header.condensed .header-inner,
+  .header-inner::before,
   .nav-dropdown {
     background: var(--nav-glass-solid);
   }
