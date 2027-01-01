@@ -1,0 +1,207 @@
+/* Cross-document view transitions for the resume prototype.
+   Values come from the shared tokens in styles.css. This file only
+   describes the transition and the resume-only nav measure. */
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Shared chrome: the frosted pill and the name persist across pages.
+   Page content stays in the root snapshot.
+
+   Names stay off at rest. A named .header-inner becomes a backdrop
+   root, and the mobile sheet plus the Personal menu can then only
+   sample the bar. transitions.js arms the names in pageswap and
+   pagereveal, before each snapshot, and drops them when the
+   transition finishes. */
+html.vt-armed .header-inner {
+  view-transition-name: site-nav;
+  view-transition-class: nav-glass;
+}
+html.vt-armed .brand {
+  view-transition-name: site-name;
+  view-transition-class: nav-name;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--dur-3);
+  animation-timing-function: var(--ease-sig);
+}
+
+/* Page bodies crossfade in place through the root pair. */
+::view-transition-group(root) {
+  animation: none;
+  z-index: 1;
+}
+::view-transition-old(root) {
+  animation: vt-fade-out var(--dur-3) var(--ease-sig) both;
+}
+::view-transition-new(root) {
+  animation: vt-fade-in var(--dur-3) var(--ease-sig) both;
+}
+
+@keyframes vt-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* During capture the pill's own border, fill, and blur are removed so
+   the snapshots carry only the labels. The morphing group draws the
+   same glass tokens the live pill uses, which keeps a second outline
+   from trailing the resize. */
+html.vt-capturing .header-inner {
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+  transition: none;
+}
+html.vt-capturing .header-inner::before,
+html.vt-capturing .header-inner::after {
+  opacity: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The pill width morphs. Snapshots keep their captured size so the
+   labels do not squash while the box interpolates. The group clips
+   anything that would paint outside the moving pill. */
+::view-transition-group(site-nav) {
+  overflow: clip;
+  border-radius: 999px;
+  z-index: 50;
+}
+::view-transition-image-pair(site-nav) {
+  isolation: isolate;
+}
+::view-transition-old(site-nav),
+::view-transition-new(site-nav) {
+  /* Stay inside the interpolating group. width:auto lets the wide
+     snapshot paint at the destination box, which reads as a second pill. */
+  inline-size: 100%;
+  block-size: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  /* Pin the snapshot to the pill's right edge. The links sit there,
+     and the resume pill is wide enough to hold that row, so the
+     labels stay inside the morph instead of being clipped or doubled. */
+  object-position: right center;
+  mix-blend-mode: normal;
+}
+
+/* The link row stays with the right edge, so the two snapshots can
+   crossfade in place for the whole morph. */
+::view-transition-old(site-nav) {
+  animation: vt-fade-out var(--dur-3) var(--ease-sig) both;
+}
+::view-transition-new(site-nav) {
+  animation: vt-fade-in var(--dur-3) var(--ease-sig) both;
+}
+
+/* On phones the pill keeps the same box on every page, so the
+   incoming header can stay visible and the menu button does not drop. */
+@media screen and (max-width: 760px) {
+  ::view-transition-old(site-nav),
+  html:has(#resume)::view-transition-old(site-nav) {
+    animation: none;
+    opacity: 0;
+  }
+  ::view-transition-new(site-nav),
+  html:has(#resume)::view-transition-new(site-nav) {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* One frosted pill for the whole morph, using the live nav glass
+   tokens. The UA group animation otherwise ramps backdrop-filter up
+   from zero, so the blur stays fully on. */
+::view-transition-group(site-nav),
+::view-transition-group(.nav-glass) {
+  background: var(--nav-glass-bg);
+  backdrop-filter: var(--nav-glass-blur) !important;
+  -webkit-backdrop-filter: var(--nav-glass-blur) !important;
+  border: 1px solid var(--nav-glass-border);
+  box-shadow: var(--nav-glass-shadow);
+}
+
+::view-transition-group(site-name) {
+  z-index: 60;
+  overflow: visible;
+}
+::view-transition-old(site-name),
+::view-transition-new(site-name) {
+  width: auto;
+  height: auto;
+  object-fit: none;
+  object-position: left center;
+  mix-blend-mode: normal;
+}
+/* The name is the same string on every page. Crossfading the two
+   snapshots while the group travels draws a second copy. Hold the
+   new snapshot and let the group carry it. */
+::view-transition-old(site-name) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(site-name) {
+  animation: none;
+  opacity: 1;
+}
+
+/* Resume: the nav brand is the screen heading, and the pill takes the
+   card measure so the brand shares the card's left alignment. */
+.site-header h1.brand-title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+@media screen {
+  #resume h1.resume-name { display: none; }
+}
+
+@media screen and (min-width: 761px) {
+  body:has(#resume) .header-inner {
+    width: min(var(--resume-measure), calc(100% - 2 * var(--wrap-pad)));
+    max-width: var(--resume-measure);
+    margin-left: auto;
+    margin-right: auto;
+    /* Card padding is --sp-7 inside the panel border, so the brand
+       starts on the same left edge as the headline. */
+    padding-left: var(--sp-7);
+  }
+  body:has(#resume) .brand {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.vt-armed .header-inner,
+  html.vt-armed .brand {
+    view-transition-name: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-2);
+    animation-timing-function: var(--ease-sig);
+  }
+  ::view-transition-group(site-nav),
+  ::view-transition-group(.nav-glass) {
+    background: none;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}

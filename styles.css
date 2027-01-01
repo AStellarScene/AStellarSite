@@ -41,6 +41,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
      so the nav pill and the page content share the same edges. */
   --wrap: 1360px;
   --wrap-pad: 24px;
+  /* Resume card measure. The resume nav uses the same token so the
+     pill and the card share one width. */
+  --resume-measure: 840px;
   /* Nav pill height, measured from the rendered bar (round 2,
      2026-12-16): on desktop the drop button's line + padding +
      border sets it; on phones the 48px toggle sets it (the brand's
@@ -1528,7 +1531,7 @@ section.hero {
 }
 
 /* ---------- Resume ---------- */
-#resume { max-width: 840px; margin: 0 auto; }
+#resume { max-width: var(--resume-measure); margin: 0 auto; }
 @media screen {
   /* On screen the resume sits in one glass panel; print keeps the
      plain white document below. */
