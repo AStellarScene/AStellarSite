@@ -9,6 +9,28 @@ import html as _html
 
 SITE = os.path.dirname(os.path.abspath(__file__))
 
+# Shared control icons. Drawn on a 24 grid and centered in that grid,
+# so the shared button rule can place the SVG without a per-icon nudge.
+# Rendered at 16px; stroke-width 2.625 paints at about 1.75px.
+ICON_PREV = (
+    '<svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
+    '<path d="M15.1 6.2L8.9 12l6.2 5.8" fill="none" stroke="currentColor" '
+    'stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>'
+)
+ICON_NEXT = (
+    '<svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
+    '<path d="M8.9 6.2L15.1 12l-6.2 5.8" fill="none" stroke="currentColor" '
+    'stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>'
+)
+ICON_CLOSE = (
+    '<svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
+    '<path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="currentColor" '
+    'stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>'
+)
+
 def read_page(name):
     return open(os.path.join(SITE, name)).read()
 
@@ -64,8 +86,8 @@ PHOTO_SECTION = """<section id="photography">
         <div class="photo-head-controls">
           <span class="fc-count" id="pd-count">1 / 19</span>
           <div class="fc-nav">
-            <button class="pd-arrow" id="pd-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12.4 4.6L7 10l5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button class="pd-arrow" id="pd-next" type="button" aria-label="Next photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7.6 4.6L13 10l-5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="pd-arrow" id="pd-prev" type="button" aria-label="Previous photo">""" + ICON_PREV + """</button>
+            <button class="pd-arrow" id="pd-next" type="button" aria-label="Next photo">""" + ICON_NEXT + """</button>
           </div>
         </div>
       </div>
@@ -110,7 +132,7 @@ PHOTO_GALLERY_JS = """
   var live = document.getElementById('pd-live');
   var countEl = document.getElementById('pd-count');
   var pane = { open: false, idx: 0, el: null, img: null, title: null, count: null };
-  var drag = null, dragged = false;
+  var drag = null, dragged = false, suppressClick = false, swallowPaneClick = false, swallowPaneTimer = 0;
   var spinDir = 0, keyHold = null, reduceHold = null;
   var wheelVel = 0, wheelTimer = null, wheelLast = 0;
   var settleFrom = 0, settleTo = 0, settleStart = 0, settleDur = 320, settleIdx = 0;
@@ -426,10 +448,9 @@ PHOTO_GALLERY_JS = """
       refl.draggable = false; refl.loading = 'lazy';
       b.appendChild(refl);
       b.addEventListener('click', function () {
+        if (suppressClick) { suppressClick = false; return; }
         if (dragged) { dragged = false; return; }
-        hold();
-        beginSettle(i);
-        openPane(i);
+        activateCard(i);
       });
       track.appendChild(b);
       return b;
@@ -441,9 +462,32 @@ PHOTO_GALLERY_JS = """
     finish(0);
   }
 
+  function cardIndexFromPoint(x, y) {
+    var el = document.elementFromPoint(x, y);
+    var card = el && el.closest ? el.closest('.pcov') : null;
+    if (!card) return -1;
+    return items.indexOf(card);
+  }
+  function activateCard(i) {
+    if (i < 0 || pane.open) return;
+    hold();
+    if (i === current) {
+      if (!settled) finish(current);
+      // The click after pointerup lands on the viewer once it opens
+      // under the pointer. Ignore that one click so the tap does not
+      // open and immediately close the photo.
+      swallowPaneClick = true;
+      clearTimeout(swallowPaneTimer);
+      swallowPaneTimer = setTimeout(function () { swallowPaneClick = false; }, 500);
+      openPane(i);
+      return;
+    }
+    beginSettle(i);
+  }
   function onPointerDown(e) {
     if (pane.open) return;
     if (e.pointerType === 'mouse' && e.button) return;
+    suppressClick = false;
     stopRaf();
     mode = 'drag';
     settled = false;
@@ -475,15 +519,32 @@ PHOTO_GALLERY_JS = """
   }
   function onPointerUp(e) {
     if (!drag || (e && e.pointerId !== drag.id)) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    var dt = performance.now() - drag.t;
     var vx = drag.axis === 'x' ? drag.vx : 0;
-    if (performance.now() - drag.t > 90) vx = 0;
+    if (dt > 90) vx = 0;
     var wasDrag = dragged && drag.axis === 'x';
+    // Pointer capture retargets the later click to the track, so a
+    // mouse tap never reaches the card button. A short, still press
+    // is a tap: hit-test the card under the pointer.
+    var tap = !wasDrag && e.type !== 'pointercancel' && dt < 300 && Math.hypot(dx, dy) < 6;
+    var tapX = e.clientX, tapY = e.clientY;
     drag = null;
-    if (!wasDrag) {
-      if (mode === 'drag') finish(current);
+    if (wasDrag) {
+      releaseDrag(vx);
       return;
     }
-    releaseDrag(vx);
+    if (tap) {
+      var hit = cardIndexFromPoint(tapX, tapY);
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 0);
+      if (hit >= 0) {
+        activateCard(hit);
+        return;
+      }
+    }
+    if (mode === 'drag') finish(current);
   }
   track.addEventListener('pointerdown', onPointerDown);
   track.addEventListener('pointermove', onPointerMove);
@@ -606,14 +667,20 @@ PHOTO_GALLERY_JS = """
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Photo viewer');
     el.innerHTML = '<img class="pane-img" alt="">' +
-      '<button class="pane-close" type="button" aria-label="Back to the flow">&times;</button>' +
+      '<button class="pane-close" type="button" aria-label="Back to the flow">' +
+      '<svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+      '<path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<div class="pane-cap"><span class="pane-title"></span><span class="pane-count"></span></div>';
     document.body.appendChild(el);
     pane.el = el;
     pane.img = el.querySelector('.pane-img');
     pane.title = el.querySelector('.pane-title');
     pane.count = el.querySelector('.pane-count');
-    el.addEventListener('click', function () { closePane(); });
+    el.addEventListener('click', function () {
+      if (swallowPaneClick) { swallowPaneClick = false; return; }
+      closePane();
+    });
     el.querySelector('.pane-close').addEventListener('click', function (e) { e.stopPropagation(); closePane(); });
     document.addEventListener('keydown', function (e) {
       if (!pane.open) return;
@@ -709,7 +776,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=160">
+{schema}<link rel="stylesheet" href="styles.css?v=161">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 {extra_head}</head>
 <body>
@@ -743,7 +810,7 @@ def header(active):
     <nav id="site-nav" aria-label="Site">
       %s
       <div class="nav-item">
-        <button class="nav-drop-btn%s" type="button" aria-expanded="false" aria-haspopup="true">Personal <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+        <button class="nav-drop-btn%s" type="button" aria-expanded="false" aria-haspopup="true">Personal <svg class="nav-caret icon-glyph" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6.5 9.2L12 14.7l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-dropdown">
           %s
         </div>
@@ -3073,8 +3140,8 @@ def flow_block(label, books):
           <div class="fc-side">
             <span class="fc-count bd-count">1 / %d</span>
             <div class="fc-nav">
-              <button class="fc-arrow bd-prev" type="button" aria-label="Previous book">&#8249;</button>
-              <button class="fc-arrow bd-next" type="button" aria-label="Next book">&#8250;</button>
+              <button class="fc-arrow bd-prev" type="button" aria-label="Previous book"><svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15.1 6.2L8.9 12l6.2 5.8" fill="none" stroke="currentColor" stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="fc-arrow bd-next" type="button" aria-label="Next book"><svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8.9 6.2L15.1 12l-6.2 5.8" fill="none" stroke="currentColor" stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
           </div>
         </div>
