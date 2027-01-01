@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://adamlaloge.com/art/hero-card.jpg">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{var _t=localStorage.getItem('theme');if(_t==='light'){document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=160">
+<link rel="stylesheet" href="styles.css?v=161">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 </head>
 <body>
@@ -132,6 +132,7 @@
       <p>Machine Time runs as a software factory. Every job travels the same line, in order, each station ending at a gate: a check with witnessed evidence, not a claim. Work moves only when the gate ahead passes. Intent before production, evidence before review, signature before release.</p>
       <div class="mt-line" id="mt-line">
         <div class="mt-line-head"><span>The line, running</span><span class="mt-line-counts"><span id="mt-shipped">Shipped 0</span><span id="mt-returned">Returned 0</span><span>Escapes 0</span></span></div>
+        <div class="mt-line-scroll">
         <div class="mt-flowlane" id="mt-flowlane">
           <div class="mt-segs"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
@@ -144,6 +145,7 @@
           <button type="button" class="mt-station" data-st="5"><span class="mt-st-num">06</span><span class="mt-st-name">Check</span><span class="mt-st-slots"><i></i></span></button>
           <button type="button" class="mt-station" data-st="6"><span class="mt-st-num">07</span><span class="mt-st-name">Verify</span></button>
           <button type="button" class="mt-station" data-st="7"><span class="mt-st-num">08</span><span class="mt-st-name">Ship</span></button>
+        </div>
         </div>
         <p class="mt-line-read" id="mt-line-read"></p>
         <p class="mt-note">Jobs travel left to right. Build holds two at a time, check one; when check is busy, everything behind waits. A failed job loops back to build. Nothing routes around a gate: escapes stay at zero. Select a station to read its gate.</p>
