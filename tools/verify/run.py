@@ -163,7 +163,11 @@ def apply_masks(image, masks, page_scroll=(0, 0)):
         h = int(round(mask["height"]))
         if w <= 0 or h <= 0:
             continue
-        draw.rectangle([x, y, x + w, y + h], fill=(255, 0, 255))
+        # Cover a couple of pixels of card border and shadow outside the
+        # measured box. A 1px mask miss on the photography stage flagged a
+        # false diff in CI even though the page itself had not changed.
+        pad = 4
+        draw.rectangle([x - pad, y - pad, x + w + pad, y + h + pad], fill=(255, 0, 255))
     return image
 
 
