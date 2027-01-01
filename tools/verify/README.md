@@ -32,7 +32,7 @@ python3 tools/verify/run.py --base main --pages index.html,resume.html --browser
 
 1. Exports the base ref and the head tree, runs `build_pages.py` on each, and serves both locally.
 2. Discovers pages from the build output (`*.html` in the site root, excluding the hand-kept `reading.html` redirect).
-3. Visits every page in Playwright Chromium and WebKit at widths 360, 390, 430, 768, and 1440, in dark and light themes, with `prefers-reduced-motion: reduce`. `Math.random` is seeded. Animated canvases (`#liquid`, `#latent-map`, `#ambient`) are masked in the diff.
+3. Visits every page in Playwright Chromium and WebKit at widths 360, 390, 430, 768, and 1440, in dark and light themes, with `prefers-reduced-motion: reduce`. `Math.random` is seeded. The hero liquid canvas, Atlas canvas, and hero orbit are masked in the diff. The full-page ambient canvas is hidden during capture so it cannot cover the layout.
 4. Diffs head against base per page, viewport, browser, and theme. The HTML report shows base, head, and diff images, sorted by change size. Changed pixels above a small threshold are flagged for review and do not fail the check.
 5. Hard assertions fail the check:
    - No horizontal overflow.

@@ -26,6 +26,8 @@
     document.querySelectorAll("canvas").forEach((c) => {
       c.setAttribute("data-verify-frozen", "1");
     });
+    const ambient = document.getElementById("ambient");
+    if (ambient) ambient.style.visibility = "hidden";
   };
 
   attach();
