@@ -159,11 +159,16 @@ html:has(#resume)::view-transition-new(site-nav) {
   object-position: left center;
   mix-blend-mode: normal;
 }
+/* The name is the same string on every page. Crossfading the two
+   snapshots while the group travels draws a second copy. Hold the
+   new snapshot and let the group carry it. */
 ::view-transition-old(site-name) {
-  animation: vt-fade-out var(--dur-3) var(--ease-sig) both;
+  animation: none;
+  opacity: 0;
 }
 ::view-transition-new(site-name) {
-  animation: vt-fade-in var(--dur-3) var(--ease-sig) both;
+  animation: none;
+  opacity: 1;
 }
 
 /* Resume: the nav brand is the screen heading, and the pill takes the

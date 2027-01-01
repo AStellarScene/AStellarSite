@@ -11,15 +11,27 @@
     if (!transition || reduced.matches) return;
     root.classList.add("vt-armed");
     root.classList.add("vt-capturing");
-    /* Snapshots are taken before ready. Put the live glass back then,
-       while the named bar is still hidden, so the pill is already
-       frosted on the frame the overlay comes down. */
-    transition.ready.then(revealGlass, revealGlass);
+    /* Flush the borderless capture styles before the snapshot. */
+    void root.offsetHeight;
+    /* Keep the live pill borderless until the overlay ends. Putting
+       the glass back on ready lets the captured border show through
+       beside the morphing group, which reads as a second outline. */
     transition.finished.then(disarm, disarm);
   }
 
-  function revealGlass() {
-    root.classList.remove("vt-capturing");
+  function prepareFromGesture(event) {
+    if (reduced.matches || event.defaultPrevented || event.button) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest && event.target.closest("a[href]");
+    if (!link) return;
+    var url;
+    try { url = new URL(link.href, location.href); } catch (err) { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    /* Arm the names on the gesture, but leave the frosted pill alone
+       until pageswap. Stripping the glass on click paints a bare bar
+       before the transition overlay is up. */
+    root.classList.add("vt-armed");
   }
 
   function disarm() {
@@ -27,6 +39,7 @@
     root.classList.remove("vt-armed");
   }
 
+  document.addEventListener("click", prepareFromGesture, true);
   window.addEventListener("pageswap", function (event) {
     arm(event.viewTransition);
   });
