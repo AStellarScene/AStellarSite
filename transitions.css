@@ -86,9 +86,11 @@ html.vt-capturing .header-inner::after {
 }
 ::view-transition-old(site-nav),
 ::view-transition-new(site-nav) {
-  inline-size: auto;
+  /* Stay inside the interpolating group. width:auto lets the wide
+     snapshot paint at the destination box, which reads as a second pill. */
+  inline-size: 100%;
   block-size: 100%;
-  width: auto;
+  width: 100%;
   height: 100%;
   object-fit: none;
   object-position: center center;
