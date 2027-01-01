@@ -69,21 +69,9 @@ html.vt-capturing .header-inner::after {
   -webkit-backdrop-filter: none;
 }
 
-/* After both snapshots exist, the live pill can take its glass back.
-   It stays hidden until the overlay ends, so the restored border
-   cannot sit beside the morphing group as a second outline. */
-html.vt-settling .header-inner,
-html.vt-settling .brand {
-  visibility: hidden;
-}
-
 /* The pill width morphs. Snapshots keep their captured size so the
-   labels do not squash while the box interpolates.
-
-   The wide snapshot is clipped to the interpolating group, so the
-   link row has to leave before the pill shrinks past it, and it has
-   to wait to return until the pill is wide enough to hold it.
-   Landing on the resume shrinks the pill; leaving the resume expands it. */
+   labels do not squash while the box interpolates. The group clips
+   anything that would paint outside the moving pill. */
 ::view-transition-group(site-nav) {
   overflow: clip;
   border-radius: 999px;
@@ -101,59 +89,20 @@ html.vt-settling .brand {
   width: 100%;
   height: 100%;
   object-fit: none;
-  object-position: center center;
+  /* Pin the snapshot to the pill's right edge. The links sit there,
+     and the resume pill is wide enough to hold that row, so the
+     labels stay inside the morph instead of being clipped or doubled. */
+  object-position: right center;
   mix-blend-mode: normal;
-  /* Opacity follows clock time. The group width still uses --ease-sig,
-     which covers most of the resize early; a linear fade keeps the
-     label crossfade inside that same early window. */
-  animation-timing-function: linear;
 }
 
-/* Expanding: the resume row stays while the pill is still near the
-   card measure, then the destination row comes in as soon as the
-   pill is wide enough to hold it. The fades overlap so the bar is
-   never empty, and the destination row is not shown while the pill
-   would clip it. */
+/* The link row stays with the right edge, so the two snapshots can
+   crossfade in place for the whole morph. */
 ::view-transition-old(site-nav) {
-  animation: vt-nav-hold-out var(--dur-3) linear both;
+  animation: vt-fade-out var(--dur-3) var(--ease-sig) both;
 }
 ::view-transition-new(site-nav) {
-  animation: vt-nav-late-in var(--dur-3) linear both;
-}
-
-/* Shrinking onto the resume: the wide row leaves before the
-   contracting edge clips it. The resume row fades in across the
-   same window, so the pill is never left without labels. */
-html:has(#resume)::view-transition-old(site-nav) {
-  animation: vt-nav-quick-out var(--dur-3) linear both;
-}
-html:has(#resume)::view-transition-new(site-nav) {
-  animation: vt-nav-early-in var(--dur-3) linear both;
-}
-
-@keyframes vt-nav-quick-out {
-  0% { opacity: 1; }
-  4% { opacity: 1; }
-  16% { opacity: 0; }
-  100% { opacity: 0; }
-}
-@keyframes vt-nav-early-in {
-  0% { opacity: 0; }
-  4% { opacity: 0; }
-  16% { opacity: 1; }
-  100% { opacity: 1; }
-}
-@keyframes vt-nav-hold-out {
-  0% { opacity: 1; }
-  40% { opacity: 1; }
-  50% { opacity: 0; }
-  100% { opacity: 0; }
-}
-@keyframes vt-nav-late-in {
-  0% { opacity: 0; }
-  40% { opacity: 0; }
-  50% { opacity: 1; }
-  100% { opacity: 1; }
+  animation: vt-fade-in var(--dur-3) var(--ease-sig) both;
 }
 
 /* On phones the pill keeps the same box on every page, so the

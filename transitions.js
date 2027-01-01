@@ -13,13 +13,10 @@
     root.classList.add("vt-capturing");
     /* Flush the borderless capture styles before the snapshot. */
     void root.offsetHeight;
-    /* Snapshots are in. Put the live glass back now, and keep the
-       live pill hidden until the overlay ends. Restoring the glass
-       only when the transition finishes paints one frame of a bare
-       bar, because the capturing styles are still on at that paint. */
-    if (transition.ready) {
-      transition.ready.then(settle, settle);
-    }
+    /* Keep the live pill borderless until the overlay ends. Restoring
+       its glass while the group is still morphing paints the destination
+       border beside the moving one. visibility:hidden cannot be used:
+       it also hides the view-transition snapshots. */
     transition.finished.then(disarm, disarm);
   }
 
@@ -38,14 +35,8 @@
     root.classList.add("vt-armed");
   }
 
-  function settle() {
-    root.classList.add("vt-settling");
-    root.classList.remove("vt-capturing");
-  }
-
   function disarm() {
     root.classList.remove("vt-capturing");
-    root.classList.remove("vt-settling");
     root.classList.remove("vt-armed");
   }
 
