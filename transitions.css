@@ -97,9 +97,11 @@ html.vt-capturing .header-inner::after {
   mix-blend-mode: normal;
 }
 
-/* Expanding: hold the narrow resume row until the pill is wide enough
-   for the destination row, then swap. The two rows sit at different
-   places, so they must not be visible together. */
+/* Expanding: the resume row stays while the pill is still near the
+   card measure, then the destination row comes in as soon as the
+   pill is wide enough to hold it. The fades overlap so the bar is
+   never empty, and the destination row is not shown while the pill
+   would clip it. */
 ::view-transition-old(site-nav) {
   animation: vt-nav-hold-out var(--dur-3) var(--ease-sig) both;
 }
@@ -107,34 +109,53 @@ html.vt-capturing .header-inner::after {
   animation: vt-nav-late-in var(--dur-3) var(--ease-sig) both;
 }
 
-/* Shrinking onto the resume: the wide row is clipped by the pill as
-   soon as the width starts to move, so that row leaves at once. The
-   resume row returns after the pill is near the card measure. */
+/* Shrinking onto the resume: the wide row leaves before the
+   contracting edge clips it. The resume row comes in as soon as
+   that row is gone, while the pill can already hold the card measure. */
 html:has(#resume)::view-transition-old(site-nav) {
-  animation: none;
-  opacity: 0;
+  animation: vt-nav-quick-out var(--dur-3) var(--ease-sig) both;
 }
 html:has(#resume)::view-transition-new(site-nav) {
   animation: vt-nav-early-in var(--dur-3) var(--ease-sig) both;
 }
 
+@keyframes vt-nav-quick-out {
+  0% { opacity: 1; }
+  8% { opacity: 0; }
+  100% { opacity: 0; }
+}
 @keyframes vt-nav-early-in {
   0% { opacity: 0; }
-  16% { opacity: 0; }
-  48% { opacity: 1; }
+  6% { opacity: 0; }
+  18% { opacity: 1; }
   100% { opacity: 1; }
 }
 @keyframes vt-nav-hold-out {
   0% { opacity: 1; }
-  70% { opacity: 1; }
-  78% { opacity: 0; }
+  42% { opacity: 1; }
+  46% { opacity: 0; }
   100% { opacity: 0; }
 }
 @keyframes vt-nav-late-in {
   0% { opacity: 0; }
-  78% { opacity: 0; }
-  88% { opacity: 1; }
+  44% { opacity: 0; }
+  48% { opacity: 1; }
   100% { opacity: 1; }
+}
+
+/* On phones the pill keeps the same box on every page, so the
+   incoming header can stay visible and the menu button does not drop. */
+@media screen and (max-width: 760px) {
+  ::view-transition-old(site-nav),
+  html:has(#resume)::view-transition-old(site-nav) {
+    animation: none;
+    opacity: 0;
+  }
+  ::view-transition-new(site-nav),
+  html:has(#resume)::view-transition-new(site-nav) {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 /* One frosted pill for the whole morph, using the live nav glass
