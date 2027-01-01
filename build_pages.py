@@ -709,7 +709,9 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=160">
+{schema}<link rel="stylesheet" href="styles.css?v=161">
+<link rel="stylesheet" href="transitions.css?v=1">
+<script src="transitions.js?v=1"></script>
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 {extra_head}</head>
 <body>
@@ -735,9 +737,14 @@ def header(active):
     main = "\n      ".join(link(h, l) for h, l in NAV_MAIN)
     personal = "\n          ".join(link(h, l) for h, l in NAV_PERSONAL)
     personal_active = any(h == active for h, _ in NAV_PERSONAL)
+    # On the resume the card drops the repeated name, so the nav brand
+    # is the page heading. Other pages keep their own h1.
+    brand = '<a class="brand" href="index.html">Adam Joseph Laloge</a>'
+    if active == "resume.html":
+        brand = '<h1 class="brand-title"><a class="brand" href="index.html">Adam Joseph Laloge</a></h1>'
     return """<header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html">Adam Joseph Laloge</a>
+    %s
     <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span class="nt-icon" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site">
@@ -751,7 +758,7 @@ def header(active):
     </nav>
   </div>
 </header>
-""" % (main, " active" if personal_active else "", personal)
+""" % (brand, main, " active" if personal_active else "", personal)
 
 def footer(fname):
     # The colophon is the plate footer: how the sheet was made and
@@ -3504,7 +3511,9 @@ def _cap(item):
 def resume_body():
     data = json.load(open(os.path.join(SITE, "resume-data.json"), encoding="utf-8"))
     out = ['<section id="resume">']
-    out.append('  <h1>%s</h1>' % _md(data["name"]))
+    # Print hides the header, so the name stays in the card for paper.
+    # Screen CSS hides this heading; the nav brand is the screen h1.
+    out.append('  <h1 class="resume-name">%s</h1>' % _md(data["name"]))
     _hl = data["headline"].split(" | ")
     if len(_hl) == 2:
         out.append('  <p class="resume-headline">%s | <span class="hl-sub">%s</span></p>' % (_md(_hl[0]), _md(_hl[1])))
