@@ -69,6 +69,14 @@ html.vt-capturing .header-inner::after {
   -webkit-backdrop-filter: none;
 }
 
+/* After both snapshots exist, the live pill can take its glass back.
+   It stays hidden until the overlay ends, so the restored border
+   cannot sit beside the morphing group as a second outline. */
+html.vt-settling .header-inner,
+html.vt-settling .brand {
+  visibility: hidden;
+}
+
 /* The pill width morphs. Snapshots keep their captured size so the
    labels do not squash while the box interpolates.
 
@@ -95,6 +103,10 @@ html.vt-capturing .header-inner::after {
   object-fit: none;
   object-position: center center;
   mix-blend-mode: normal;
+  /* Opacity follows clock time. The group width still uses --ease-sig,
+     which covers most of the resize early; a linear fade keeps the
+     label crossfade inside that same early window. */
+  animation-timing-function: linear;
 }
 
 /* Expanding: the resume row stays while the pill is still near the
@@ -103,43 +115,44 @@ html.vt-capturing .header-inner::after {
    never empty, and the destination row is not shown while the pill
    would clip it. */
 ::view-transition-old(site-nav) {
-  animation: vt-nav-hold-out var(--dur-3) var(--ease-sig) both;
+  animation: vt-nav-hold-out var(--dur-3) linear both;
 }
 ::view-transition-new(site-nav) {
-  animation: vt-nav-late-in var(--dur-3) var(--ease-sig) both;
+  animation: vt-nav-late-in var(--dur-3) linear both;
 }
 
 /* Shrinking onto the resume: the wide row leaves before the
-   contracting edge clips it. The resume row comes in as soon as
-   that row is gone, while the pill can already hold the card measure. */
+   contracting edge clips it. The resume row fades in across the
+   same window, so the pill is never left without labels. */
 html:has(#resume)::view-transition-old(site-nav) {
-  animation: vt-nav-quick-out var(--dur-3) var(--ease-sig) both;
+  animation: vt-nav-quick-out var(--dur-3) linear both;
 }
 html:has(#resume)::view-transition-new(site-nav) {
-  animation: vt-nav-early-in var(--dur-3) var(--ease-sig) both;
+  animation: vt-nav-early-in var(--dur-3) linear both;
 }
 
 @keyframes vt-nav-quick-out {
   0% { opacity: 1; }
-  8% { opacity: 0; }
+  4% { opacity: 1; }
+  16% { opacity: 0; }
   100% { opacity: 0; }
 }
 @keyframes vt-nav-early-in {
   0% { opacity: 0; }
-  6% { opacity: 0; }
-  18% { opacity: 1; }
+  4% { opacity: 0; }
+  16% { opacity: 1; }
   100% { opacity: 1; }
 }
 @keyframes vt-nav-hold-out {
   0% { opacity: 1; }
-  42% { opacity: 1; }
-  46% { opacity: 0; }
+  40% { opacity: 1; }
+  50% { opacity: 0; }
   100% { opacity: 0; }
 }
 @keyframes vt-nav-late-in {
   0% { opacity: 0; }
-  44% { opacity: 0; }
-  48% { opacity: 1; }
+  40% { opacity: 0; }
+  50% { opacity: 1; }
   100% { opacity: 1; }
 }
 
