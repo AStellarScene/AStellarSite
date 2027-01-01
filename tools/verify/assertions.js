@@ -291,7 +291,7 @@
     }
   }
 
-  const masks = [...document.querySelectorAll("#liquid, #latent-map, .hero-orbit")].map((el) => {
+  const masks = [...document.querySelectorAll("#liquid, #latent-map, .hero-orbit, .flow-panel, .pflow-scene, .flow-block")].map((el) => {
     const r = el.getBoundingClientRect();
     return {
       id: el.id || el.tagName.toLowerCase(),
