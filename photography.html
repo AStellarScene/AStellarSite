@@ -111,7 +111,7 @@
   var live = document.getElementById('pd-live');
   var countEl = document.getElementById('pd-count');
   var pane = { open: false, idx: 0, el: null, img: null, title: null, count: null };
-  var drag = null, dragged = false;
+  var drag = null, dragged = false, suppressClick = false, swallowPaneClick = false, swallowPaneTimer = 0;
   var spinDir = 0, keyHold = null, reduceHold = null;
   var wheelVel = 0, wheelTimer = null, wheelLast = 0;
   var settleFrom = 0, settleTo = 0, settleStart = 0, settleDur = 320, settleIdx = 0;
@@ -427,10 +427,9 @@
       refl.draggable = false; refl.loading = 'lazy';
       b.appendChild(refl);
       b.addEventListener('click', function () {
+        if (suppressClick) { suppressClick = false; return; }
         if (dragged) { dragged = false; return; }
-        hold();
-        beginSettle(i);
-        openPane(i);
+        activateCard(i);
       });
       track.appendChild(b);
       return b;
@@ -442,9 +441,32 @@
     finish(0);
   }
 
+  function cardIndexFromPoint(x, y) {
+    var el = document.elementFromPoint(x, y);
+    var card = el && el.closest ? el.closest('.pcov') : null;
+    if (!card) return -1;
+    return items.indexOf(card);
+  }
+  function activateCard(i) {
+    if (i < 0 || pane.open) return;
+    hold();
+    if (i === current) {
+      if (!settled) finish(current);
+      // The click after pointerup lands on the viewer once it opens
+      // under the pointer. Ignore that one click so the tap does not
+      // open and immediately close the photo.
+      swallowPaneClick = true;
+      clearTimeout(swallowPaneTimer);
+      swallowPaneTimer = setTimeout(function () { swallowPaneClick = false; }, 500);
+      openPane(i);
+      return;
+    }
+    beginSettle(i);
+  }
   function onPointerDown(e) {
     if (pane.open) return;
     if (e.pointerType === 'mouse' && e.button) return;
+    suppressClick = false;
     stopRaf();
     mode = 'drag';
     settled = false;
@@ -476,15 +498,32 @@
   }
   function onPointerUp(e) {
     if (!drag || (e && e.pointerId !== drag.id)) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    var dt = performance.now() - drag.t;
     var vx = drag.axis === 'x' ? drag.vx : 0;
-    if (performance.now() - drag.t > 90) vx = 0;
+    if (dt > 90) vx = 0;
     var wasDrag = dragged && drag.axis === 'x';
+    // Pointer capture retargets the later click to the track, so a
+    // mouse tap never reaches the card button. A short, still press
+    // is a tap: hit-test the card under the pointer.
+    var tap = !wasDrag && e.type !== 'pointercancel' && dt < 300 && Math.hypot(dx, dy) < 6;
+    var tapX = e.clientX, tapY = e.clientY;
     drag = null;
-    if (!wasDrag) {
-      if (mode === 'drag') finish(current);
+    if (wasDrag) {
+      releaseDrag(vx);
       return;
     }
-    releaseDrag(vx);
+    if (tap) {
+      var hit = cardIndexFromPoint(tapX, tapY);
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 0);
+      if (hit >= 0) {
+        activateCard(hit);
+        return;
+      }
+    }
+    if (mode === 'drag') finish(current);
   }
   track.addEventListener('pointerdown', onPointerDown);
   track.addEventListener('pointermove', onPointerMove);
@@ -614,7 +653,10 @@
     pane.img = el.querySelector('.pane-img');
     pane.title = el.querySelector('.pane-title');
     pane.count = el.querySelector('.pane-count');
-    el.addEventListener('click', function () { closePane(); });
+    el.addEventListener('click', function () {
+      if (swallowPaneClick) { swallowPaneClick = false; return; }
+      closePane();
+    });
     el.querySelector('.pane-close').addEventListener('click', function (e) { e.stopPropagation(); closePane(); });
     document.addEventListener('keydown', function (e) {
       if (!pane.open) return;
