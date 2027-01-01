@@ -328,7 +328,7 @@ main:has(> #latent-map) { padding-top: 0; }
 }
 .nav-drop-btn:hover { color: var(--accent); }
 .nav-drop-btn.active { color: var(--accent); }
-.nav-caret { font-size: var(--t-cap); transition: transform var(--dur-1) var(--ease-sig); }
+.nav-caret { display: block; transition: transform var(--dur-1) var(--ease-sig); }
 .nav-item.open .nav-caret { transform: rotate(180deg); }
 .nav-dropdown {
   position: absolute;
@@ -1134,9 +1134,9 @@ section.hero {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* The chevron glyph sits low in Safari. A 3px bottom pad lifts it
-     by 1.5px without changing the 44px circle. */
-  padding-bottom: 3px;
+}
+.pd-arrow .icon-glyph, .fc-arrow .icon-glyph, .pane-close .icon-glyph {
+  display: block;
 }
 .pd-arrow:hover, .fc-arrow:hover { border-color: var(--accent); color: var(--accent); }
 .fc-title { margin: var(--sp-2) 0 0; font-family: var(--sans); font-size: var(--t-lede); font-weight: 600; line-height: 1.15; color: var(--heading); }
@@ -1236,8 +1236,6 @@ section.hero {
   align-items: center;
   justify-content: center;
   padding: 0;
-  /* The multiplication sign sits low in Safari. Lift it 1px. */
-  padding-bottom: 2px;
 }
 .pane-close:hover { border-color: var(--accent); color: var(--accent); }
 

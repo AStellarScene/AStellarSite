@@ -9,6 +9,28 @@ import html as _html
 
 SITE = os.path.dirname(os.path.abspath(__file__))
 
+# Shared control icons. Drawn on a 24 grid and centered in that grid,
+# so the shared button rule can place the SVG without a per-icon nudge.
+# Rendered at 16px; stroke-width 2.625 paints at about 1.75px.
+ICON_PREV = (
+    '<svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
+    '<path d="M15.1 6.2L8.9 12l6.2 5.8" fill="none" stroke="currentColor" '
+    'stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>'
+)
+ICON_NEXT = (
+    '<svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
+    '<path d="M8.9 6.2L15.1 12l-6.2 5.8" fill="none" stroke="currentColor" '
+    'stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>'
+)
+ICON_CLOSE = (
+    '<svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
+    '<path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="currentColor" '
+    'stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>'
+)
+
 def read_page(name):
     return open(os.path.join(SITE, name)).read()
 
@@ -64,8 +86,8 @@ PHOTO_SECTION = """<section id="photography">
         <div class="photo-head-controls">
           <span class="fc-count" id="pd-count">1 / 19</span>
           <div class="fc-nav">
-            <button class="pd-arrow" id="pd-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12.4 4.6L7 10l5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button class="pd-arrow" id="pd-next" type="button" aria-label="Next photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7.6 4.6L13 10l-5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="pd-arrow" id="pd-prev" type="button" aria-label="Previous photo">""" + ICON_PREV + """</button>
+            <button class="pd-arrow" id="pd-next" type="button" aria-label="Next photo">""" + ICON_NEXT + """</button>
           </div>
         </div>
       </div>
@@ -645,7 +667,10 @@ PHOTO_GALLERY_JS = """
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Photo viewer');
     el.innerHTML = '<img class="pane-img" alt="">' +
-      '<button class="pane-close" type="button" aria-label="Back to the flow">&times;</button>' +
+      '<button class="pane-close" type="button" aria-label="Back to the flow">' +
+      '<svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+      '<path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<div class="pane-cap"><span class="pane-title"></span><span class="pane-count"></span></div>';
     document.body.appendChild(el);
     pane.el = el;
@@ -751,7 +776,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#0A0A0A">
 <script>/* Theme: apply the saved mode before first paint (no flash). Default dark; light is the visitor's stored choice. */try{{var _t=localStorage.getItem('theme');if(_t==='light'){{document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#F2F1EC');}}}}catch(e){{}}</script>
-{schema}<link rel="stylesheet" href="styles.css?v=160">
+{schema}<link rel="stylesheet" href="styles.css?v=161">
 <link rel="alternate" type="application/rss+xml" title="Adam Joseph Laloge - Blog" href="https://adamlaloge.com/feed.xml">
 {extra_head}</head>
 <body>
@@ -785,7 +810,7 @@ def header(active):
     <nav id="site-nav" aria-label="Site">
       %s
       <div class="nav-item">
-        <button class="nav-drop-btn%s" type="button" aria-expanded="false" aria-haspopup="true">Personal <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+        <button class="nav-drop-btn%s" type="button" aria-expanded="false" aria-haspopup="true">Personal <svg class="nav-caret icon-glyph" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6.5 9.2L12 14.7l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-dropdown">
           %s
         </div>
@@ -3115,8 +3140,8 @@ def flow_block(label, books):
           <div class="fc-side">
             <span class="fc-count bd-count">1 / %d</span>
             <div class="fc-nav">
-              <button class="fc-arrow bd-prev" type="button" aria-label="Previous book">&#8249;</button>
-              <button class="fc-arrow bd-next" type="button" aria-label="Next book">&#8250;</button>
+              <button class="fc-arrow bd-prev" type="button" aria-label="Previous book"><svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15.1 6.2L8.9 12l6.2 5.8" fill="none" stroke="currentColor" stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="fc-arrow bd-next" type="button" aria-label="Next book"><svg class="icon-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8.9 6.2L15.1 12l-6.2 5.8" fill="none" stroke="currentColor" stroke-width="2.625" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
           </div>
         </div>
