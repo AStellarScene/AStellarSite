@@ -97,7 +97,9 @@ html.vt-capturing .header-inner::after {
   mix-blend-mode: normal;
 }
 
-/* Expanding: hold the narrow resume row, then reveal the wide row. */
+/* Expanding: hold the narrow resume row until the pill is wide enough
+   for the destination row, then swap. The two rows sit at different
+   places, so they must not be visible together. */
 ::view-transition-old(site-nav) {
   animation: vt-nav-hold-out var(--dur-3) var(--ease-sig) both;
 }
@@ -105,19 +107,17 @@ html.vt-capturing .header-inner::after {
   animation: vt-nav-late-in var(--dur-3) var(--ease-sig) both;
 }
 
-/* Shrinking onto the resume: clear the wide row first. */
+/* Shrinking onto the resume: the wide row is clipped by the pill as
+   soon as the width starts to move, so that row leaves at once. The
+   resume row returns after the pill is near the card measure. */
 html:has(#resume)::view-transition-old(site-nav) {
-  animation: vt-nav-early-out var(--dur-3) var(--ease-sig) both;
+  animation: none;
+  opacity: 0;
 }
 html:has(#resume)::view-transition-new(site-nav) {
   animation: vt-nav-early-in var(--dur-3) var(--ease-sig) both;
 }
 
-@keyframes vt-nav-early-out {
-  0% { opacity: 1; }
-  28% { opacity: 0; }
-  100% { opacity: 0; }
-}
 @keyframes vt-nav-early-in {
   0% { opacity: 0; }
   16% { opacity: 0; }
@@ -126,14 +126,14 @@ html:has(#resume)::view-transition-new(site-nav) {
 }
 @keyframes vt-nav-hold-out {
   0% { opacity: 1; }
-  64% { opacity: 1; }
-  86% { opacity: 0; }
+  70% { opacity: 1; }
+  78% { opacity: 0; }
   100% { opacity: 0; }
 }
 @keyframes vt-nav-late-in {
   0% { opacity: 0; }
-  64% { opacity: 0; }
-  86% { opacity: 1; }
+  78% { opacity: 0; }
+  88% { opacity: 1; }
   100% { opacity: 1; }
 }
 
